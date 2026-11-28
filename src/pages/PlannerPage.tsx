@@ -1,0 +1,705 @@
+import { AlertCircle, Eraser, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
+import { ACTIVE_CONTRIBUTION_RULES } from '../config/socialSecurityRules';
+import { useLanguage } from '../context/LanguageContext';
+import { arDictionary } from '../i18n/ar';
+import { enDictionary } from '../i18n/en';
+import {
+  compareRetirementScenarios,
+  projectRetirementScenario,
+} from '../engine/calculations';
+import {
+  MembershipType,
+  RetirementScenarioInput,
+  ScenarioId,
+} from '../types/socialSecurity';
+
+function createDefaultScenario(
+  id: ScenarioId,
+  name: string
+): RetirementScenarioInput {
+  if (id === 'A') {
+    return {
+      id: 'A',
+      name,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      currentSubscribedMonthsInput: '120',
+      targetRetirementDate: '2031-11',
+      assumedMonthlyWageInput: '900',
+      annualWageGrowthPercentInput: '2',
+    };
+  }
+  if (id === 'B') {
+    return {
+      id: 'B',
+      name,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      currentSubscribedMonthsInput: '120',
+      targetRetirementDate: '2035-11',
+      assumedMonthlyWageInput: '1150',
+      annualWageGrowthPercentInput: '3',
+    };
+  }
+  return {
+    id: 'C',
+    name,
+    membershipType: MembershipType.VOLUNTARY_SUBSCRIBER,
+    currentSubscribedMonthsInput: '120',
+    targetRetirementDate: '2033-11',
+    assumedMonthlyWageInput: '1000',
+    annualWageGrowthPercentInput: '2',
+  };
+}
+
+function createEmptyScenario(id: ScenarioId, name: string): RetirementScenarioInput {
+  return {
+    id,
+    name,
+    membershipType: MembershipType.MANDATORY_EMPLOYEE,
+    currentSubscribedMonthsInput: '',
+    targetRetirementDate: '',
+    assumedMonthlyWageInput: '',
+    annualWageGrowthPercentInput: '0',
+  };
+}
+
+export function PlannerPage() {
+  const { t, pickText, formatCurrency, formatNumber } = useLanguage();
+
+  const [scenarioA, setScenarioA] = useState<RetirementScenarioInput>(() =>
+    createDefaultScenario('A', t.planner.scenarioDefaults.nameA)
+  );
+  const [scenarioB, setScenarioB] = useState<RetirementScenarioInput>(() =>
+    createDefaultScenario('B', t.planner.scenarioDefaults.nameB)
+  );
+  const [scenarioC, setScenarioC] = useState<RetirementScenarioInput | null>(null);
+
+  // Sync untouched default scenario names cleanly when toggling Arabic <-> English
+  useEffect(() => {
+    setScenarioA((prev) =>
+      prev.name === arDictionary.planner.scenarioDefaults.nameA ||
+      prev.name === enDictionary.planner.scenarioDefaults.nameA
+        ? { ...prev, name: t.planner.scenarioDefaults.nameA }
+        : prev
+    );
+    setScenarioB((prev) =>
+      prev.name === arDictionary.planner.scenarioDefaults.nameB ||
+      prev.name === enDictionary.planner.scenarioDefaults.nameB
+        ? { ...prev, name: t.planner.scenarioDefaults.nameB }
+        : prev
+    );
+    setScenarioC((prev) =>
+      prev &&
+      (prev.name === arDictionary.planner.scenarioDefaults.nameC ||
+        prev.name === enDictionary.planner.scenarioDefaults.nameC)
+        ? { ...prev, name: t.planner.scenarioDefaults.nameC }
+        : prev
+    );
+  }, [
+    t.planner.scenarioDefaults.nameA,
+    t.planner.scenarioDefaults.nameB,
+    t.planner.scenarioDefaults.nameC,
+  ]);
+
+  const comparison = useMemo(
+    () =>
+      compareRetirementScenarios(scenarioA, scenarioB, ACTIVE_CONTRIBUTION_RULES),
+    [scenarioA, scenarioB]
+  );
+
+  const projectionC = useMemo(
+    () =>
+      scenarioC
+        ? projectRetirementScenario(scenarioC, ACTIVE_CONTRIBUTION_RULES)
+        : null,
+    [scenarioC]
+  );
+
+  const handleResetDefaults = () => {
+    setScenarioA(createDefaultScenario('A', t.planner.scenarioDefaults.nameA));
+    setScenarioB(createDefaultScenario('B', t.planner.scenarioDefaults.nameB));
+    if (scenarioC) {
+      setScenarioC(createDefaultScenario('C', t.planner.scenarioDefaults.nameC));
+    }
+  };
+
+  const handleClearAll = () => {
+    setScenarioA(createEmptyScenario('A', t.planner.scenarioDefaults.nameA));
+    setScenarioB(createEmptyScenario('B', t.planner.scenarioDefaults.nameB));
+    if (scenarioC) {
+      setScenarioC(createEmptyScenario('C', t.planner.scenarioDefaults.nameC));
+    }
+  };
+
+  const handleAddScenarioC = () => {
+    setScenarioC(createDefaultScenario('C', t.planner.scenarioDefaults.nameC));
+  };
+
+  const renderScenarioCard = (
+    label: string,
+    scenario: RetirementScenarioInput,
+    onChange: (next: RetirementScenarioInput) => void,
+    errors: string[],
+    onRemove?: () => void
+  ) => (
+    <div className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-4">
+      <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F6] pb-3">
+        <div className="flex items-center gap-2">
+          <span className="font-numeric text-xs font-bold text-[#176B87]">
+            {scenario.id}
+          </span>
+          <h2 className="text-base font-bold text-[#10243A]">{label}</h2>
+        </div>
+        {onRemove && (
+          <button
+            type="button"
+            onClick={onRemove}
+            className="inline-flex items-center gap-1 cursor-pointer text-xs font-semibold text-[#9E2424] hover:underline whitespace-nowrap shrink-0"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t.planner.removeScenarioButton}</span>
+          </button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5 sm:col-span-2">
+          <label className="block text-xs font-semibold text-[#10243A]">
+            {t.planner.fields.scenarioName}
+          </label>
+          <input
+            type="text"
+            value={scenario.name}
+            onChange={(e) => onChange({ ...scenario, name: e.target.value })}
+            className="w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+          />
+        </div>
+
+        <div className="space-y-1.5 sm:col-span-2">
+          <label className="block text-xs font-semibold text-[#10243A]">
+            {t.planner.fields.membershipType}
+          </label>
+          <select
+            value={scenario.membershipType}
+            onChange={(e) =>
+              onChange({
+                ...scenario,
+                membershipType: e.target.value as MembershipType,
+              })
+            }
+            className="w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+          >
+            <option value={MembershipType.MANDATORY_EMPLOYEE}>
+              {t.calculator.membershipOptions[MembershipType.MANDATORY_EMPLOYEE].label}
+            </option>
+            <option value={MembershipType.VOLUNTARY_SUBSCRIBER}>
+              {t.calculator.membershipOptions[MembershipType.VOLUNTARY_SUBSCRIBER].label}
+            </option>
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-[#10243A]">
+            {t.planner.fields.currentMonths}
+          </label>
+          <input
+            type="text"
+            inputMode="numeric"
+            value={scenario.currentSubscribedMonthsInput}
+            onChange={(e) =>
+              onChange({
+                ...scenario,
+                currentSubscribedMonthsInput: e.target.value,
+              })
+            }
+            className="font-numeric w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+          />
+          <p className="text-[11px] leading-relaxed text-[#5A6F82]">
+            {t.planner.fieldHelp.currentMonths}
+          </p>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-[#10243A]">
+            {t.planner.fields.targetDate}
+          </label>
+          <input
+            type="month"
+            value={scenario.targetRetirementDate}
+            onChange={(e) =>
+              onChange({ ...scenario, targetRetirementDate: e.target.value })
+            }
+            className="font-numeric w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+          />
+          <p className="text-[11px] leading-relaxed text-[#5A6F82]">
+            {t.planner.fieldHelp.targetDate}
+          </p>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-[#10243A]">
+            {t.planner.fields.assumedWage}
+          </label>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={scenario.assumedMonthlyWageInput}
+            onChange={(e) =>
+              onChange({ ...scenario, assumedMonthlyWageInput: e.target.value })
+            }
+            className="font-numeric w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+          />
+          <p className="text-[11px] leading-relaxed text-[#5A6F82]">
+            {t.planner.fieldHelp.assumedWage}
+          </p>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-[#10243A]">
+            {t.planner.fields.annualGrowth}
+          </label>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={scenario.annualWageGrowthPercentInput}
+            onChange={(e) =>
+              onChange({
+                ...scenario,
+                annualWageGrowthPercentInput: e.target.value,
+              })
+            }
+            className="font-numeric w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+          />
+          <p className="text-[11px] leading-relaxed text-[#5A6F82]">
+            {t.planner.fieldHelp.annualGrowth}
+          </p>
+        </div>
+      </div>
+
+      {errors.length > 0 && (
+        <div
+          role="alert"
+          className="space-y-1 rounded-md border border-[#F1C5C5] bg-[#FFF5F5] p-3 text-xs text-[#9E2424]"
+        >
+          {errors.map((msg, idx) => (
+            <div key={idx} className="flex items-start gap-2">
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{msg}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  const formatSignedDelta = (val: number | null, suffix: string) => {
+    if (val === null) return '—';
+    const prefix = val > 0 ? '+' : '';
+    return `${prefix}${formatNumber(
+      val,
+      suffix === t.common.monthsUnit ? 0 : 2
+    )} ${suffix}`;
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-[#176B87]">
+            {t.planner.kicker}
+          </p>
+          <h1 className="headline-balance text-2xl font-bold text-[#10243A] sm:text-3xl">
+            {t.planner.title}
+          </h1>
+          <p className="max-w-3xl text-sm leading-relaxed text-[#4B6073]">
+            {t.planner.subtitle}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {!scenarioC && (
+            <button
+              type="button"
+              onClick={handleAddScenarioC}
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md border border-[#176B87] bg-[#F2F7FA] px-3.5 py-2 text-xs font-semibold text-[#10243A] whitespace-nowrap shrink-0 transition-colors hover:bg-white"
+            >
+              <Plus className="h-3.5 w-3.5 text-[#176B87]" aria-hidden="true" />
+              <span>{t.planner.addScenarioButton}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleClearAll}
+            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-xs font-semibold text-[#4B6073] whitespace-nowrap shrink-0 transition-colors hover:bg-[#F4F7FA] hover:text-[#10243A]"
+          >
+            <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t.planner.clearAllButton}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleResetDefaults}
+            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-xs font-semibold text-[#10243A] whitespace-nowrap shrink-0 transition-colors hover:bg-[#F4F7FA]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t.planner.loadPresetComparison}</span>
+          </button>
+        </div>
+      </div>
+
+      <DisclaimerBanner
+        title={t.common.disclaimerTitle}
+        body={t.planner.notOfficialDecisionWarning}
+        tone="warning"
+      />
+
+      {/* Side-by-Side Scenario Editors */}
+      <section
+        className={`grid grid-cols-1 gap-6 ${
+          scenarioC ? 'lg:grid-cols-3' : 'lg:grid-cols-2'
+        }`}
+      >
+        {renderScenarioCard(
+          t.planner.scenarioALabel,
+          scenarioA,
+          setScenarioA,
+          comparison.scenarioA.errors.map((code) => t.planner.validationErrors[code])
+        )}
+        {renderScenarioCard(
+          t.planner.scenarioBLabel,
+          scenarioB,
+          setScenarioB,
+          comparison.scenarioB.errors.map((code) => t.planner.validationErrors[code])
+        )}
+        {scenarioC && projectionC &&
+          renderScenarioCard(
+            t.planner.scenarioCLabel,
+            scenarioC,
+            setScenarioC,
+            projectionC.errors.map((code) => t.planner.validationErrors[code]),
+            () => setScenarioC(null)
+          )}
+      </section>
+
+      {/* Narrative Summary of Differences */}
+      {comparison.narrativeSummary && (
+        <DisclaimerBanner
+          title={t.planner.comparisonExplanationTitle}
+          body={pickText(comparison.narrativeSummary)}
+          tone="info"
+        />
+      )}
+
+      {/* Comparison Matrix */}
+      <section className="overflow-hidden rounded-lg border border-[#DCE4EC] bg-white">
+        <div className="border-b border-[#DCE4EC] px-6 py-4">
+          <h2 className="text-base font-bold text-[#10243A]">
+            {t.planner.comparisonMatrixTitle}
+          </h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-start text-sm">
+            <thead>
+              <tr className="border-b border-[#DCE4EC] bg-[#F4F7FA] text-xs font-semibold text-[#4B6073]">
+                <th className="px-5 py-3 text-start">{t.planner.resultsHeading}</th>
+                <th className="px-4 py-3 text-end">
+                  {scenarioA.name || t.planner.scenarioALabel}
+                </th>
+                <th className="px-4 py-3 text-end">
+                  {scenarioB.name || t.planner.scenarioBLabel}
+                </th>
+                {scenarioC && (
+                  <th className="px-4 py-3 text-end">
+                    {scenarioC.name || t.planner.scenarioCLabel}
+                  </th>
+                )}
+                <th className="px-5 py-3 text-end">{t.planner.differenceColumn}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EEF2F6]">
+              <tr>
+                <td className="px-5 py-3.5 font-medium text-[#172B3A]">
+                  {t.planner.metrics.additionalMonths}
+                </td>
+                <td className="font-numeric px-4 py-3.5 text-end text-[#10243A]">
+                  {comparison.scenarioA.isValid
+                    ? `${comparison.scenarioA.additionalMonthsUntilRetirement} ${t.common.monthsUnit}`
+                    : '—'}
+                </td>
+                <td className="font-numeric px-4 py-3.5 text-end text-[#10243A]">
+                  {comparison.scenarioB.isValid
+                    ? `${comparison.scenarioB.additionalMonthsUntilRetirement} ${t.common.monthsUnit}`
+                    : '—'}
+                </td>
+                {projectionC && (
+                  <td className="font-numeric px-4 py-3.5 text-end text-[#10243A]">
+                    {projectionC.isValid
+                      ? `${projectionC.additionalMonthsUntilRetirement} ${t.common.monthsUnit}`
+                      : '—'}
+                  </td>
+                )}
+                <td className="font-numeric px-5 py-3.5 text-end font-semibold text-[#176B87]">
+                  {formatSignedDelta(
+                    comparison.deltaAdditionalMonths,
+                    t.common.monthsUnit
+                  )}
+                </td>
+              </tr>
+
+              <tr>
+                <td className="px-5 py-3.5 font-medium text-[#172B3A]">
+                  {t.planner.metrics.totalDuration}
+                </td>
+                <td className="font-numeric px-4 py-3.5 text-end text-[#10243A]">
+                  {comparison.scenarioA.isValid
+                    ? `${comparison.scenarioA.totalProjectedMonths} ${t.common.monthsUnit} (${comparison.scenarioA.totalProjectedYears} ${t.common.yearsUnit})`
+                    : '—'}
+                </td>
+                <td className="font-numeric px-4 py-3.5 text-end text-[#10243A]">
+                  {comparison.scenarioB.isValid
+                    ? `${comparison.scenarioB.totalProjectedMonths} ${t.common.monthsUnit} (${comparison.scenarioB.totalProjectedYears} ${t.common.yearsUnit})`
+                    : '—'}
+                </td>
+                {projectionC && (
+                  <td className="font-numeric px-4 py-3.5 text-end text-[#10243A]">
+                    {projectionC.isValid
+                      ? `${projectionC.totalProjectedMonths} ${t.common.monthsUnit} (${projectionC.totalProjectedYears} ${t.common.yearsUnit})`
+                      : '—'}
+                  </td>
+                )}
+                <td className="font-numeric px-5 py-3.5 text-end font-semibold text-[#176B87]">
+                  {formatSignedDelta(
+                    comparison.deltaTotalMonths,
+                    t.common.monthsUnit
+                  )}
+                </td>
+              </tr>
+
+              <tr>
+                <td className="px-5 py-3.5 text-[#172B3A]">
+                  {t.planner.metrics.initialMonthlyWage}
+                </td>
+                <td className="font-numeric px-4 py-3.5 text-end">
+                  {comparison.scenarioA.isValid
+                    ? formatCurrency(comparison.scenarioA.initialMonthlyWageJOD)
+                    : '—'}
+                </td>
+                <td className="font-numeric px-4 py-3.5 text-end">
+                  {comparison.scenarioB.isValid
+                    ? formatCurrency(comparison.scenarioB.initialMonthlyWageJOD)
+                    : '—'}
+                </td>
+                {projectionC && (
+                  <td className="font-numeric px-4 py-3.5 text-end">
+                    {projectionC.isValid
+                      ? formatCurrency(projectionC.initialMonthlyWageJOD)
+                      : '—'}
+                  </td>
+                )}
+                <td className="font-numeric px-5 py-3.5 text-end text-[#4B6073]">
+                  {formatSignedDelta(
+                    comparison.deltaInitialMonthlyWageJOD,
+                    t.meta.currencyCode
+                  )}
+                </td>
+              </tr>
+
+              <tr>
+                <td className="px-5 py-3.5 text-[#172B3A]">
+                  {t.planner.metrics.finalMonthlyWage}
+                </td>
+                <td className="font-numeric px-4 py-3.5 text-end">
+                  {comparison.scenarioA.isValid
+                    ? formatCurrency(comparison.scenarioA.projectedFinalMonthlyWageJOD)
+                    : '—'}
+                </td>
+                <td className="font-numeric px-4 py-3.5 text-end">
+                  {comparison.scenarioB.isValid
+                    ? formatCurrency(comparison.scenarioB.projectedFinalMonthlyWageJOD)
+                    : '—'}
+                </td>
+                {projectionC && (
+                  <td className="font-numeric px-4 py-3.5 text-end">
+                    {projectionC.isValid
+                      ? formatCurrency(projectionC.projectedFinalMonthlyWageJOD)
+                      : '—'}
+                  </td>
+                )}
+                <td className="font-numeric px-5 py-3.5 text-end text-[#4B6073]">
+                  {formatSignedDelta(
+                    comparison.deltaFinalMonthlyWageJOD,
+                    t.meta.currencyCode
+                  )}
+                </td>
+              </tr>
+
+              <tr>
+                <td className="px-5 py-3.5 text-[#172B3A]">
+                  {t.planner.metrics.initialMonthlyContribution}
+                </td>
+                <td className="font-numeric px-4 py-3.5 text-end">
+                  {comparison.scenarioA.isValid
+                    ? formatCurrency(comparison.scenarioA.initialMonthlyTotalJOD)
+                    : '—'}
+                </td>
+                <td className="font-numeric px-4 py-3.5 text-end">
+                  {comparison.scenarioB.isValid
+                    ? formatCurrency(comparison.scenarioB.initialMonthlyTotalJOD)
+                    : '—'}
+                </td>
+                {projectionC && (
+                  <td className="font-numeric px-4 py-3.5 text-end">
+                    {projectionC.isValid
+                      ? formatCurrency(projectionC.initialMonthlyTotalJOD)
+                      : '—'}
+                  </td>
+                )}
+                <td className="font-numeric px-5 py-3.5 text-end text-[#176B87]">
+                  {formatSignedDelta(
+                    comparison.deltaInitialMonthlyTotalJOD,
+                    t.meta.currencyCode
+                  )}
+                </td>
+              </tr>
+
+              <tr>
+                <td className="px-5 py-3.5 text-[#172B3A]">
+                  {t.planner.metrics.cumulativeEmployeeOrVoluntary}
+                </td>
+                <td className="font-numeric px-4 py-3.5 text-end">
+                  {comparison.scenarioA.isValid
+                    ? formatCurrency(
+                        comparison.scenarioA.cumulativeEmployeeOrVoluntaryJOD
+                      )
+                    : '—'}
+                </td>
+                <td className="font-numeric px-4 py-3.5 text-end">
+                  {comparison.scenarioB.isValid
+                    ? formatCurrency(
+                        comparison.scenarioB.cumulativeEmployeeOrVoluntaryJOD
+                      )
+                    : '—'}
+                </td>
+                {projectionC && (
+                  <td className="font-numeric px-4 py-3.5 text-end">
+                    {projectionC.isValid
+                      ? formatCurrency(projectionC.cumulativeEmployeeOrVoluntaryJOD)
+                      : '—'}
+                  </td>
+                )}
+                <td className="font-numeric px-5 py-3.5 text-end text-[#4B6073]">
+                  {formatSignedDelta(
+                    comparison.deltaCumulativeEmployeeOrVoluntaryJOD,
+                    t.meta.currencyCode
+                  )}
+                </td>
+              </tr>
+
+              <tr>
+                <td className="px-5 py-3.5 text-[#172B3A]">
+                  {t.planner.metrics.cumulativeEmployer}
+                </td>
+                <td className="font-numeric px-4 py-3.5 text-end">
+                  {comparison.scenarioA.isValid
+                    ? formatCurrency(comparison.scenarioA.cumulativeEmployerJOD)
+                    : '—'}
+                </td>
+                <td className="font-numeric px-4 py-3.5 text-end">
+                  {comparison.scenarioB.isValid
+                    ? formatCurrency(comparison.scenarioB.cumulativeEmployerJOD)
+                    : '—'}
+                </td>
+                {projectionC && (
+                  <td className="font-numeric px-4 py-3.5 text-end">
+                    {projectionC.isValid
+                      ? formatCurrency(projectionC.cumulativeEmployerJOD)
+                      : '—'}
+                  </td>
+                )}
+                <td className="font-numeric px-5 py-3.5 text-end text-[#4B6073]">
+                  {formatSignedDelta(
+                    comparison.deltaCumulativeEmployerJOD,
+                    t.meta.currencyCode
+                  )}
+                </td>
+              </tr>
+
+              <tr className="bg-[#F8FAFC] font-semibold">
+                <td className="px-5 py-4 text-[#10243A]">
+                  {t.planner.metrics.cumulativeIsolatedTotal}
+                </td>
+                <td className="font-numeric px-4 py-4 text-end text-[#10243A]">
+                  {comparison.scenarioA.isValid
+                    ? formatCurrency(
+                        comparison.scenarioA.cumulativeTotalBranchContributionJOD
+                      )
+                    : '—'}
+                </td>
+                <td className="font-numeric px-4 py-4 text-end text-[#10243A]">
+                  {comparison.scenarioB.isValid
+                    ? formatCurrency(
+                        comparison.scenarioB.cumulativeTotalBranchContributionJOD
+                      )
+                    : '—'}
+                </td>
+                {projectionC && (
+                  <td className="font-numeric px-4 py-4 text-end text-[#10243A]">
+                    {projectionC.isValid
+                      ? formatCurrency(
+                          projectionC.cumulativeTotalBranchContributionJOD
+                        )
+                      : '—'}
+                  </td>
+                )}
+                <td className="font-numeric px-5 py-4 text-end text-[#20A58A]">
+                  {formatSignedDelta(
+                    comparison.deltaCumulativeTotalJOD,
+                    t.meta.currencyCode
+                  )}
+                </td>
+              </tr>
+
+              <tr>
+                <td className="px-5 py-4 font-medium text-[#10243A]">
+                  {t.planner.metrics.estimatedMonthlyPension}
+                </td>
+                <td className="px-4 py-4 text-end text-xs font-semibold text-[#9A6700]">
+                  {t.common.pendingVerificationLabel}
+                </td>
+                <td className="px-4 py-4 text-end text-xs font-semibold text-[#9A6700]">
+                  {t.common.pendingVerificationLabel}
+                </td>
+                {projectionC && (
+                  <td className="px-4 py-4 text-end text-xs font-semibold text-[#9A6700]">
+                    {t.common.pendingVerificationLabel}
+                  </td>
+                )}
+                <td className="px-5 py-4 text-end text-xs text-[#5A6F82]">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Explanations of Input Impact */}
+      <section className="rounded-lg border border-[#DCE4EC] bg-white p-6 sm:p-8">
+        <h2 className="text-lg font-bold text-[#10243A]">
+          {t.planner.factorExplanationsTitle}
+        </h2>
+        <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {t.planner.factorExplanations.map((item) => (
+            <div
+              key={item.title}
+              className="border-t border-[#DCE4EC] pt-4 md:border-t-0 md:pt-0"
+            >
+              <h3 className="text-sm font-bold text-[#10243A]">{item.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#4B6073]">
+                {item.body}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

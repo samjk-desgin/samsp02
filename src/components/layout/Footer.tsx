@@ -1,0 +1,86 @@
+import { ExternalLink } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
+import { PageId } from '../../types/socialSecurity';
+
+interface FooterProps {
+  onNavigate: (page: PageId) => void;
+}
+
+const FOOTER_PAGES: PageId[] = [
+  'home',
+  'calculator',
+  'eligibility',
+  'planner',
+  'guide',
+  'about',
+];
+
+export function Footer({ onNavigate }: FooterProps) {
+  const { t } = useLanguage();
+
+  return (
+    <footer className="mt-16 border-t border-[#DCE4EC] bg-[#10243A] text-white">
+      <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+          <div className="md:col-span-5 space-y-3">
+            <div className="text-xl font-bold tracking-tight text-white">
+              {t.meta.brandName}
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-[#CBD6E2]">
+              {t.footer.description}
+            </p>
+            <p className="text-xs leading-relaxed text-[#9BB0C4]">
+              {t.footer.disclaimerNote}
+            </p>
+          </div>
+
+          <div className="md:col-span-3 space-y-3">
+            <h2 className="text-sm font-semibold text-white">
+              {t.footer.navigationTitle}
+            </h2>
+            <ul className="space-y-2 text-sm text-[#CBD6E2]">
+              {FOOTER_PAGES.map((pageId) => (
+                <li key={pageId}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onNavigate(pageId);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="cursor-pointer transition-colors hover:text-[#20A58A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#20A58A]"
+                  >
+                    {t.nav[pageId]}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="md:col-span-4 space-y-3">
+            <h2 className="text-sm font-semibold text-white">
+              {t.footer.referencesTitle}
+            </h2>
+            <div className="space-y-2 text-sm text-[#CBD6E2]">
+              <a
+                href="https://www.ssc.gov.jo"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-[#20A58A] underline-offset-4 hover:underline"
+              >
+                <span>{t.footer.officialPortalLink}</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
+              <p className="text-xs leading-relaxed text-[#9BB0C4]">
+                {t.common.privacyShortNotice}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-10 border-t border-white/10 pt-6 text-xs text-[#9BB0C4]">
+          {t.footer.copyright}
+        </div>
+      </div>
+    </footer>
+  );
+}

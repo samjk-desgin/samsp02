@@ -1,0 +1,774 @@
+import {
+  ACTIVE_CONTRIBUTION_RULES,
+  ELIGIBILITY_RULE_DEFINITIONS,
+  OFFICIAL_LEGAL_SOURCES,
+} from '../config/socialSecurityRules';
+import {
+  BilingualText,
+  ContributionCalculationResult,
+  ContributionRuleSet,
+  EligibilityAssessmentInput,
+  EligibilityAssessmentResult,
+  EligibilityConditionCheck,
+  EligibilityValidationErrorCode,
+  GenderOption,
+  InsuranceHistoryContext,
+  MembershipType,
+  MonthsValidationResult,
+  RetirementScenarioInput,
+  RetirementScenarioProjection,
+  ScenarioComparisonResult,
+  ScenarioValidationErrorCode,
+  WageValidationResult,
+} from '../types/socialSecurity';
+
+const MAX_SAFE_MONTHLY_WAGE_JOD = 100_000_000;
+
+export function roundToCurrency(value: number): number {
+  return Math.round((value + Number.EPSILON) * 1000) / 1000;
+}
+
+export function validateMonthlyWageInput(
+  rawInput: string,
+  rules: ContributionRuleSet = ACTIVE_CONTRIBUTION_RULES
+): WageValidationResult {
+  const trimmed = rawInput.trim();
+
+  if (trimmed === '') {
+    return {
+      isValid: false,
+      errorCode: 'EMPTY_INPUT',
+      parsedWageJOD: null,
+      largeWageAdvisory: false,
+    };
+  }
+
+  // Reject non-numeric strings, scientific notation tricks, or multiple decimals cleanly
+  if (!/^-?\d+(\.\d+)?$/.test(trimmed)) {
+    return {
+      isValid: false,
+      errorCode: 'INVALID_NUMBER',
+      parsedWageJOD: null,
+      largeWageAdvisory: false,
+    };
+  }
+
+  const parsed = Number(trimmed);
+
+  if (!Number.isFinite(parsed) || Number.isNaN(parsed)) {
+    return {
+      isValid: false,
+      errorCode: 'INVALID_NUMBER',
+      parsedWageJOD: null,
+      largeWageAdvisory: false,
+    };
+  }
+
+  if (parsed < 0) {
+    return {
+      isValid: false,
+      errorCode: 'NEGATIVE_WAGE',
+      parsedWageJOD: null,
+      largeWageAdvisory: false,
+    };
+  }
+
+  if (parsed === 0) {
+    return {
+      isValid: false,
+      errorCode: 'ZERO_WAGE',
+      parsedWageJOD: null,
+      largeWageAdvisory: false,
+    };
+  }
+
+  if (parsed > MAX_SAFE_MONTHLY_WAGE_JOD) {
+    return {
+      isValid: false,
+      errorCode: 'EXCEEDS_COMPUTABLE_RANGE',
+      parsedWageJOD: null,
+      largeWageAdvisory: false,
+    };
+  }
+
+  return {
+    isValid: true,
+    errorCode: null,
+    parsedWageJOD: parsed,
+    largeWageAdvisory: parsed > rules.largeWageNoticeThresholdJOD,
+  };
+}
+
+export function validateSubscribedMonthsInput(
+  rawInput: string,
+  maxMonths = 900
+): MonthsValidationResult {
+  const trimmed = rawInput.trim();
+
+  if (trimmed === '') {
+    return { isValid: false, errorCode: 'EMPTY_MONTHS', parsedMonths: null };
+  }
+
+  if (!/^-?\d+$/.test(trimmed)) {
+    return { isValid: false, errorCode: 'INVALID_MONTHS', parsedMonths: null };
+  }
+
+  const parsed = Number(trimmed);
+  if (!Number.isSafeInteger(parsed)) {
+    return { isValid: false, errorCode: 'INVALID_MONTHS', parsedMonths: null };
+  }
+
+  if (parsed < 0) {
+    return { isValid: false, errorCode: 'NEGATIVE_MONTHS', parsedMonths: null };
+  }
+
+  if (parsed > maxMonths) {
+    return { isValid: false, errorCode: 'EXCESSIVE_MONTHS', parsedMonths: null };
+  }
+
+  return { isValid: true, errorCode: null, parsedMonths: parsed };
+}
+
+export function calculateContributions(
+  membershipType: MembershipType,
+  monthlyWageJOD: number,
+  rules: ContributionRuleSet = ACTIVE_CONTRIBUTION_RULES
+): ContributionCalculationResult {
+  if (!Number.isFinite(monthlyWageJOD) || monthlyWageJOD <= 0) {
+    throw new Error('Monthly insured wage must be a positive finite number.');
+  }
+
+  const isMandatory = membershipType === MembershipType.MANDATORY_EMPLOYEE;
+
+  const employeeRate = isMandatory
+    ? rules.mandatoryEmployeeOldAgeDisabilityDeathRate
+    : rules.voluntarySubscriberOldAgeDisabilityDeathRate;
+
+  const employerRate = isMandatory
+    ? rules.mandatoryEmployerOldAgeDisabilityDeathRate
+    : 0;
+
+  const totalRate = roundToCurrency(employeeRate + employerRate);
+
+  const monthlyEmployeeContributionJOD = roundToCurrency(monthlyWageJOD * employeeRate);
+  const monthlyEmployerContributionJOD = roundToCurrency(monthlyWageJOD * employerRate);
+  const monthlyTotalContributionJOD = roundToCurrency(
+    monthlyEmployeeContributionJOD + monthlyEmployerContributionJOD
+  );
+
+  const annualEmployeeContributionJOD = roundToCurrency(monthlyEmployeeContributionJOD * 12);
+  const annualEmployerContributionJOD = roundToCurrency(monthlyEmployerContributionJOD * 12);
+  const annualTotalContributionJOD = roundToCurrency(monthlyTotalContributionJOD * 12);
+
+  return {
+    membershipType,
+    monthlyInsuredWageJOD: roundToCurrency(monthlyWageJOD),
+    employeeRate,
+    employerRate,
+    totalRate,
+    monthlyEmployeeContributionJOD,
+    monthlyEmployerContributionJOD,
+    monthlyTotalContributionJOD,
+    annualEmployeeContributionJOD,
+    annualEmployerContributionJOD,
+    annualTotalContributionJOD,
+    largeWageAdvisory: monthlyWageJOD > rules.largeWageNoticeThresholdJOD,
+    ruleMetadata: {
+      ruleId: rules.ruleId,
+      effectiveDate: rules.effectiveDate,
+      branchScope: rules.branchScope,
+      otherBranchesIncluded: rules.otherBranchesIncluded,
+      sourceReference: rules.sourceReference,
+      wageCeilingStatus:
+        rules.statutoryWageCeilingJOD === null
+          ? 'pending_legal_verification'
+          : 'verified_statutory_principle',
+      minimumWageStatus:
+        rules.statutoryMinimumWageJOD === null
+          ? 'pending_legal_verification'
+          : 'verified_statutory_principle',
+    },
+  };
+}
+
+export function computeAgeParts(
+  dateOfBirthISO: string,
+  referenceDate: Date = new Date()
+): { years: number; monthsRemainder: number } | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirthISO)) {
+    return null;
+  }
+
+  const [yStr, mStr, dStr] = dateOfBirthISO.split('-');
+  const birthYear = Number(yStr);
+  const birthMonth = Number(mStr);
+  const birthDay = Number(dStr);
+
+  const dob = new Date(Date.UTC(birthYear, birthMonth - 1, birthDay));
+  if (
+    dob.getUTCFullYear() !== birthYear ||
+    dob.getUTCMonth() !== birthMonth - 1 ||
+    dob.getUTCDate() !== birthDay
+  ) {
+    return null;
+  }
+
+  const refYear = referenceDate.getUTCFullYear();
+  const refMonth = referenceDate.getUTCMonth() + 1;
+  const refDay = referenceDate.getUTCDate();
+
+  let totalMonths = (refYear - birthYear) * 12 + (refMonth - birthMonth);
+  if (refDay < birthDay) {
+    totalMonths -= 1;
+  }
+
+  if (totalMonths < 0) {
+    return { years: -1, monthsRemainder: 0 };
+  }
+
+  return {
+    years: Math.floor(totalMonths / 12),
+    monthsRemainder: totalMonths % 12,
+  };
+}
+
+export function assessPreliminaryEligibility(
+  input: EligibilityAssessmentInput
+): EligibilityAssessmentResult {
+  const refDate = input.referenceDate ?? new Date();
+  const validationErrors: EligibilityValidationErrorCode[] = [];
+  const missingRequirements: BilingualText[] = [];
+  const satisfiedConditions: BilingualText[] = [];
+  const unsatisfiedConditions: BilingualText[] = [];
+
+  let computedAgeYears: number | null = null;
+  let computedAgeMonthsRemainder: number | null = null;
+
+  if (!input.dateOfBirth.trim()) {
+    validationErrors.push('MISSING_DOB');
+    missingRequirements.push({
+      ar: 'تاريخ الميلاد مطلوب لحساب العمر القانوني الفعلي.',
+      en: 'Date of birth is required to calculate actual statutory age.',
+    });
+  } else {
+    const ageParts = computeAgeParts(input.dateOfBirth.trim(), refDate);
+    if (!ageParts) {
+      validationErrors.push('INVALID_DOB');
+      unsatisfiedConditions.push({
+        ar: 'صيغة تاريخ الميلاد المدخلة غير صالحة.',
+        en: 'The entered date of birth is not a valid calendar date.',
+      });
+    } else if (ageParts.years < 0) {
+      validationErrors.push('FUTURE_DOB');
+      unsatisfiedConditions.push({
+        ar: 'تاريخ الميلاد يقع في المستقبل ولا يثبت عمراً تأمينياً صالحاً.',
+        en: 'Date of birth is in the future and does not establish an insurable age.',
+      });
+    } else {
+      computedAgeYears = ageParts.years;
+      computedAgeMonthsRemainder = ageParts.monthsRemainder;
+      if (ageParts.years < 16) {
+        validationErrors.push('UNDER_WORKING_AGE');
+        unsatisfiedConditions.push({
+          ar: `العمر المحسوب (${ageParts.years} سنة) أقل من سن العمل والشمول المعتاد (16 عاماً).`,
+          en: `Calculated age (${ageParts.years} years) is below typical working and coverage age (16 years).`,
+        });
+        missingRequirements.push({
+          ar: 'العمر المحسوب أقل من سن العمل والشمول المعتاد (16 عاماً).',
+          en: 'Calculated age is below typical working and coverage age (16 years).',
+        });
+      } else {
+        satisfiedConditions.push({
+          ar: `استيفاء شرط العمر الأدنى للعمل والشمول (${ageParts.years} سنة و ${ageParts.monthsRemainder} شهر ≥ 16 سنة).`,
+          en: `Minimum working and coverage age prerequisite appears satisfied (${ageParts.years} yrs, ${ageParts.monthsRemainder} mos ≥ 16 yrs).`,
+        });
+      }
+    }
+  }
+
+  const monthsValidation = validateSubscribedMonthsInput(input.subscribedMonthsInput, 900);
+  let subscribedMonths: number | null = null;
+
+  if (!monthsValidation.isValid) {
+    if (monthsValidation.errorCode === 'EMPTY_MONTHS') {
+      validationErrors.push('MISSING_MONTHS');
+      missingRequirements.push({
+        ar: 'إجمالي عدد أشهر الاشتراك المسجلة مطلوب لإجراء التقييم الأولي.',
+        en: 'Total subscribed months is required for preliminary assessment.',
+      });
+    } else if (monthsValidation.errorCode === 'NEGATIVE_MONTHS') {
+      validationErrors.push('NEGATIVE_MONTHS');
+      unsatisfiedConditions.push({
+        ar: 'عدد أشهر الاشتراك المدخل قيمة سالبة غير مقبولة.',
+        en: 'Subscribed months cannot be negative.',
+      });
+    } else if (monthsValidation.errorCode === 'EXCESSIVE_MONTHS') {
+      validationErrors.push('EXCESSIVE_MONTHS');
+      unsatisfiedConditions.push({
+        ar: 'عدد أشهر الاشتراك المدخل يتجاوز الحد الواقعي للمسار الوظيفي (> 900 شهر).',
+        en: 'Entered subscribed months exceed realistic career bounds (> 900 months).',
+      });
+    } else {
+      validationErrors.push('INVALID_MONTHS');
+      unsatisfiedConditions.push({
+        ar: 'عدد أشهر الاشتراك يجب أن يكون رقماً صحيحاً.',
+        en: 'Subscribed months must be a valid whole integer.',
+      });
+    }
+  } else if (monthsValidation.parsedMonths !== null) {
+    subscribedMonths = monthsValidation.parsedMonths;
+    if (subscribedMonths === 0) {
+      unsatisfiedConditions.push({
+        ar: 'عدم وجود أي أشهر اشتراك فعلية (0 شهر)؛ يتطلب التقاعد وجود رصيد اشتراكات مسجل.',
+        en: 'Zero active contribution months recorded (0 months); pension eligibility requires active contribution history.',
+      });
+      missingRequirements.push({
+        ar: 'لا توجد أشهر اشتراك مسجلة (0 شهر)؛ استحقاق أي راتب تقاعدي يتطلب وجود مدة اشتراك فعلية.',
+        en: 'Zero subscribed months recorded; pension entitlement requires active contribution history.',
+      });
+    } else {
+      satisfiedConditions.push({
+        ar: `تسجيل رصيد اشتراكات فعلي (${subscribedMonths} شهر / ${(subscribedMonths / 12).toFixed(1)} سنة).`,
+        en: `Active contribution history recorded (${subscribedMonths} months / ${(subscribedMonths / 12).toFixed(1)} years).`,
+      });
+    }
+  }
+
+  if (input.gender === GenderOption.UNSPECIFIED) {
+    missingRequirements.push({
+      ar: 'لم يتم تحديد الجنس (مطلوب للتحقق من الفوارق العمرية القانونية بين الذكور والإناث).',
+      en: 'Gender not specified (required where statutory age thresholds differ between male and female insured persons).',
+    });
+  } else {
+    satisfiedConditions.push({
+      ar: `تحديد معيار الجنس (${input.gender === GenderOption.MALE ? 'ذكر' : 'أنثى'}) لتطبيق المسار العمري المناسب.`,
+      en: `Gender criterion recorded (${input.gender === GenderOption.MALE ? 'Male' : 'Female'}) for statutory age-track verification.`,
+    });
+  }
+
+  satisfiedConditions.push({
+    ar: `تحديد صفة الشمول التأميني (${input.membershipType === MembershipType.MANDATORY_EMPLOYEE ? 'موظف مشمول إلزامياً' : 'مشترك اختياري'}).`,
+    en: `Coverage track recorded (${input.membershipType === MembershipType.MANDATORY_EMPLOYEE ? 'Mandatory Employee' : 'Voluntary Subscriber'}).`,
+  });
+
+  const isInputValid = validationErrors.length === 0;
+
+  const historyLabels: Record<InsuranceHistoryContext, BilingualText> = {
+    [InsuranceHistoryContext.STANDARD_GENERAL]: {
+      ar: 'تاريخ اشتراك اعتيادي / قياسي',
+      en: 'Standard general contribution history',
+    },
+    [InsuranceHistoryContext.PRE_2009_TRANSITION]: {
+      ar: 'اشتراك يسبق تشرين الأول 2009 (أحكام انتقالية محتملة)',
+      en: 'Coverage prior to October 2009 (potential transitional clauses)',
+    },
+    [InsuranceHistoryContext.HAZARDOUS_OCCUPATION]: {
+      ar: 'سجل عمل في مهن خطرة',
+      en: 'Hazardous occupation service record',
+    },
+    [InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY]: {
+      ar: 'تقييم مرتبط بالعجز أو إصابة العمل',
+      en: 'Disability or work-injury related context',
+    },
+  };
+
+  const conditions: EligibilityConditionCheck[] = ELIGIBILITY_RULE_DEFINITIONS.map((def) => {
+    if (def.id === 'age-and-gender-track') {
+      const hasAge = computedAgeYears !== null;
+      const hasGender = input.gender !== GenderOption.UNSPECIFIED;
+      const genderTextAr =
+        input.gender === GenderOption.MALE
+          ? 'ذكر'
+          : input.gender === GenderOption.FEMALE
+          ? 'أنثى'
+          : 'غير محدد';
+      const genderTextEn =
+        input.gender === GenderOption.MALE
+          ? 'Male'
+          : input.gender === GenderOption.FEMALE
+          ? 'Female'
+          : 'Unspecified';
+
+      return {
+        conditionId: def.id,
+        title: def.title,
+        description: def.description,
+        verificationStatus: def.verificationStatus,
+        outcome:
+          !hasAge || !hasGender
+            ? 'missing_requirement'
+            : 'pending_legal_verification',
+        observedValue: hasAge
+          ? {
+              ar: `العمر: ${computedAgeYears} سنة و ${computedAgeMonthsRemainder} شهر · الجنس: ${genderTextAr} — قيد التحقق القانوني للعتبة الدقيقة`,
+              en: `Age: ${computedAgeYears} yrs, ${computedAgeMonthsRemainder} mos · Gender: ${genderTextEn} — Exact threshold pending legal verification`,
+            }
+          : {
+              ar: 'بانتظار إدخال تاريخ ميلاد صالح وتحديد الجنس',
+              en: 'Awaiting valid date of birth and gender selection',
+            },
+        sourceReference: def.sourceReference,
+      };
+    }
+
+    if (def.id === 'minimum-contribution-months') {
+      return {
+        conditionId: def.id,
+        title: def.title,
+        description: def.description,
+        verificationStatus: def.verificationStatus,
+        outcome:
+          subscribedMonths === null || subscribedMonths === 0
+            ? 'missing_requirement'
+            : 'pending_legal_verification',
+        observedValue:
+          subscribedMonths !== null
+            ? {
+                ar: `${subscribedMonths} شهر (${(subscribedMonths / 12).toFixed(1)} سنة) — قيد التحقق القانوني للحد الأدنى المطبق`,
+                en: `${subscribedMonths} months (${(subscribedMonths / 12).toFixed(1)} yrs) — Exact threshold pending legal verification`,
+              }
+            : {
+                ar: 'بانتظار إدخال عدد أشهر الاشتراك',
+                en: 'Awaiting subscribed months input',
+              },
+        sourceReference: def.sourceReference,
+      };
+    }
+
+    if (def.id === 'enrollment-history-and-amendments') {
+      return {
+        conditionId: def.id,
+        title: def.title,
+        description: def.description,
+        verificationStatus: def.verificationStatus,
+        outcome: 'pending_legal_verification',
+        observedValue: historyLabels[input.insuranceHistory],
+        sourceReference: def.sourceReference,
+      };
+    }
+
+    const membershipAr =
+      input.membershipType === MembershipType.MANDATORY_EMPLOYEE
+        ? 'موظف مشمول بالضمان الإلزامي'
+        : 'مشترك اختياري';
+    const membershipEn =
+      input.membershipType === MembershipType.MANDATORY_EMPLOYEE
+        ? 'Mandatory Employee'
+        : 'Voluntary Subscriber';
+
+    return {
+      conditionId: def.id,
+      title: def.title,
+      description: def.description,
+      verificationStatus: def.verificationStatus,
+      outcome: 'met_preliminary',
+      observedValue: {
+        ar: `${membershipAr} (معطى اختباري أولي)`,
+        en: `${membershipEn} (preliminary test input recorded)`,
+      },
+      sourceReference: def.sourceReference,
+    };
+  });
+
+  let preliminaryStatus: EligibilityAssessmentResult['preliminaryStatus'] =
+    'incomplete_input';
+
+  if (!isInputValid) {
+    preliminaryStatus = 'incomplete_input';
+  } else if (missingRequirements.length > 0) {
+    preliminaryStatus = 'missing_basic_prerequisites';
+  } else {
+    preliminaryStatus = 'preliminary_records_complete_pending_legal';
+  }
+
+  let resultExplanation: BilingualText;
+  if (preliminaryStatus === 'incomplete_input') {
+    resultExplanation = {
+      ar: 'لا يمكن استكمال التقييم الأولي حالياً لوجود حقول ناقصة أو قيم غير صالحة. يرجى تصحيح الأخطاء المشار إليها (مثل تاريخ الميلاد أو عدد أشهر الاشتراك) لإعادة التقييم.',
+      en: 'The preliminary assessment cannot be completed because required fields are empty or invalid. Correct the highlighted validation errors (such as date of birth or subscribed months) to update the assessment.',
+    };
+  } else if (preliminaryStatus === 'missing_basic_prerequisites') {
+    resultExplanation = {
+      ar: 'المعطيات المدخلة صالحة حسابياً، لكنها تشير إلى نقص في متطلبات أولية أساسية (مثل عدم تحديد الجنس أو وجود 0 شهر اشتراك). استكمل هذه المتطلبات ثم راجع المرجع الرسمي للعتبات التقاعدية.',
+      en: 'Your inputs are technically valid, but basic prerequisite gaps were detected (such as unspecified gender or zero subscribed months). Completing these prerequisites is necessary before reviewing statutory retirement thresholds.',
+    };
+  } else {
+    resultExplanation = {
+      ar: `تم التحقق من اكتمال المعطيات الاختبارية الأولية (العمر: ${computedAgeYears} سنة، مدة الاشتراك: ${subscribedMonths} شهر). ولأن عتبات السن والمدة الدقيقة تخضع لتاريخ بدء الاشتراك وتعديلات قانون الضمان الاجتماعي، تبقى النتيجة النهائية للاستحقاق «قيد التحقق القانوني» لحين مطابقتها مع الجداول الرسمية المعتمدة لدى المؤسسة العامة للضمان الاجتماعي.`,
+      en: `Your preliminary test profile is complete (Age: ${computedAgeYears} years, Recorded tenure: ${subscribedMonths} months). Because exact statutory age and minimum contribution thresholds depend on initial coverage dates and active legislative amendments, final pension entitlement remains "Pending legal verification" against official Social Security Corporation schedules.`,
+    };
+  }
+
+  return {
+    isInputValid,
+    validationErrors,
+    preliminaryStatus,
+    computedAgeYears,
+    computedAgeMonthsRemainder,
+    subscribedMonths,
+    subscribedYearsFormatted:
+      subscribedMonths !== null ? roundToCurrency(subscribedMonths / 12) : null,
+    satisfiedConditions,
+    unsatisfiedConditions,
+    missingRequirements,
+    resultExplanation,
+    conditions,
+    sources: [
+      OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,
+      OFFICIAL_LEGAL_SOURCES.sscPortal,
+    ],
+  };
+}
+
+export function calculateMonthsBetweenYearMonth(
+  targetYearMonth: string,
+  referenceDate: Date = new Date()
+): number | null {
+  if (!/^\d{4}-\d{2}$/.test(targetYearMonth)) {
+    return null;
+  }
+
+  const [yStr, mStr] = targetYearMonth.split('-');
+  const targetYear = Number(yStr);
+  const targetMonth = Number(mStr);
+
+  if (targetMonth < 1 || targetMonth > 12 || targetYear < 1950 || targetYear > 2120) {
+    return null;
+  }
+
+  const refYear = referenceDate.getUTCFullYear();
+  const refMonth = referenceDate.getUTCMonth() + 1;
+
+  return (targetYear - refYear) * 12 + (targetMonth - refMonth);
+}
+
+export function projectRetirementScenario(
+  input: RetirementScenarioInput,
+  rules: ContributionRuleSet = ACTIVE_CONTRIBUTION_RULES,
+  referenceDate: Date = new Date()
+): RetirementScenarioProjection {
+  const errors: ScenarioValidationErrorCode[] = [];
+
+  const monthsValidation = validateSubscribedMonthsInput(
+    input.currentSubscribedMonthsInput,
+    900
+  );
+  let currentMonths = 0;
+  if (!monthsValidation.isValid || monthsValidation.parsedMonths === null) {
+    if (monthsValidation.errorCode === 'NEGATIVE_MONTHS') {
+      errors.push('NEGATIVE_MONTHS');
+    } else {
+      errors.push('INVALID_MONTHS');
+    }
+  } else {
+    currentMonths = monthsValidation.parsedMonths;
+  }
+
+  const additionalMonthsRaw = calculateMonthsBetweenYearMonth(
+    input.targetRetirementDate,
+    referenceDate
+  );
+  let additionalMonths = 0;
+  if (additionalMonthsRaw === null) {
+    errors.push('INVALID_TARGET_DATE');
+  } else if (additionalMonthsRaw < 0) {
+    errors.push('TARGET_DATE_IN_PAST');
+  } else if (additionalMonthsRaw > 720) {
+    errors.push('INVALID_TARGET_DATE');
+  } else {
+    additionalMonths = additionalMonthsRaw;
+  }
+
+  const wageValidation = validateMonthlyWageInput(input.assumedMonthlyWageInput, rules);
+  if (!wageValidation.isValid || wageValidation.parsedWageJOD === null) {
+    if (wageValidation.errorCode === 'EMPTY_INPUT') {
+      errors.push('EMPTY_WAGE');
+    } else if (
+      wageValidation.errorCode === 'ZERO_WAGE' ||
+      wageValidation.errorCode === 'NEGATIVE_WAGE'
+    ) {
+      errors.push('ZERO_OR_NEGATIVE_WAGE');
+    } else {
+      errors.push('INVALID_WAGE');
+    }
+  }
+
+  const growthTrimmed = input.annualWageGrowthPercentInput.trim();
+  let annualGrowthPercent = 0;
+  if (growthTrimmed === '') {
+    annualGrowthPercent = 0;
+  } else if (!/^-?\d+(\.\d+)?$/.test(growthTrimmed)) {
+    errors.push('INVALID_GROWTH_RATE');
+  } else {
+    const g = Number(growthTrimmed);
+    if (!Number.isFinite(g) || g < -10 || g > 25) {
+      errors.push('INVALID_GROWTH_RATE');
+    } else {
+      annualGrowthPercent = g;
+    }
+  }
+
+  if (errors.length > 0 || wageValidation.parsedWageJOD === null) {
+    return {
+      id: input.id,
+      name: input.name,
+      isValid: false,
+      errors,
+      membershipType: input.membershipType,
+      currentSubscribedMonths: currentMonths,
+      additionalMonthsUntilRetirement: 0,
+      totalProjectedMonths: currentMonths,
+      totalProjectedYears: Math.floor(currentMonths / 12),
+      totalProjectedRemainderMonths: currentMonths % 12,
+      initialMonthlyWageJOD: 0,
+      projectedFinalMonthlyWageJOD: 0,
+      initialMonthlyEmployeeOrVoluntaryJOD: 0,
+      initialMonthlyEmployerJOD: 0,
+      initialMonthlyTotalJOD: 0,
+      cumulativeEmployeeOrVoluntaryJOD: 0,
+      cumulativeEmployerJOD: 0,
+      cumulativeTotalBranchContributionJOD: 0,
+      pensionEstimateStatus: 'pending_legal_verification',
+    };
+  }
+
+  const initialWage = wageValidation.parsedWageJOD;
+  const baseContrib = calculateContributions(input.membershipType, initialWage, rules);
+  const isMandatory = input.membershipType === MembershipType.MANDATORY_EMPLOYEE;
+  const empRate = isMandatory
+    ? rules.mandatoryEmployeeOldAgeDisabilityDeathRate
+    : rules.voluntarySubscriberOldAgeDisabilityDeathRate;
+  const erRate = isMandatory ? rules.mandatoryEmployerOldAgeDisabilityDeathRate : 0;
+
+  // Simulate month-by-month with annual step growth every 12 months
+  let cumulativeEmp = 0;
+  let cumulativeEr = 0;
+  let finalWage = initialWage;
+
+  for (let m = 0; m < additionalMonths; m++) {
+    const yearIndex = Math.floor(m / 12);
+    const wageForMonth = initialWage * Math.pow(1 + annualGrowthPercent / 100, yearIndex);
+    finalWage = wageForMonth;
+    cumulativeEmp += wageForMonth * empRate;
+    cumulativeEr += wageForMonth * erRate;
+  }
+
+  const totalProjectedMonths = currentMonths + additionalMonths;
+
+  return {
+    id: input.id,
+    name: input.name,
+    isValid: true,
+    errors: [],
+    membershipType: input.membershipType,
+    currentSubscribedMonths: currentMonths,
+    additionalMonthsUntilRetirement: additionalMonths,
+    totalProjectedMonths,
+    totalProjectedYears: Math.floor(totalProjectedMonths / 12),
+    totalProjectedRemainderMonths: totalProjectedMonths % 12,
+    initialMonthlyWageJOD: roundToCurrency(initialWage),
+    projectedFinalMonthlyWageJOD: roundToCurrency(finalWage),
+    initialMonthlyEmployeeOrVoluntaryJOD: baseContrib.monthlyEmployeeContributionJOD,
+    initialMonthlyEmployerJOD: baseContrib.monthlyEmployerContributionJOD,
+    initialMonthlyTotalJOD: baseContrib.monthlyTotalContributionJOD,
+    cumulativeEmployeeOrVoluntaryJOD: roundToCurrency(cumulativeEmp),
+    cumulativeEmployerJOD: roundToCurrency(cumulativeEr),
+    cumulativeTotalBranchContributionJOD: roundToCurrency(cumulativeEmp + cumulativeEr),
+    pensionEstimateStatus: 'pending_legal_verification',
+  };
+}
+
+export function compareRetirementScenarios(
+  inputA: RetirementScenarioInput,
+  inputB: RetirementScenarioInput,
+  rules: ContributionRuleSet = ACTIVE_CONTRIBUTION_RULES,
+  referenceDate: Date = new Date()
+): ScenarioComparisonResult {
+  const scenarioA = projectRetirementScenario(inputA, rules, referenceDate);
+  const scenarioB = projectRetirementScenario(inputB, rules, referenceDate);
+
+  const canCompare = scenarioA.isValid && scenarioB.isValid;
+
+  const deltaAdditionalMonths = canCompare
+    ? scenarioB.additionalMonthsUntilRetirement - scenarioA.additionalMonthsUntilRetirement
+    : null;
+  const deltaTotalMonths = canCompare
+    ? scenarioB.totalProjectedMonths - scenarioA.totalProjectedMonths
+    : null;
+  const deltaInitialMonthlyWageJOD = canCompare
+    ? roundToCurrency(scenarioB.initialMonthlyWageJOD - scenarioA.initialMonthlyWageJOD)
+    : null;
+  const deltaInitialMonthlyTotalJOD = canCompare
+    ? roundToCurrency(scenarioB.initialMonthlyTotalJOD - scenarioA.initialMonthlyTotalJOD)
+    : null;
+  const deltaCumulativeEmployeeOrVoluntaryJOD = canCompare
+    ? roundToCurrency(
+        scenarioB.cumulativeEmployeeOrVoluntaryJOD -
+          scenarioA.cumulativeEmployeeOrVoluntaryJOD
+      )
+    : null;
+  const deltaCumulativeEmployerJOD = canCompare
+    ? roundToCurrency(scenarioB.cumulativeEmployerJOD - scenarioA.cumulativeEmployerJOD)
+    : null;
+  const deltaCumulativeTotalJOD = canCompare
+    ? roundToCurrency(
+        scenarioB.cumulativeTotalBranchContributionJOD -
+          scenarioA.cumulativeTotalBranchContributionJOD
+      )
+    : null;
+  const deltaFinalMonthlyWageJOD = canCompare
+    ? roundToCurrency(
+        scenarioB.projectedFinalMonthlyWageJOD - scenarioA.projectedFinalMonthlyWageJOD
+      )
+    : null;
+
+  let narrativeSummary: BilingualText | null = null;
+  if (
+    canCompare &&
+    deltaTotalMonths !== null &&
+    deltaCumulativeTotalJOD !== null &&
+    deltaInitialMonthlyTotalJOD !== null
+  ) {
+    const monthsDirAr =
+      deltaTotalMonths > 0
+        ? `يزيد مدة الاشتراك الإجمالية بمقدار ${deltaTotalMonths} شهراً`
+        : deltaTotalMonths < 0
+        ? `يقلل مدة الاشتراك الإجمالية بمقدار ${Math.abs(deltaTotalMonths)} شهراً`
+        : 'يحافظ على نفس مدة الاشتراك الإجمالية';
+    const monthsDirEn =
+      deltaTotalMonths > 0
+        ? `adds ${deltaTotalMonths} total contribution months`
+        : deltaTotalMonths < 0
+        ? `reduces total contribution months by ${Math.abs(deltaTotalMonths)}`
+        : 'keeps total contribution duration unchanged';
+
+    const cumDirAr =
+      deltaCumulativeTotalJOD >= 0
+        ? `بزيادة قدرها ${deltaCumulativeTotalJOD.toFixed(2)} د.أ`
+        : `بانخفاض قدره ${Math.abs(deltaCumulativeTotalJOD).toFixed(2)} د.أ`;
+    const cumDirEn =
+      deltaCumulativeTotalJOD >= 0
+        ? `resulting in +${deltaCumulativeTotalJOD.toFixed(2)} JOD`
+        : `resulting in -${Math.abs(deltaCumulativeTotalJOD).toFixed(2)} JOD`;
+
+    narrativeSummary = {
+      ar: `مقارنةً بالمسار (${scenarioA.name})، فإن المسار (${scenarioB.name}) ${monthsDirAr}، ويؤدي إلى تغير في إجمالي اشتراكات فرع الشيخوخة والعجز والوفاة التراكمية ${cumDirAr} (توضيحي معزول). وتبقى قيمة الراتب التقاعدي الشهري الرسمي قيد التحقق القانوني.`,
+      en: `Compared with "${scenarioA.name}", "${scenarioB.name}" ${monthsDirEn}, ${cumDirEn} in cumulative isolated Old-Age, Disability & Death branch contributions. Official monthly pension payouts remain pending legal verification.`,
+    };
+  }
+
+  return {
+    scenarioA,
+    scenarioB,
+    canCompare,
+    deltaAdditionalMonths,
+    deltaTotalMonths,
+    deltaInitialMonthlyWageJOD,
+    deltaInitialMonthlyTotalJOD,
+    deltaCumulativeEmployeeOrVoluntaryJOD,
+    deltaCumulativeEmployerJOD,
+    deltaCumulativeTotalJOD,
+    deltaFinalMonthlyWageJOD,
+    narrativeSummary,
+  };
+}

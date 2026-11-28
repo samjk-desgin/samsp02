@@ -1,0 +1,531 @@
+import { TranslationDictionary } from './types';
+import {
+  InsuranceHistoryContext,
+  MembershipType,
+} from '../types/socialSecurity';
+
+export const enDictionary: TranslationDictionary = {
+  meta: {
+    brandName: 'SOCIALYTICS',
+    currencyCode: 'JOD',
+    currencyName: 'Jordanian Dinar',
+    switchToLanguageLabel: 'العربية',
+    skipToContent: 'Skip to main content',
+  },
+  nav: {
+    home: 'Home',
+    calculator: 'Contributions',
+    eligibility: 'Eligibility',
+    planner: 'Planner',
+    guide: 'Guide',
+    about: 'About',
+  },
+  common: {
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close navigation menu',
+    pendingVerificationLabel: 'Pending legal verification',
+    illustrativeScopeLabel: 'Isolated illustrative calculation',
+    verifiedPrincipleLabel: 'Documented legal reference',
+    officialSourceLabel: 'Official Source',
+    effectiveDateLabel: 'Reference Effective Date',
+    ruleIdentifierLabel: 'Rule ID',
+    monthsUnit: 'months',
+    yearsUnit: 'years',
+    perMonth: 'Monthly',
+    perYear: 'Annual',
+    reset: 'Reset',
+    clear: 'Clear',
+    calculate: 'Calculate',
+    evaluatingStatus: 'Updating evaluation...',
+    fictionalDataNotice: 'Preliminary planning tool for test data only — do not enter National ID numbers or government credentials.',
+    disclaimerTitle: 'Methodological & Legal Disclaimer',
+    disclaimerBody:
+      'All outputs displayed by SOCIALYTICS are preliminary, informational calculations for educational and personal planning purposes only. They do not constitute official pension decisions or a live connection to the Social Security Corporation.',
+    privacyShortNotice: 'Never enter National IDs or government login credentials.',
+  },
+  home: {
+    kicker: 'Jordanian Social Security & Insurance Planning Platform',
+    heroTitle: 'Understand your contributions and plan your social security path with clarity',
+    heroSubtitle:
+      'SOCIALYTICS equips mandatory employees and voluntary subscribers in Jordan with transparent contribution breakdowns, preliminary eligibility checks, and scenario comparisons—clearly separating isolated branch math from rules pending formal legal verification.',
+    primaryCta: 'Open Contribution Calculator',
+    secondaryCta: 'Explore the Guide',
+    heroImageAlt: 'Contemporary white limestone institutional building in Amman, Jordan in clear morning light',
+    heroCaption: 'Independent planning architecture structured around Jordanian Social Security Law No. (1) of 2014.',
+    methodologyStrip: [
+      { label: 'Reporting Currency', value: 'Jordanian Dinar (JOD)' },
+      { label: 'Supported Coverage Tracks', value: 'Mandatory & Voluntary' },
+      { label: 'Isolated Calculation Scope', value: 'Old-Age, Disability & Death Branch' },
+      { label: 'Privacy Guarantee', value: 'Test inputs only · No National IDs' },
+    ],
+    servicesHeading: 'Core Platform Capabilities',
+    servicesSubheading:
+      'Each workspace isolates a specific insurance planning question with traceable assumptions and official citations.',
+    services: [
+      {
+        page: 'calculator',
+        index: '01',
+        title: 'Contribution Calculator',
+        description:
+          'Compute isolated monthly and annual Old-Age, Disability & Death branch contributions in JOD for mandatory employees (6.5% / 11%) and voluntary subscribers (17.5%).',
+        actionLabel: 'Launch Calculator',
+      },
+      {
+        page: 'eligibility',
+        index: '02',
+        title: 'Preliminary Retirement Eligibility',
+        description:
+          'Check core prerequisite inputs—age, gender track, membership type, and contribution months—while flagging unverified statutory thresholds transparently.',
+        actionLabel: 'Run Preliminary Check',
+      },
+      {
+        page: 'planner',
+        index: '03',
+        title: 'Retirement Scenario Planner',
+        description:
+          'Compare two hypothetical retirement dates and wage trajectories side by side to quantify added contribution duration and cumulative branch outlays.',
+        actionLabel: 'Compare Scenarios',
+      },
+      {
+        page: 'guide',
+        index: '04',
+        title: 'Social Security Guide',
+        description:
+          'Clear bilingual explanations covering mandatory and voluntary coverage, contributions, retirement benefits, early and old-age retirement, and disability/death protection.',
+        actionLabel: 'Read the Guide',
+      },
+    ],
+    trustHeading: 'Epistemic & Privacy Standards',
+    trustPoints: [
+      {
+        title: 'Isolated Branch Discipline',
+        body: 'Old-Age, Disability & Death rates are presented strictly as an isolated illustrative branch calculation and never misrepresented as the full multi-branch statutory total.',
+      },
+      {
+        title: 'Zero Fabricated Legal Thresholds',
+        body: 'Unverified wage ceilings, minimum wages, or amendment-specific retirement thresholds are explicitly labeled "Pending legal verification" rather than guessed.',
+      },
+      {
+        title: 'Privacy-First Test Architecture',
+        body: 'All calculations execute client-side on fictional or user-supplied test inputs without requesting National ID numbers or external government credentials.',
+      },
+    ],
+  },
+  calculator: {
+    kicker: 'Feature 01 · Contribution Modeling',
+    title: 'Contribution Calculator',
+    subtitle:
+      'Calculate monthly and annual contributions strictly for the Old-Age, Disability, and Death insurance branch based on monthly insured wage in Jordanian Dinars (JOD).',
+    membershipLabel: 'Coverage Membership Type',
+    membershipOptions: {
+      [MembershipType.MANDATORY_EMPLOYEE]: {
+        label: 'Mandatory Employee',
+        description: 'Isolated Old-Age, Disability & Death branch rates: 6.5% employee share + 11.0% employer share (17.5% combined branch rate).',
+      },
+      [MembershipType.VOLUNTARY_SUBSCRIBER]: {
+        label: 'Voluntary Subscriber',
+        description: 'Isolated Old-Age, Disability & Death branch rate: 17.5% paid in full by the voluntary subscriber.',
+      },
+    },
+    wageInputLabel: 'Monthly Insured Wage (JOD)',
+    wageInputPlaceholder: 'e.g., 850',
+    wageInputHelp:
+      'Enter the monthly salary subject to social security deductions (statutory minimum and ceiling schedules are pending verification). Results update automatically.',
+    samplePresetsLabel: 'Fictional test presets:',
+    samplePresets: [
+      { label: '500 JOD', value: '500' },
+      { label: '1,000 JOD', value: '1000' },
+      { label: '1,750 JOD', value: '1750' },
+      { label: '4,500 JOD (High Wage)', value: '4500' },
+    ],
+    validationErrors: {
+      EMPTY_INPUT: 'Please enter a monthly insured wage in JOD to run the calculation.',
+      INVALID_NUMBER: 'Invalid input. Please enter a valid positive numeric amount.',
+      ZERO_WAGE: 'Monthly insured wage cannot be zero (0 JOD). Please enter an amount greater than zero.',
+      NEGATIVE_WAGE: 'Monthly insured wage cannot be negative. Please enter a positive amount.',
+      EXCEEDS_COMPUTABLE_RANGE: 'The entered value exceeds the safe calculation range supported by this tool.',
+    },
+    largeWageAdvisoryTitle: 'High-Wage & Statutory Ceiling Advisory',
+    largeWageAdvisoryBody:
+      'Your entered wage is relatively high. Under Jordanian Social Security Law, insurable wages are subject to periodic inflation-indexed statutory ceilings. Because the exact current ceiling is marked as Pending legal verification in this MVP, no artificial cap has been applied.',
+    isolatedScopeWarningTitle: 'Scope Notice: Old-Age, Disability & Death Branch Only (Isolated Illustrative Calculation)',
+    isolatedScopeWarningBody:
+      'These rates (6.5% employee, 11% employer, 17.5% voluntary) represent the isolated Old-Age, Disability, and Death branch only. They must not be interpreted as the total social security contribution across all branches (such as Work Injuries, Maternity, or Unemployment).',
+    resultsHeading: 'Illustrative Contribution Breakdown',
+    emptyStateTitle: 'Enter a monthly wage to view results',
+    emptyStateBody: 'Select a membership type and enter a positive JOD wage amount to compute monthly and annual summaries.',
+    monthlySummaryTitle: 'Monthly Branch Contribution',
+    annualSummaryTitle: 'Annual Branch Summary (12 Months)',
+    tableHeaders: {
+      component: 'Contribution Component',
+      rate: 'Isolated Rate',
+      monthlyAmount: 'Monthly (JOD)',
+      annualAmount: 'Annual (JOD)',
+    },
+    rows: {
+      insuredWageBase: 'Monthly Insured Wage Base',
+      employeeShare: 'Employee Contribution (OADD Branch)',
+      employerShare: 'Employer Contribution (OADD Branch)',
+      voluntaryShare: 'Voluntary Subscriber Contribution (OADD Branch)',
+      totalIsolatedBranch: 'Total Isolated OADD Branch Contribution',
+    },
+    calculationStepsTitle: 'Step-by-Step Calculation Explanation',
+    calculationStepsSubtitle:
+      'Each line item below is derived directly from your insured wage and the centralized rule parameters:',
+    stepLabels: {
+      employeeTitle: 'Employee Share Calculation',
+      employeeDesc: 'Multiply the monthly insured wage by the isolated employee rate, then multiply by 12 months for the annual figure.',
+      employerTitle: 'Employer Share Calculation',
+      employerDesc: 'Multiply the monthly insured wage by the isolated employer rate for Old-Age, Disability & Death, then multiply by 12 months.',
+      voluntaryTitle: 'Voluntary Subscriber Calculation',
+      voluntaryDesc: 'A voluntary subscriber funds the entire isolated Old-Age, Disability & Death branch rate without an employer contribution.',
+      totalTitle: 'Total Isolated Branch Summary',
+      totalMandatoryDesc: 'Combined employee and employer share for Old-Age, Disability & Death only (excludes other mandatory branches).',
+      totalVoluntaryDesc: 'Total monthly and annual obligation for the voluntary subscriber on the declared wage.',
+    },
+    nextStepPlannerCta: 'Compare this wage across future retirement dates in Planner',
+    ruleInspectorTitle: 'Active Rule Configuration & Traceability',
+    ruleInspectorFields: {
+      ruleId: 'Rule Identifier',
+      effectiveDate: 'Reference Effective Date',
+      scope: 'Insurance Branch Scope',
+      otherBranches: 'Other Branches Included?',
+      otherBranchesNo: 'No — Isolated Old-Age, Disability & Death branch only',
+      minimumWage: 'Statutory Minimum Wage',
+      wageCeiling: 'Statutory Wage Ceiling',
+      source: 'Legal Source Reference',
+    },
+  },
+  eligibility: {
+    kicker: 'Feature 02 · Preliminary Assessment',
+    title: 'Retirement Eligibility Assessment',
+    subtitle:
+      'Enter minimal test inputs to verify prerequisite completeness and review relevant legal conditions. Any unverified statutory threshold is explicitly displayed as "Pending legal verification".',
+    privacyBanner:
+      'Privacy Notice: This assessment never asks for National ID numbers, employer IDs, or personal login credentials.',
+    formTitle: 'Preliminary Assessment Inputs',
+    dobLabel: 'Date of Birth',
+    dobHelp: 'Used to calculate exact age in years and months as of today.',
+    genderLabel: 'Gender (required only where legal rules differentiate age)',
+    genderHelp: 'Jordanian Social Security statutory retirement age criteria differentiate between male and female insured persons.',
+    genderOptions: {
+      unspecified: 'Not specified (flag as missing)',
+      male: 'Male',
+      female: 'Female',
+    },
+    membershipLabel: 'Membership Type',
+    subscribedMonthsLabel: 'Total Subscribed Months',
+    subscribedMonthsPlaceholder: 'e.g., 180',
+    subscribedMonthsHelp: 'Total cumulative contribution months recorded (e.g., 15 years = 180 months).',
+    insuranceHistoryLabel: 'Relevant Insurance History',
+    insuranceHistoryHelp: 'Select the context describing initial enrollment timing or hazardous/disability status for transitional review.',
+    insuranceHistoryOptions: {
+      [InsuranceHistoryContext.STANDARD_GENERAL]: 'Standard general contribution history',
+      [InsuranceHistoryContext.PRE_2009_TRANSITION]: 'Pre-October 2009 initial coverage (potential transitional rules)',
+      [InsuranceHistoryContext.HAZARDOUS_OCCUPATION]: 'Hazardous occupation service history',
+      [InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY]: 'Disability or work-injury related evaluation',
+    },
+    submitButton: 'Run Preliminary Check',
+    loadSampleButton: 'Load Test Profile',
+    validationErrors: {
+      MISSING_DOB: 'Date of birth is required.',
+      INVALID_DOB: 'Please enter a valid calendar date of birth.',
+      FUTURE_DOB: 'Date of birth cannot be in the future.',
+      UNDER_WORKING_AGE: 'Calculated age is below typical working and coverage age (16 years).',
+      MISSING_MONTHS: 'Total subscribed months is required.',
+      INVALID_MONTHS: 'Subscribed months must be a whole integer.',
+      NEGATIVE_MONTHS: 'Subscribed months cannot be negative.',
+      EXCESSIVE_MONTHS: 'Entered months exceed realistic working career bounds (> 900 months).',
+    },
+    statusLabels: {
+      incomplete_input: 'Incomplete or invalid test inputs',
+      preliminary_records_complete_pending_legal:
+        'Preliminary Inputs Complete — Final Statutory Adjudication Pending Legal Verification',
+      missing_basic_prerequisites: 'Missing Basic Prerequisites Identified',
+    },
+    resultsTitle: 'Preliminary Assessment Summary',
+    resultExplanationTitle: 'Explanation of Assessment Result',
+    computedAgeLabel: 'Calculated Age at Evaluation',
+    recordedMonthsLabel: 'Recorded Contribution Duration',
+    satisfiedConditionsTitle: 'Conditions Appearing Satisfied (Preliminary)',
+    noSatisfiedConditions: 'No preliminary conditions satisfied yet while awaiting valid inputs.',
+    unsatisfiedConditionsTitle: 'Conditions Not Satisfied',
+    noUnsatisfiedConditions: 'No invalid or unsatisfied baseline conditions detected in your inputs.',
+    missingRequirementsTitle: 'Missing Information & Prerequisite Gaps',
+    noMissingPrerequisites: 'All core test inputs are complete. Final legal entitlement depends on verified statutory thresholds and active amendments.',
+    conditionsTableTitle: 'Applicable Legal Conditions Checklist',
+    conditionOutcomeLabels: {
+      met_preliminary: 'Recorded (Preliminary)',
+      missing_requirement: 'Missing Requirement',
+      pending_legal_verification: 'Pending legal verification',
+    },
+    sourcesTitle: 'Official Legal References',
+    nextStepGuideCta: 'Read retirement rules in Guide',
+    nextStepPlannerCta: 'Open Retirement Planner',
+  },
+  planner: {
+    kicker: 'Feature 03 · Scenario Comparison',
+    title: 'Retirement Planner',
+    subtitle:
+      'Compare two or three hypothetical retirement dates and insured wage assumptions to understand how additional months and wage levels alter cumulative branch contributions.',
+    notOfficialDecisionWarning:
+      'Planning Tool Notice: Scenarios are hypothetical comparisons and NOT official pension decisions. Official monthly pension amounts remain marked "Pending legal verification" until verified statutory accrual formulas and ceilings are connected.',
+    scenarioALabel: 'Scenario A',
+    scenarioBLabel: 'Scenario B',
+    scenarioCLabel: 'Scenario C',
+    addScenarioButton: 'Add Scenario C',
+    removeScenarioButton: 'Remove Scenario C',
+    clearAllButton: 'Clear Values',
+    scenarioDefaults: {
+      nameA: 'Baseline Path',
+      nameB: 'Extended Tenure & Wage Growth',
+      nameC: 'Voluntary Coverage Transition',
+    },
+    fields: {
+      scenarioName: 'Scenario Label',
+      membershipType: 'Membership Type',
+      currentMonths: 'Current Subscribed Months',
+      targetDate: 'Hypothetical Retirement Month',
+      assumedWage: 'Assumed Monthly Wage (JOD)',
+      annualGrowth: 'Assumed Annual Wage Growth (%)',
+    },
+    fieldHelp: {
+      currentMonths: 'Existing subscribed months accumulated before this planning window.',
+      targetDate: 'Expected future retirement month and year to compute added months.',
+      assumedWage: 'Hypothetical monthly wage used to compute isolated branch amounts.',
+      annualGrowth: 'Hypothetical annual wage growth assumption for modeling only.',
+    },
+    validationErrors: {
+      INVALID_MONTHS: 'Current subscribed months must be an integer between 0 and 900.',
+      NEGATIVE_MONTHS: 'Current subscribed months cannot be negative.',
+      INVALID_TARGET_DATE: 'Please select a valid hypothetical retirement month (YYYY-MM).',
+      TARGET_DATE_IN_PAST: 'Hypothetical retirement month must be the current month or in the future.',
+      EMPTY_WAGE: 'Please enter an assumed monthly wage.',
+      INVALID_WAGE: 'Assumed monthly wage must be a valid positive number.',
+      ZERO_OR_NEGATIVE_WAGE: 'Assumed monthly wage must be greater than zero.',
+      INVALID_GROWTH_RATE: 'Annual wage growth assumption must be between -10% and 25%.',
+    },
+    loadPresetComparison: 'Reset to Default Comparison',
+    resultsHeading: 'Side-by-Side Scenario Comparison',
+    comparisonMatrixTitle: 'Quantitative Comparison Matrix (Isolated OADD Branch)',
+    comparisonExplanationTitle: 'Explanation of Differences (Scenario B vs. Scenario A)',
+    metrics: {
+      additionalMonths: 'Additional Contribution Months',
+      totalDuration: 'Projected Total Contribution Duration',
+      initialMonthlyWage: 'Starting Monthly Wage',
+      finalMonthlyWage: 'Final Monthly Wage at Horizon',
+      initialMonthlyContribution: 'Starting Monthly Branch Contribution',
+      cumulativeEmployeeOrVoluntary: 'Cumulative Subscriber Share (Horizon)',
+      cumulativeEmployer: 'Cumulative Employer Share (Horizon)',
+      cumulativeIsolatedTotal: 'Total Cumulative Isolated Branch Outlay',
+      estimatedMonthlyPension: 'Estimated Official Monthly Pension',
+    },
+    differenceColumn: 'Difference (B − A)',
+    factorExplanationsTitle: 'How Your Inputs Shape Retirement Outcomes',
+    factorExplanations: [
+      {
+        title: 'Impact of Retirement Date & Contribution Duration',
+        body: 'Extending your target retirement date adds contribution months, which in Jordanian Social Security principles supports meeting statutory minimum thresholds and increases tenure-weighted pension accrual once official formulas apply.',
+      },
+      {
+        title: 'Impact of Insured Wage & Annual Wage Growth',
+        body: 'A higher insured wage raises immediate monthly branch contributions proportionally and influences the final-period reference wage average used in statutory retirement benefit formulas.',
+      },
+      {
+        title: 'Mandatory vs. Voluntary Funding Split',
+        body: 'Under mandatory employment, the employer funds 11.0% of the isolated Old-Age, Disability & Death branch while the employee contributes 6.5%. Voluntary subscribers fund the full 17.5% rate independently.',
+      },
+    ],
+  },
+  guide: {
+    kicker: 'Feature 04 · Educational Reference',
+    title: 'Jordanian Social Security Guide',
+    subtitle:
+      'Accessible bilingual explanations of core coverage tracks, contributions, retirement types, and disability/death protection grounded in Social Security Law No. (1) of 2014.',
+    searchPlaceholder: 'Search guide topics...',
+    allCategoriesLabel: 'All Topics',
+    categories: {
+      coverage: 'Coverage Tracks',
+      contributions: 'Contributions',
+      retirement: 'Retirement',
+      protection: 'Protection & Risk',
+    },
+    emptySearch: 'No guide articles match your current filter or search query.',
+    legalNotePrefix: 'Legal Note:',
+    articles: [
+      {
+        id: 'mandatory-coverage',
+        category: 'coverage',
+        title: 'Mandatory Coverage',
+        summary:
+          'Jordanian law requires employers to register all eligible workers regardless of nationality, contract type, or duration once statutory working-age criteria are met.',
+        keyPoints: [
+          'Applies to private-sector employees and public-sector personnel not covered by separate civil or military pension laws.',
+          'Employers are legally responsible for registration and timely monthly remittance.',
+          'Includes full statutory insurance branches applicable to mandatory establishments.',
+        ],
+        legalNote:
+          'Sector-specific exemptions and enrollment rules remain subject to active SSC regulations.',
+        sourceTitle: 'Social Security Corporation — Coverage & Enrollment',
+        sourceUrl: 'https://www.ssc.gov.jo',
+      },
+      {
+        id: 'voluntary-coverage',
+        category: 'coverage',
+        title: 'Voluntary Coverage',
+        summary:
+          'Allows eligible Jordanian nationals not subject to mandatory coverage (such as self-employed individuals or expatriates) to enroll voluntarily to maintain continuous contribution records.',
+        keyPoints: [
+          'Focuses on Old-Age, Disability, and Death protection rather than employer-linked branches.',
+          'The subscriber pays the full applicable branch contribution based on a chosen insurable wage within statutory limits.',
+          'Consistent monthly payment maintains active protection status.',
+        ],
+        legalNote:
+          'Entry age limits and annual wage-adjustment caps follow active SSC bylaws in force at application.',
+        sourceTitle: 'SSC Voluntary Subscription Portal — ssc.gov.jo',
+        sourceUrl: 'https://www.ssc.gov.jo',
+      },
+      {
+        id: 'contributions',
+        category: 'contributions',
+        title: 'Contributions',
+        summary:
+          'Contributions are calculated as statutory percentages of the monthly insurable wage across designated insurance branches.',
+        keyPoints: [
+          'In SOCIALYTICS isolated calculations, Old-Age, Disability & Death rates are 6.5% (employee), 11.0% (employer), and 17.5% (voluntary).',
+          'Mandatory establishments also contribute to separate branches such as Work Injuries, Maternity, and Unemployment Insurance.',
+          'Monthly insurable wages are bounded by official statutory minimums and inflation-indexed ceilings.',
+        ],
+        legalNote:
+          'Never treat isolated Old-Age, Disability & Death branch rates as the complete multi-branch contribution total.',
+        sourceTitle: 'Social Security Law No. (1) of 2014',
+        sourceUrl: 'https://www.ssc.gov.jo',
+      },
+      {
+        id: 'retirement-benefits',
+        category: 'retirement',
+        title: 'Retirement Benefits',
+        summary:
+          'Eligible insured individuals receive an ongoing monthly retirement pension upon satisfying statutory age and contribution-month requirements, or a lump-sum settlement when pension conditions are not met.',
+        keyPoints: [
+          'Statutory pensions reflect reference insurable wage averages, total subscribed months, and legal accrual factors.',
+          'Benefits may include statutory dependency allowances and periodic inflation adjustments.',
+          'Where minimum pension tenure is not achieved at retirement age, lump-sum provisions may apply.',
+        ],
+        legalNote:
+          'Exact pension payout calculations require verified statutory formulas and ceilings, marked Pending legal verification in this MVP.',
+        sourceTitle: 'SSC — Insurance Benefits Overview',
+        sourceUrl: 'https://www.ssc.gov.jo',
+      },
+      {
+        id: 'early-retirement',
+        category: 'retirement',
+        title: 'Early Retirement',
+        summary:
+          'Permits insured persons with extended contribution records to retire prior to normal old-age retirement age, subject to stricter tenure requirements and age-based pension adjustments.',
+        keyPoints: [
+          'Typically demands substantially more contribution months than standard old-age retirement.',
+          'Subject to major statutory amendments and transitional rules distinguishing pre- and post-amendment enrollees.',
+          'Early retirement reductions adjust monthly benefit amounts depending on retirement age.',
+        ],
+        legalNote:
+          'Because transitional schedules vary by initial enrollment date and amendments, official SSC verification is essential.',
+        sourceTitle: 'Social Security Law No. (1) of 2014 & Amendments',
+        sourceUrl: 'https://www.ssc.gov.jo',
+      },
+      {
+        id: 'old-age-retirement',
+        category: 'retirement',
+        title: 'Old-Age Retirement',
+        summary:
+          'Standard retirement pension granted upon reaching the statutory old-age threshold with the required minimum months of coverage, without early-retirement reductions.',
+        keyPoints: [
+          'Statutory age thresholds differentiate between male and female insured persons and hazardous occupations.',
+          'Subscribers nearing retirement age without full tenure may have statutory options to complete required months.',
+          'Forms the primary anchor of the Old-Age, Disability, and Death branch.',
+        ],
+        legalNote:
+          'Confirm exact current age and month thresholds directly through official SSC channels prior to filing.',
+        sourceTitle: 'SSC — Old-Age Pension Guidelines',
+        sourceUrl: 'https://www.ssc.gov.jo',
+      },
+      {
+        id: 'disability-death-insurance',
+        category: 'protection',
+        title: 'Disability and Death Insurance',
+        summary:
+          'Protects insured subscribers and their eligible dependents in cases of natural permanent disability or natural death through disability or survivor pensions.',
+        keyPoints: [
+          'Covers natural total or partial permanent disability confirmed by SSC medical committees after prerequisite coverage.',
+          'Provides survivor pensions to eligible dependents upon natural death of a qualifying subscriber.',
+          'Work-related injuries and occupational diseases are governed under the separate Work Injury branch for mandatory workers.',
+        ],
+        legalNote:
+          'Medical committee determinations and survivor distribution rules require formal SSC adjudication.',
+        sourceTitle: 'Social Security Law — Old-Age, Disability & Death Branch',
+        sourceUrl: 'https://www.ssc.gov.jo',
+      },
+    ],
+  },
+  about: {
+    kicker: 'About SOCIALYTICS · Architecture & Governance',
+    title: 'About SOCIALYTICS',
+    subtitle:
+      'A bilingual academic and civic-tech MVP built to demystify Jordanian Social Security calculations, rights, and retirement planning.',
+    missionTitle: 'Institutional Purpose',
+    missionParagraphs: [
+      'SOCIALYTICS helps mandatory employees and voluntary subscribers in Jordan understand how social security contributions work, inspect the scope of insurance branches, and test hypothetical career scenarios before making financial decisions.',
+      'Designed with strict legal discipline, all rates and rules live in a centralized, versioned configuration module with explicit effective dates and official source links. Unverified legal ceilings or amendment thresholds are marked Pending legal verification instead of being guessed.',
+    ],
+    privacyTitle: 'Data Integrity & Privacy Charter',
+    privacyItems: [
+      'Never requests National ID numbers, social security numbers, or government portal credentials.',
+      'Designed strictly for fictional or user-entered test inputs during planning.',
+      'Does not simulate or claim a live connection to the Social Security Corporation database.',
+      'Separates verified isolated branch rates from preliminary planning projections with prominent disclaimers.',
+    ],
+    architectureTitle: 'Future Backend & Database Readiness',
+    architectureSubtitle:
+      'The calculation engine and typed DTOs are decoupled from the React UI to support future server-side expansion. The blueprint below reflects planned target infrastructure—not active live integrations:',
+    architectureDisclaimer:
+      'Transparency Notice: This MVP runs entirely in the client browser with TypeScript calculation modules. Backend services listed below are architectural targets and are not currently connected.',
+    architectureLayers: [
+      {
+        layer: 'Frontend Client & Pure Rules Engine',
+        technology: 'React 19 + TypeScript + Tailwind CSS',
+        purpose: 'Bilingual RTL/LTR interface, input validation, and isolated calculation logic.',
+        status: 'Active in Current MVP',
+      },
+      {
+        layer: 'Target Backend API Layer',
+        technology: 'Python / FastAPI (Typed REST Contracts)',
+        purpose: 'Server-side rule evaluation, audit logging, and authenticated API endpoints.',
+        status: 'Planned Target (Not Connected)',
+      },
+      {
+        layer: 'Target Relational Persistence',
+        technology: 'MySQL 8.x',
+        purpose: 'Versioned legislation schedules, user planning profiles, and historical rule audits.',
+        status: 'Planned Target (Not Connected)',
+      },
+      {
+        layer: 'Authorized Data Integration',
+        technology: 'Official SSC APIs / Verified Gazette Feeds',
+        purpose: 'Authorized synchronization of statutory wage ceilings, minimums, and benefit formulas.',
+        status: 'Requires Official Authorization',
+      },
+    ],
+    rulesAuditTitle: 'Active Ruleset Audit',
+    rulesAuditSubtitle: 'Live metadata read directly from the centralized socialSecurityRules configuration module:',
+  },
+  footer: {
+    description:
+      'Bilingual digital platform for Jordanian Social Security awareness, contribution modeling, and individual retirement planning.',
+    navigationTitle: 'Platform Pages',
+    referencesTitle: 'Official References',
+    officialPortalLink: 'Social Security Corporation Official Portal (ssc.gov.jo)',
+    disclaimerNote:
+      'Educational & preliminary planning MVP — always verify final entitlements with the Social Security Corporation.',
+    copyright: '© 2026 SOCIALYTICS. Academic & Prototype MVP.',
+  },
+};

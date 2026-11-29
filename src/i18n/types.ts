@@ -85,6 +85,7 @@ export interface TranslationDictionary {
     wageInputLabel: string;
     wageInputPlaceholder: string;
     wageInputHelp: string;
+    defaultWageNotice: string;
     samplePresetsLabel: string;
     samplePresets: { label: string; value: string }[];
     validationErrors: Record<WageValidationErrorCode, string>;
@@ -173,6 +174,7 @@ export interface TranslationDictionary {
     computedAgeLabel: string;
     recordedMonthsLabel: string;
     satisfiedConditionsTitle: string;
+    satisfiedConditionsNote: string;
     noSatisfiedConditions: string;
     unsatisfiedConditionsTitle: string;
     noUnsatisfiedConditions: string;

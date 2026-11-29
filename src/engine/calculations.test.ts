@@ -12,13 +12,18 @@ import {
   MembershipType,
 } from '../types/socialSecurity';
 import {
+  addMonthsToYearMonth,
+  addYearsToYearMonth,
   assessPreliminaryEligibility,
   calculateContributions,
   calculateMonthsBetweenYearMonth,
   compareRetirementScenarios,
   computeAgeParts,
+  formatDisplayNumber,
+  formatSignedDisplayAmount,
   projectRetirementScenario,
   roundToCurrency,
+  roundToDisplayDecimals,
   validateMonthlyWageInput,
   validateSubscribedMonthsInput,
 } from './calculations';
@@ -437,4 +442,63 @@ describe('projectRetirementScenario & compareRetirementScenarios', () => {
     assert.ok(brokenCompare.scenarioB.errors.includes('ZERO_OR_NEGATIVE_WAGE'));
     assert.ok(brokenCompare.scenarioB.errors.includes('INVALID_GROWTH_RATE'));
   });
+
+  it('rounds and formats display deltas consistently between comparison table and narrative summary', () => {
+    assert.equal(roundToDisplayDecimals(14698.605, 2), 14698.61);
+    assert.equal(roundToDisplayDecimals(-14698.605, 2), -14698.61);
+    assert.equal(roundToDisplayDecimals(-0.001, 2), 0);
+    assert.equal(formatDisplayNumber(14698.605, 2), '14,698.61');
+    assert.equal(formatSignedDisplayAmount(14698.605, 'JOD', 2), '+14,698.61 JOD');
+    assert.equal(formatSignedDisplayAmount(-14698.605, 'JOD', 2), '-14,698.61 JOD');
+    assert.equal(formatSignedDisplayAmount(-0.001, 'JOD', 2), '0.00 JOD');
+
+    // Default Planner baseline (900 JOD / 2% / +5 yrs) vs extended (1150 JOD / 3% / +9 yrs)
+    const defaultComparison = compareRetirementScenarios(
+      {
+        id: 'A',
+        name: 'Baseline Path',
+        membershipType: MembershipType.MANDATORY_EMPLOYEE,
+        currentSubscribedMonthsInput: '120',
+        targetRetirementDate: addYearsToYearMonth(5, refDate),
+        assumedMonthlyWageInput: '900',
+        annualWageGrowthPercentInput: '2',
+      },
+      {
+        id: 'B',
+        name: 'Extended Tenure & Wage Growth',
+        membershipType: MembershipType.MANDATORY_EMPLOYEE,
+        currentSubscribedMonthsInput: '120',
+        targetRetirementDate: addYearsToYearMonth(9, refDate),
+        assumedMonthlyWageInput: '1150',
+        annualWageGrowthPercentInput: '3',
+      },
+      undefined,
+      refDate
+    );
+
+    assert.equal(defaultComparison.deltaCumulativeTotalJOD, 14698.605);
+    assert.equal(
+      formatSignedDisplayAmount(defaultComparison.deltaCumulativeTotalJOD!, 'JOD', 2),
+      '+14,698.61 JOD'
+    );
+    assert.ok(defaultComparison.narrativeSummary?.en.includes('+14,698.61 JOD'));
+    assert.ok(defaultComparison.narrativeSummary?.ar.includes('14,698.61 د.أ'));
+  });
+
+  it('computes dynamic YYYY-MM planner dates cleanly across year boundaries and leap years', () => {
+    const nov2026 = new Date(Date.UTC(2026, 10, 29));
+    assert.equal(addYearsToYearMonth(5, nov2026), '2031-11');
+    assert.equal(addYearsToYearMonth(7, nov2026), '2033-11');
+    assert.equal(addYearsToYearMonth(9, nov2026), '2035-11');
+    assert.equal(calculateMonthsBetweenYearMonth(addYearsToYearMonth(5, nov2026), nov2026), 60);
+    assert.equal(calculateMonthsBetweenYearMonth(addYearsToYearMonth(9, nov2026), nov2026), 108);
+
+    const dec2026 = new Date(Date.UTC(2026, 11, 31));
+    assert.equal(addMonthsToYearMonth(1, dec2026), '2027-01');
+
+    const leapDay = new Date(Date.UTC(2024, 1, 29));
+    assert.equal(addYearsToYearMonth(5, leapDay), '2029-02');
+    assert.equal(calculateMonthsBetweenYearMonth(addYearsToYearMonth(5, leapDay), leapDay), 60);
+  });
 });
+

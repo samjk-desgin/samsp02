@@ -6,7 +6,9 @@ import { useLanguage } from '../context/LanguageContext';
 import { arDictionary } from '../i18n/ar';
 import { enDictionary } from '../i18n/en';
 import {
+  addYearsToYearMonth,
   compareRetirementScenarios,
+  formatSignedDisplayAmount,
   projectRetirementScenario,
 } from '../engine/calculations';
 import {
@@ -26,7 +28,7 @@ function createDefaultScenario(
       name,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
       currentSubscribedMonthsInput: '120',
-      targetRetirementDate: '2031-11',
+      targetRetirementDate: addYearsToYearMonth(5),
       assumedMonthlyWageInput: '900',
       annualWageGrowthPercentInput: '2',
     };
@@ -37,7 +39,7 @@ function createDefaultScenario(
       name,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
       currentSubscribedMonthsInput: '120',
-      targetRetirementDate: '2035-11',
+      targetRetirementDate: addYearsToYearMonth(9),
       assumedMonthlyWageInput: '1150',
       annualWageGrowthPercentInput: '3',
     };
@@ -47,7 +49,7 @@ function createDefaultScenario(
     name,
     membershipType: MembershipType.VOLUNTARY_SUBSCRIBER,
     currentSubscribedMonthsInput: '120',
-    targetRetirementDate: '2033-11',
+    targetRetirementDate: addYearsToYearMonth(7),
     assumedMonthlyWageInput: '1000',
     annualWageGrowthPercentInput: '2',
   };
@@ -66,7 +68,7 @@ function createEmptyScenario(id: ScenarioId, name: string): RetirementScenarioIn
 }
 
 export function PlannerPage() {
-  const { t, pickText, formatCurrency, formatNumber } = useLanguage();
+  const { t, pickText, formatCurrency } = useLanguage();
 
   const [scenarioA, setScenarioA] = useState<RetirementScenarioInput>(() =>
     createDefaultScenario('A', t.planner.scenarioDefaults.nameA)
@@ -355,11 +357,11 @@ export function PlannerPage() {
 
   const formatSignedDelta = (val: number | null, suffix: string) => {
     if (val === null) return '—';
-    const prefix = val > 0 ? '+' : '';
-    return `${prefix}${formatNumber(
+    return formatSignedDisplayAmount(
       val,
+      suffix,
       suffix === t.common.monthsUnit ? 0 : 2
-    )} ${suffix}`;
+    );
   };
 
   return (

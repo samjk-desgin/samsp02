@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { formatDisplayNumber } from '../engine/calculations';
 import { arDictionary } from '../i18n/ar';
 import { enDictionary } from '../i18n/en';
 import { TranslationDictionary } from '../i18n/types';
@@ -59,10 +60,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     language === 'ar' ? bilingual.ar : bilingual.en;
 
   const formatNumber = (value: number, fractionDigits = 2) => {
-    return new Intl.NumberFormat('en-US', {
-      minimumFractionDigits: fractionDigits,
-      maximumFractionDigits: fractionDigits,
-    }).format(value);
+    return formatDisplayNumber(value, fractionDigits);
   };
 
   const formatCurrency = (value: number) => {

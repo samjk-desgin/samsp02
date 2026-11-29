@@ -148,7 +148,7 @@ export function AboutPage() {
             <dt className="font-medium text-[#5A6F82]">
               {language === 'ar'
                 ? 'نسب فرع الشيخوخة والعجز والوفاة المعزولة'
-                : 'Isolated OADD Branch Rates'}
+                : 'Isolated Old-Age, Disability & Death (OADD) Branch Rates'}
             </dt>
             <dd className="font-numeric text-[#172B3A] sm:col-span-2">
               {language === 'ar' ? 'الموظف' : 'Employee'}{' '}

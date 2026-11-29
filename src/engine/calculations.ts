@@ -29,6 +29,39 @@ export function roundToCurrency(value: number): number {
   return Math.round((value + Number.EPSILON) * 1000) / 1000;
 }
 
+export function roundToDisplayDecimals(
+  value: number,
+  fractionDigits = 2
+): number {
+  if (!Number.isFinite(value)) return 0;
+  const factor = 10 ** fractionDigits;
+  const rounded =
+    Math.round((Math.abs(value) + Number.EPSILON) * factor) / factor;
+  if (rounded === 0) return 0;
+  return value < 0 ? -rounded : rounded;
+}
+
+export function formatDisplayNumber(
+  value: number,
+  fractionDigits = 2
+): string {
+  const rounded = roundToDisplayDecimals(value, fractionDigits);
+  return new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(rounded);
+}
+
+export function formatSignedDisplayAmount(
+  value: number,
+  suffix: string,
+  fractionDigits = 2
+): string {
+  const rounded = roundToDisplayDecimals(value, fractionDigits);
+  const prefix = rounded > 0 ? '+' : '';
+  return `${prefix}${formatDisplayNumber(rounded, fractionDigits)} ${suffix}`;
+}
+
 export function validateMonthlyWageInput(
   rawInput: string,
   rules: ContributionRuleSet = ACTIVE_CONTRIBUTION_RULES
@@ -548,6 +581,25 @@ export function calculateMonthsBetweenYearMonth(
   return (targetYear - refYear) * 12 + (targetMonth - refMonth);
 }
 
+export function addMonthsToYearMonth(
+  monthsToAdd: number,
+  referenceDate: Date = new Date()
+): string {
+  const refYear = referenceDate.getUTCFullYear();
+  const refMonthIndex = referenceDate.getUTCMonth(); // 0..11
+  const totalMonths = refYear * 12 + refMonthIndex + Math.trunc(monthsToAdd);
+  const targetYear = Math.floor(totalMonths / 12);
+  const targetMonth = (((totalMonths % 12) + 12) % 12) + 1;
+  return `${targetYear}-${String(targetMonth).padStart(2, '0')}`;
+}
+
+export function addYearsToYearMonth(
+  yearsToAdd: number,
+  referenceDate: Date = new Date()
+): string {
+  return addMonthsToYearMonth(Math.trunc(yearsToAdd) * 12, referenceDate);
+}
+
 export function projectRetirementScenario(
   input: RetirementScenarioInput,
   rules: ContributionRuleSet = ACTIVE_CONTRIBUTION_RULES,
@@ -750,14 +802,20 @@ export function compareRetirementScenarios(
         ? `reduces total contribution months by ${Math.abs(deltaTotalMonths)}`
         : 'keeps total contribution duration unchanged';
 
+    const roundedDeltaTotal = roundToDisplayDecimals(deltaCumulativeTotalJOD, 2);
+    const formattedAbsDelta = formatDisplayNumber(Math.abs(roundedDeltaTotal), 2);
     const cumDirAr =
-      deltaCumulativeTotalJOD >= 0
-        ? `بزيادة قدرها ${deltaCumulativeTotalJOD.toFixed(2)} د.أ`
-        : `بانخفاض قدره ${Math.abs(deltaCumulativeTotalJOD).toFixed(2)} د.أ`;
+      roundedDeltaTotal > 0
+        ? `بزيادة قدرها ${formattedAbsDelta} د.أ`
+        : roundedDeltaTotal < 0
+        ? `بانخفاض قدره ${formattedAbsDelta} د.أ`
+        : `دون تغير صافٍ (${formattedAbsDelta} د.أ)`;
     const cumDirEn =
-      deltaCumulativeTotalJOD >= 0
-        ? `resulting in +${deltaCumulativeTotalJOD.toFixed(2)} JOD`
-        : `resulting in -${Math.abs(deltaCumulativeTotalJOD).toFixed(2)} JOD`;
+      roundedDeltaTotal > 0
+        ? `resulting in +${formattedAbsDelta} JOD`
+        : roundedDeltaTotal < 0
+        ? `resulting in -${formattedAbsDelta} JOD`
+        : `resulting in ${formattedAbsDelta} JOD`;
 
     narrativeSummary = {
       ar: `مقارنةً بالمسار (${scenarioA.name})، فإن المسار (${scenarioB.name}) ${monthsDirAr}، ويؤدي إلى تغير في إجمالي اشتراكات فرع الشيخوخة والعجز والوفاة التراكمية ${cumDirAr} (توضيحي معزول). وتبقى قيمة الراتب التقاعدي الشهري الرسمي قيد التحقق القانوني.`,

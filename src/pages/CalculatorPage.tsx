@@ -235,6 +235,9 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
 
         {/* Right / End Column: Breakdown, Explanations & Traceability */}
         <section className="space-y-6 lg:col-span-7">
+          <p className="rounded-md border border-[#DCE4EC] bg-white px-4 py-3 text-xs leading-relaxed text-[#4B6073]">
+            {t.calculator.defaultWageNotice}
+          </p>
           {calculationResult ? (
             <>
               {calculationResult.largeWageAdvisory && (

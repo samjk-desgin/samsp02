@@ -115,7 +115,7 @@ export const enDictionary: TranslationDictionary = {
     kicker: 'Feature 01 · Contribution Modeling',
     title: 'Contribution Calculator',
     subtitle:
-      'Calculate monthly and annual contributions strictly for the Old-Age, Disability, and Death insurance branch based on monthly insured wage in Jordanian Dinars (JOD).',
+      'Calculate monthly and annual contributions strictly for the Old-Age, Disability & Death (OADD) insurance branch based on monthly insured wage in Jordanian Dinars (JOD).',
     membershipLabel: 'Coverage Membership Type',
     membershipOptions: {
       [MembershipType.MANDATORY_EMPLOYEE]: {
@@ -131,6 +131,8 @@ export const enDictionary: TranslationDictionary = {
     wageInputPlaceholder: 'e.g., 850',
     wageInputHelp:
       'Enter the monthly salary subject to social security deductions (statutory minimum and ceiling schedules are pending verification). Results update automatically.',
+    defaultWageNotice:
+      'The displayed amount is a sample value for demonstration. Enter your monthly wage to calculate illustrative contributions.',
     samplePresetsLabel: 'Fictional test presets:',
     samplePresets: [
       { label: '500 JOD', value: '500' },
@@ -148,7 +150,7 @@ export const enDictionary: TranslationDictionary = {
     largeWageAdvisoryTitle: 'High-Wage & Statutory Ceiling Advisory',
     largeWageAdvisoryBody:
       'Your entered wage exceeds the 3,000 JOD UI advisory cue—an informational notice only, NOT a statutory wage limit. Under Jordanian Social Security Law, insurable wages are subject to periodic inflation-indexed ceilings; because the exact current ceiling is marked as Pending legal verification in this MVP, no artificial cap has been applied.',
-    isolatedScopeWarningTitle: 'Scope Notice: Old-Age, Disability & Death Branch Only (Isolated Illustrative Calculation)',
+    isolatedScopeWarningTitle: 'Scope Notice: Old-Age, Disability & Death (OADD) Branch Only (Isolated Illustrative Calculation)',
     isolatedScopeWarningBody:
       'These rates (6.5% employee, 11% employer, 17.5% voluntary) represent the isolated Old-Age, Disability, and Death branch only. They must not be interpreted as the total social security contribution across all branches (such as Work Injuries, Maternity, or Unemployment).',
     resultsHeading: 'Illustrative Contribution Breakdown',
@@ -198,7 +200,7 @@ export const enDictionary: TranslationDictionary = {
   },
   eligibility: {
     kicker: 'Feature 02 · Preliminary Assessment',
-    title: 'Retirement Eligibility Assessment',
+    title: 'Preliminary Retirement Eligibility Assessment',
     subtitle:
       'Enter minimal test inputs to verify prerequisite completeness and review relevant legal conditions. Any unverified statutory threshold is explicitly displayed as "Pending legal verification".',
     privacyBanner:
@@ -251,8 +253,10 @@ export const enDictionary: TranslationDictionary = {
     resultExplanationTitle: 'Explanation of Assessment Result',
     computedAgeLabel: 'Calculated Age at Evaluation',
     recordedMonthsLabel: 'Recorded Contribution Duration',
-    satisfiedConditionsTitle: 'Conditions Appearing Satisfied (Preliminary)',
-    noSatisfiedConditions: 'No preliminary conditions satisfied yet while awaiting valid inputs.',
+    satisfiedConditionsTitle: 'Completed and Validated Assessment Inputs',
+    satisfiedConditionsNote:
+      'Completing age, gender, and contribution-month inputs only confirms input readiness for preliminary review and does not mean statutory retirement eligibility conditions are legally met.',
+    noSatisfiedConditions: 'No completed and validated inputs yet while awaiting valid entries.',
     unsatisfiedConditionsTitle: 'Conditions Not Satisfied',
     noUnsatisfiedConditions: 'No invalid or unsatisfied baseline conditions detected in your inputs.',
     missingRequirementsTitle: 'Missing Information & Prerequisite Gaps',
@@ -271,7 +275,7 @@ export const enDictionary: TranslationDictionary = {
     kicker: 'Feature 03 · Scenario Comparison',
     title: 'Retirement Planner',
     subtitle:
-      'Compare two or three hypothetical retirement dates and insured wage assumptions to understand how additional months and wage levels alter cumulative branch contributions.',
+      'Compare two or three hypothetical retirement dates and insured wage assumptions to understand how additional months and wage levels alter cumulative Old-Age, Disability & Death (OADD) branch contributions.',
     notOfficialDecisionWarning:
       'Planning Tool Notice: Scenarios are hypothetical comparisons and NOT official pension decisions. Official monthly pension amounts remain marked "Pending legal verification" until verified statutory accrual formulas and ceilings are connected.',
     sampleAssumptionsNotice:

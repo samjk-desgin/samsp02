@@ -413,6 +413,10 @@ export function PlannerPage() {
         tone="warning"
       />
 
+      <p className="rounded-md border border-[#DCE4EC] bg-white px-4 py-3 text-xs leading-relaxed text-[#4B6073]">
+        {t.planner.sampleAssumptionsNotice}
+      </p>
+
       {/* Side-by-Side Scenario Editors */}
       <section
         className={`grid grid-cols-1 gap-6 ${

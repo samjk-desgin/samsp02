@@ -142,6 +142,8 @@ export interface TranslationDictionary {
     subtitle: string;
     privacyBanner: string;
     formTitle: string;
+    sampleDataNotice: string;
+    pendingSubmitNotice: string;
     dobLabel: string;
     dobHelp: string;
     genderLabel: string;
@@ -191,6 +193,7 @@ export interface TranslationDictionary {
     title: string;
     subtitle: string;
     notOfficialDecisionWarning: string;
+    sampleAssumptionsNotice: string;
     scenarioALabel: string;
     scenarioBLabel: string;
     scenarioCLabel: string;
@@ -249,6 +252,7 @@ export interface TranslationDictionary {
     emptySearch: string;
     clearFilters: string;
     legalNotePrefix: string;
+    generalPortalNote: string;
     articles: GuideArticle[];
   };
   about: {

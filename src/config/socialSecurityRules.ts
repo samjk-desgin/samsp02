@@ -8,15 +8,15 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
   sscPortal: {
     id: 'ssc-official-portal',
     title: {
-      ar: 'المؤسسة العامة للضمان الاجتماعي الأردنية (البوابة الرسمية)',
-      en: 'Social Security Corporation (SSC) — Official Portal',
+      ar: 'المؤسسة العامة للضمان الاجتماعي الأردنية',
+      en: 'Social Security Corporation (SSC) — Jordan',
     },
     articleOrSection: {
-      ar: 'المرجع المؤسسي للتشريعات والأنظمة النافذة (تتطلب المطابقة الفردية التحقق الرسمي المباشر)',
-      en: 'Official institutional legislation portal (individual statutory status requires direct official verification)',
+      ar: 'يتطلب التحقق من الحالة الفردية والنصوص السارية الرجوع المباشر إلى المراجع الرسمية المعتمدة (الرابط الدقيق قيد التحقق)',
+      en: 'Individual statutory status and active schedules require direct official verification (exact legislative link pending verification)',
     },
-    effectiveDate: 'Pending official verification',
-    url: 'https://www.ssc.gov.jo',
+    effectiveDate: null,
+    url: null,
     verificationStatus: 'pending_legal_verification',
   },
   lawNo1Of2014Branches: {
@@ -26,11 +26,11 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'Jordanian Social Security Law No. (1) of 2014 & Amendments',
     },
     articleOrSection: {
-      ar: 'فرع تأمين الشيخوخة والعجز والوفاة فقط (نسب توضيحية معزولة: 6.5% / 11% / 17.5% — لا تمثل مجموع الفروع)',
-      en: 'Old-Age, Disability & Death Insurance Branch ONLY (Isolated Illustrative Rates: 6.5% / 11% / 17.5% — Not Full Multi-Branch Total)',
+      ar: 'فرع تأمين الشيخوخة والعجز والوفاة فقط (نسب توضيحية معزولة: 6.5% / 11% / 17.5% — لا تمثل مجموع الفروع؛ رقم المادة وتاريخ النفاذ الساري قيد التحقق)',
+      en: 'Old-Age, Disability & Death Insurance Branch ONLY (Isolated Illustrative Rates: 6.5% / 11% / 17.5% — Not Full Multi-Branch Total; exact article & effective date pending verification)',
     },
-    effectiveDate: '2014-03-01 (Law enactment; active schedule subject to official verification)',
-    url: 'https://www.ssc.gov.jo',
+    effectiveDate: null,
+    url: null,
     verificationStatus: 'illustrative_isolated_branch',
   },
   lawNo1Of2014RetirementEligibility: {
@@ -40,11 +40,11 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'Jordanian Social Security Law No. (1) of 2014 & Amendments — Retirement Provisions',
     },
     articleOrSection: {
-      ar: 'شروط استحقاق تقاعد الشيخوخة والتقاعد المبكر والمادة الانتقالية (قيد التحقق القانوني)',
+      ar: 'شروط استحقاق تقاعد الشيخوخة والتقاعد المبكر والمواد الانتقالية (قيد التحقق القانوني)',
       en: 'Old-Age, Early Retirement & Transitional Entitlement Provisions (Pending legal verification)',
     },
-    effectiveDate: 'Pending legal verification',
-    url: 'https://www.ssc.gov.jo',
+    effectiveDate: null,
+    url: null,
     verificationStatus: 'pending_legal_verification',
   },
   wageLimitsSchedule: {
@@ -57,8 +57,8 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       ar: 'قرارات الحد الأدنى والحد الأعلى المرتبط بالتضخم (قيد التحقق القانوني)',
       en: 'Statutory Minimum Wage & Inflation-Indexed Ceiling Determinations (Pending legal verification)',
     },
-    effectiveDate: 'Pending legal verification',
-    url: 'https://www.ssc.gov.jo',
+    effectiveDate: null,
+    url: null,
     verificationStatus: 'pending_legal_verification',
   },
 };
@@ -67,12 +67,13 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
  * Centralized, configurable contribution rules module.
  * - Rates (6.5%, 11.0%, 17.5%) apply strictly to the isolated Old-Age, Disability & Death branch.
  * - They do NOT represent full multi-branch Social Security deductions.
+ * - Unverified statutory limits, exact effective dates, and exact article URLs remain null.
  * - largeWageNoticeThresholdJOD (3,000 JOD) is a UI advisory trigger ONLY, NOT a statutory ceiling.
  */
 export const ACTIVE_CONTRIBUTION_RULES: ContributionRuleSet = {
   ruleId: 'JO-SSC-OADD-ILLUSTRATIVE-2014',
   versionLabel: 'OADD-Branch-Isolated-v1',
-  effectiveDate: '2014-03-01 (Illustrative reference; subject to active gazette verification)',
+  effectiveDate: null, // Exact active schedule effective date pending official gazette verification
   currency: 'JOD',
   branchScope: {
     ar: 'تأمين الشيخوخة والعجز والوفاة فقط (حساب توضيحي معزول — لا يمثل مجموع كافة فروع الضمان)',

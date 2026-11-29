@@ -131,8 +131,9 @@ export function AboutPage() {
             <dt className="font-medium text-[#5A6F82]">
               {t.calculator.ruleInspectorFields.effectiveDate}
             </dt>
-            <dd className="font-numeric text-[#172B3A] sm:col-span-2">
-              {ACTIVE_CONTRIBUTION_RULES.effectiveDate}
+            <dd className="font-numeric font-medium text-[#9A6700] sm:col-span-2">
+              {ACTIVE_CONTRIBUTION_RULES.effectiveDate ??
+                t.common.pendingVerificationLabel}
             </dd>
           </div>
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
@@ -184,18 +185,29 @@ export function AboutPage() {
             <dt className="font-medium text-[#5A6F82]">
               {t.calculator.ruleInspectorFields.source}
             </dt>
-            <dd className="sm:col-span-2">
-              <a
-                href={ACTIVE_CONTRIBUTION_RULES.sourceReference.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-medium text-[#176B87] underline-offset-4 hover:underline"
-              >
-                <span>
+            <dd className="space-y-1 sm:col-span-2">
+              {ACTIVE_CONTRIBUTION_RULES.sourceReference.url ? (
+                <a
+                  href={ACTIVE_CONTRIBUTION_RULES.sourceReference.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-medium text-[#176B87] underline-offset-4 hover:underline"
+                >
+                  <span>
+                    {pickText(ACTIVE_CONTRIBUTION_RULES.sourceReference.title)}
+                  </span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              ) : (
+                <span className="font-medium text-[#10243A]">
                   {pickText(ACTIVE_CONTRIBUTION_RULES.sourceReference.title)}
                 </span>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              </a>
+              )}
+              <p className="text-xs leading-relaxed text-[#4B6073]">
+                {pickText(
+                  ACTIVE_CONTRIBUTION_RULES.sourceReference.articleOrSection
+                )}
+              </p>
             </dd>
           </div>
         </dl>

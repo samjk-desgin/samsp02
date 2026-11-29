@@ -39,15 +39,15 @@ export interface LegalSourceReference {
   id: string;
   title: BilingualText;
   articleOrSection: BilingualText;
-  effectiveDate: string;
-  url: string;
+  effectiveDate: string | null;
+  url: string | null;
   verificationStatus: LegalVerificationStatus;
 }
 
 export interface ContributionRuleSet {
   ruleId: string;
   versionLabel: string;
-  effectiveDate: string;
+  effectiveDate: string | null;
   currency: 'JOD';
   branchScope: BilingualText;
   mandatoryEmployeeOldAgeDisabilityDeathRate: number;
@@ -96,7 +96,7 @@ export interface ContributionCalculationResult {
   largeWageAdvisory: boolean;
   ruleMetadata: {
     ruleId: string;
-    effectiveDate: string;
+    effectiveDate: string | null;
     branchScope: BilingualText;
     otherBranchesIncluded: boolean;
     sourceReference: LegalSourceReference;

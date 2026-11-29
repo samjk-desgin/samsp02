@@ -204,6 +204,10 @@ export const enDictionary: TranslationDictionary = {
     privacyBanner:
       'Privacy Notice: This assessment never asks for National ID numbers, employer IDs, or personal login credentials.',
     formTitle: 'Preliminary Assessment Inputs',
+    sampleDataNotice:
+      'Pre-filled inputs are fictional, editable test sample data (not real personal records). Modify or clear any field and run the check.',
+    pendingSubmitNotice:
+      'Inputs have changed — click "Run Preliminary Check" to update the assessment results.',
     dobLabel: 'Date of Birth',
     dobHelp: 'Used to calculate exact age in years and months as of today.',
     genderLabel: 'Gender (required only where legal rules differentiate age)',
@@ -270,6 +274,8 @@ export const enDictionary: TranslationDictionary = {
       'Compare two or three hypothetical retirement dates and insured wage assumptions to understand how additional months and wage levels alter cumulative branch contributions.',
     notOfficialDecisionWarning:
       'Planning Tool Notice: Scenarios are hypothetical comparisons and NOT official pension decisions. Official monthly pension amounts remain marked "Pending legal verification" until verified statutory accrual formulas and ceilings are connected.',
+    sampleAssumptionsNotice:
+      'Editable Sample Assumptions: All pre-loaded scenarios, wages, dates, and growth percentages are fictional test assumptions—not real records—and can be freely edited or cleared.',
     scenarioALabel: 'Scenario A',
     scenarioBLabel: 'Scenario B',
     scenarioCLabel: 'Scenario C',
@@ -354,6 +360,7 @@ export const enDictionary: TranslationDictionary = {
     emptySearch: 'No guide articles match your current filter or search query.',
     clearFilters: 'Clear search & show all topics',
     legalNotePrefix: 'Legal Note:',
+    generalPortalNote: 'General SSC portal (exact statutory article link pending verification)',
     articles: [
       {
         id: 'mandatory-coverage',

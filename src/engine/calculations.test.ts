@@ -33,6 +33,8 @@ describe('Centralized legal rules & source integrity', () => {
     assert.equal(ACTIVE_CONTRIBUTION_RULES.statutoryWageCeilingJOD, null);
     assert.equal(ACTIVE_CONTRIBUTION_RULES.largeWageNoticeThresholdJOD, 3000);
     assert.equal(ACTIVE_CONTRIBUTION_RULES.largeWageNoticeIsStatutoryLimit, false);
+    assert.equal(ACTIVE_CONTRIBUTION_RULES.effectiveDate, null);
+    assert.equal(ACTIVE_CONTRIBUTION_RULES.sourceReference.url, null);
     assert.equal(
       ACTIVE_CONTRIBUTION_RULES.sourceReference.verificationStatus,
       'illustrative_isolated_branch'
@@ -40,6 +42,10 @@ describe('Centralized legal rules & source integrity', () => {
   });
 
   it('marks unverified eligibility thresholds and wage schedules as pending_legal_verification', () => {
+    for (const src of Object.values(OFFICIAL_LEGAL_SOURCES)) {
+      assert.equal(src.effectiveDate, null);
+      assert.equal(src.url, null);
+    }
     assert.equal(
       OFFICIAL_LEGAL_SOURCES.sscPortal.verificationStatus,
       'pending_legal_verification'

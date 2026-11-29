@@ -6,15 +6,15 @@ import {
   Clock,
   Eraser,
   ExternalLink,
-  Loader2,
   RotateCcw,
   XCircle,
 } from 'lucide-react';
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useMemo, useRef, useState } from 'react';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
 import { useLanguage } from '../context/LanguageContext';
 import { assessPreliminaryEligibility } from '../engine/calculations';
 import {
+  EligibilityAssessmentInput,
   GenderOption,
   InsuranceHistoryContext,
   MembershipType,
@@ -25,64 +25,105 @@ interface EligibilityPageProps {
   onNavigate?: (page: PageId) => void;
 }
 
+const SAMPLE_ELIGIBILITY_INPUT: EligibilityAssessmentInput = {
+  dateOfBirth: '1976-04-12',
+  gender: GenderOption.MALE,
+  membershipType: MembershipType.MANDATORY_EMPLOYEE,
+  subscribedMonthsInput: '192',
+  insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+};
+
+const EMPTY_ELIGIBILITY_INPUT: EligibilityAssessmentInput = {
+  dateOfBirth: '',
+  gender: GenderOption.UNSPECIFIED,
+  membershipType: MembershipType.MANDATORY_EMPLOYEE,
+  subscribedMonthsInput: '',
+  insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+};
+
 export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
   const { t, dir, pickText } = useLanguage();
   const DirectionalArrow = dir === 'rtl' ? ArrowLeft : ArrowRight;
+  const resultsRef = useRef<HTMLElement | null>(null);
 
-  const [dateOfBirth, setDateOfBirth] = useState<string>('1976-04-12');
-  const [gender, setGender] = useState<GenderOption>(GenderOption.MALE);
+  const [dateOfBirth, setDateOfBirth] = useState<string>(
+    SAMPLE_ELIGIBILITY_INPUT.dateOfBirth
+  );
+  const [gender, setGender] = useState<GenderOption>(
+    SAMPLE_ELIGIBILITY_INPUT.gender
+  );
   const [membershipType, setMembershipType] = useState<MembershipType>(
-    MembershipType.MANDATORY_EMPLOYEE
+    SAMPLE_ELIGIBILITY_INPUT.membershipType
   );
-  const [subscribedMonthsInput, setSubscribedMonthsInput] = useState<string>('192');
+  const [subscribedMonthsInput, setSubscribedMonthsInput] = useState<string>(
+    SAMPLE_ELIGIBILITY_INPUT.subscribedMonthsInput
+  );
   const [insuranceHistory, setInsuranceHistory] = useState<InsuranceHistoryContext>(
-    InsuranceHistoryContext.STANDARD_GENERAL
+    SAMPLE_ELIGIBILITY_INPUT.insuranceHistory
   );
-  const [isEvaluating, setIsEvaluating] = useState<boolean>(false);
+  const [submittedInput, setSubmittedInput] = useState<EligibilityAssessmentInput>(
+    SAMPLE_ELIGIBILITY_INPUT
+  );
 
-  const assessment = useMemo(
-    () =>
-      assessPreliminaryEligibility({
-        dateOfBirth,
-        gender,
-        membershipType,
-        subscribedMonthsInput,
-        insuranceHistory,
-      }),
+  const draftInput: EligibilityAssessmentInput = useMemo(
+    () => ({
+      dateOfBirth,
+      gender,
+      membershipType,
+      subscribedMonthsInput,
+      insuranceHistory,
+    }),
     [dateOfBirth, gender, membershipType, subscribedMonthsInput, insuranceHistory]
   );
 
+  const draftValidation = useMemo(
+    () => assessPreliminaryEligibility(draftInput),
+    [draftInput]
+  );
+
+  const assessment = useMemo(
+    () => assessPreliminaryEligibility(submittedInput),
+    [submittedInput]
+  );
+
+  const hasPendingChanges =
+    draftInput.dateOfBirth !== submittedInput.dateOfBirth ||
+    draftInput.gender !== submittedInput.gender ||
+    draftInput.membershipType !== submittedInput.membershipType ||
+    draftInput.subscribedMonthsInput !== submittedInput.subscribedMonthsInput ||
+    draftInput.insuranceHistory !== submittedInput.insuranceHistory;
+
   const handleLoadSample = () => {
-    setDateOfBirth('1976-04-12');
-    setGender(GenderOption.MALE);
-    setMembershipType(MembershipType.MANDATORY_EMPLOYEE);
-    setSubscribedMonthsInput('192');
-    setInsuranceHistory(InsuranceHistoryContext.STANDARD_GENERAL);
+    setDateOfBirth(SAMPLE_ELIGIBILITY_INPUT.dateOfBirth);
+    setGender(SAMPLE_ELIGIBILITY_INPUT.gender);
+    setMembershipType(SAMPLE_ELIGIBILITY_INPUT.membershipType);
+    setSubscribedMonthsInput(SAMPLE_ELIGIBILITY_INPUT.subscribedMonthsInput);
+    setInsuranceHistory(SAMPLE_ELIGIBILITY_INPUT.insuranceHistory);
+    setSubmittedInput(SAMPLE_ELIGIBILITY_INPUT);
   };
 
   const handleClear = () => {
-    setDateOfBirth('');
-    setGender(GenderOption.UNSPECIFIED);
-    setMembershipType(MembershipType.MANDATORY_EMPLOYEE);
-    setSubscribedMonthsInput('');
-    setInsuranceHistory(InsuranceHistoryContext.STANDARD_GENERAL);
+    setDateOfBirth(EMPTY_ELIGIBILITY_INPUT.dateOfBirth);
+    setGender(EMPTY_ELIGIBILITY_INPUT.gender);
+    setMembershipType(EMPTY_ELIGIBILITY_INPUT.membershipType);
+    setSubscribedMonthsInput(EMPTY_ELIGIBILITY_INPUT.subscribedMonthsInput);
+    setInsuranceHistory(EMPTY_ELIGIBILITY_INPUT.insuranceHistory);
+    setSubmittedInput(EMPTY_ELIGIBILITY_INPUT);
   };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setIsEvaluating(true);
-    window.setTimeout(() => {
-      setIsEvaluating(false);
-    }, 150);
+    setSubmittedInput(draftInput);
+    resultsRef.current?.focus({ preventScroll: true });
   };
 
-  const hasDobError = assessment.validationErrors.some((err) =>
+  const hasDobError = draftValidation.validationErrors.some((err) =>
     err === 'MISSING_DOB' ||
     err === 'INVALID_DOB' ||
     err === 'FUTURE_DOB' ||
     err === 'UNREALISTIC_DOB'
   );
-  const hasMonthsError = assessment.validationErrors.some((err) =>
+  const hasMonthsError = draftValidation.validationErrors.some((err) =>
     err === 'MISSING_MONTHS' ||
     err === 'INVALID_MONTHS' ||
     err === 'NEGATIVE_MONTHS' ||
@@ -122,18 +163,23 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
           onSubmit={handleSubmit}
           className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-5 lg:col-span-5"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F6] pb-3">
-            <h2 className="text-base font-bold text-[#10243A]">
-              {t.eligibility.formTitle}
-            </h2>
-            <button
-              type="button"
-              onClick={handleLoadSample}
-              className="inline-flex items-center gap-1 cursor-pointer text-xs font-semibold text-[#176B87] hover:text-[#10243A] whitespace-nowrap shrink-0"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t.eligibility.loadSampleButton}</span>
-            </button>
+          <div className="space-y-2 border-b border-[#EEF2F6] pb-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-[#10243A]">
+                {t.eligibility.formTitle}
+              </h2>
+              <button
+                type="button"
+                onClick={handleLoadSample}
+                className="inline-flex items-center gap-1 cursor-pointer text-xs font-semibold text-[#176B87] hover:text-[#10243A] whitespace-nowrap shrink-0"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.eligibility.loadSampleButton}</span>
+              </button>
+            </div>
+            <p className="text-xs leading-relaxed text-[#4B6073]">
+              {t.eligibility.sampleDataNotice}
+            </p>
           </div>
 
           {/* Date of Birth */}
@@ -269,18 +315,27 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
             </p>
           </div>
 
-          {assessment.validationErrors.length > 0 && (
+          {draftValidation.validationErrors.length > 0 && (
             <div
               role="alert"
               className="space-y-1 rounded-md border border-[#F1C5C5] bg-[#FFF5F5] p-3 text-xs text-[#9E2424]"
             >
-              {assessment.validationErrors.map((errCode) => (
+              {draftValidation.validationErrors.map((errCode) => (
                 <div key={errCode} className="flex items-start gap-2">
                   <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{t.eligibility.validationErrors[errCode]}</span>
                 </div>
               ))}
             </div>
+          )}
+
+          {hasPendingChanges && (
+            <p
+              role="status"
+              className="rounded-md border border-[#CBE0EC] bg-[#F2F7FA] px-3 py-2 text-xs font-medium text-[#176B87]"
+            >
+              {t.eligibility.pendingSubmitNotice}
+            </p>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF2F6] pt-4">
@@ -295,21 +350,20 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
 
             <button
               type="submit"
-              disabled={isEvaluating}
-              className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md bg-[#10243A] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#176B87] disabled:opacity-70"
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md bg-[#10243A] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
             >
-              {isEvaluating && (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              )}
-              <span>
-                {isEvaluating ? t.common.evaluatingStatus : t.eligibility.submitButton}
-              </span>
+              <span>{t.eligibility.submitButton}</span>
             </button>
           </div>
         </form>
 
         {/* Assessment Output Panel */}
-        <section className="space-y-6 lg:col-span-7">
+        <section
+          ref={resultsRef}
+          tabIndex={-1}
+          aria-live="polite"
+          className="space-y-6 lg:col-span-7 focus:outline-none"
+        >
           {/* Status & Explanation Card */}
           <div className={`rounded-lg border p-5 space-y-4 ${statusTone}`}>
             <div>
@@ -485,24 +539,36 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
             <h2 className="text-sm font-bold text-[#10243A]">
               {t.eligibility.sourcesTitle}
             </h2>
-            <ul className="space-y-2 text-xs sm:text-sm">
+            <ul className="space-y-3 text-xs sm:text-sm">
               {assessment.sources.map((src) => (
                 <li
                   key={src.id}
-                  className="flex flex-wrap items-center justify-between gap-2"
+                  className="flex flex-col gap-1 border-b border-[#EEF2F6] pb-3 last:border-b-0 last:pb-0"
                 >
-                  <a
-                    href={src.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-medium text-[#176B87] underline-offset-4 hover:underline"
-                  >
-                    <span>{pickText(src.title)}</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                  <span className="font-numeric text-xs text-[#5A6F82]">
-                    {t.common.effectiveDateLabel}: {src.effectiveDate}
-                  </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    {src.url ? (
+                      <a
+                        href={src.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-medium text-[#176B87] underline-offset-4 hover:underline"
+                      >
+                        <span>{pickText(src.title)}</span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <span className="font-medium text-[#10243A]">
+                        {pickText(src.title)}
+                      </span>
+                    )}
+                    <span className="font-numeric text-xs text-[#9A6700]">
+                      {t.common.effectiveDateLabel}:{' '}
+                      {src.effectiveDate ?? t.common.pendingVerificationLabel}
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-[#4B6073]">
+                    {pickText(src.articleOrSection)}
+                  </p>
                 </li>
               ))}
             </ul>

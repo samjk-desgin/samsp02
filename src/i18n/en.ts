@@ -25,7 +25,7 @@ export const enDictionary: TranslationDictionary = {
     closeMenu: 'Close navigation menu',
     pendingVerificationLabel: 'Pending legal verification',
     illustrativeScopeLabel: 'Isolated illustrative calculation',
-    verifiedPrincipleLabel: 'Documented legal reference',
+    verifiedPrincipleLabel: 'Legal reference notice',
     officialSourceLabel: 'Official Source',
     effectiveDateLabel: 'Reference Effective Date',
     ruleIdentifierLabel: 'Rule ID',
@@ -140,14 +140,14 @@ export const enDictionary: TranslationDictionary = {
     ],
     validationErrors: {
       EMPTY_INPUT: 'Please enter a monthly insured wage in JOD to run the calculation.',
-      INVALID_NUMBER: 'Invalid input. Please enter a valid positive numeric amount.',
+      INVALID_NUMBER: 'Invalid input. Please enter positive digits with an optional decimal point and no commas or text (e.g., 850 or 850.5).',
       ZERO_WAGE: 'Monthly insured wage cannot be zero (0 JOD). Please enter an amount greater than zero.',
       NEGATIVE_WAGE: 'Monthly insured wage cannot be negative. Please enter a positive amount.',
       EXCEEDS_COMPUTABLE_RANGE: 'The entered value exceeds the safe calculation range supported by this tool.',
     },
     largeWageAdvisoryTitle: 'High-Wage & Statutory Ceiling Advisory',
     largeWageAdvisoryBody:
-      'Your entered wage is relatively high. Under Jordanian Social Security Law, insurable wages are subject to periodic inflation-indexed statutory ceilings. Because the exact current ceiling is marked as Pending legal verification in this MVP, no artificial cap has been applied.',
+      'Your entered wage exceeds the 3,000 JOD UI advisory cue—an informational notice only, NOT a statutory wage limit. Under Jordanian Social Security Law, insurable wages are subject to periodic inflation-indexed ceilings; because the exact current ceiling is marked as Pending legal verification in this MVP, no artificial cap has been applied.',
     isolatedScopeWarningTitle: 'Scope Notice: Old-Age, Disability & Death Branch Only (Isolated Illustrative Calculation)',
     isolatedScopeWarningBody:
       'These rates (6.5% employee, 11% employer, 17.5% voluntary) represent the isolated Old-Age, Disability, and Death branch only. They must not be interpreted as the total social security contribution across all branches (such as Work Injuries, Maternity, or Unemployment).',
@@ -231,7 +231,7 @@ export const enDictionary: TranslationDictionary = {
       MISSING_DOB: 'Date of birth is required.',
       INVALID_DOB: 'Please enter a valid calendar date of birth.',
       FUTURE_DOB: 'Date of birth cannot be in the future.',
-      UNDER_WORKING_AGE: 'Calculated age is below typical working and coverage age (16 years).',
+      UNREALISTIC_DOB: 'Date of birth produces an unrealistic age (over 120 years).',
       MISSING_MONTHS: 'Total subscribed months is required.',
       INVALID_MONTHS: 'Subscribed months must be a whole integer.',
       NEGATIVE_MONTHS: 'Subscribed months cannot be negative.',
@@ -296,6 +296,7 @@ export const enDictionary: TranslationDictionary = {
       annualGrowth: 'Hypothetical annual wage growth assumption for modeling only.',
     },
     validationErrors: {
+      EMPTY_MONTHS: 'Please enter current subscribed months (0 or more).',
       INVALID_MONTHS: 'Current subscribed months must be an integer between 0 and 900.',
       NEGATIVE_MONTHS: 'Current subscribed months cannot be negative.',
       INVALID_TARGET_DATE: 'Please select a valid hypothetical retirement month (YYYY-MM).',
@@ -351,6 +352,7 @@ export const enDictionary: TranslationDictionary = {
       protection: 'Protection & Risk',
     },
     emptySearch: 'No guide articles match your current filter or search query.',
+    clearFilters: 'Clear search & show all topics',
     legalNotePrefix: 'Legal Note:',
     articles: [
       {
@@ -482,7 +484,7 @@ export const enDictionary: TranslationDictionary = {
       'Never requests National ID numbers, social security numbers, or government portal credentials.',
       'Designed strictly for fictional or user-entered test inputs during planning.',
       'Does not simulate or claim a live connection to the Social Security Corporation database.',
-      'Separates verified isolated branch rates from preliminary planning projections with prominent disclaimers.',
+      'Separates isolated illustrative branch rates from preliminary planning projections with prominent disclaimers.',
     ],
     architectureTitle: 'Future Backend & Database Readiness',
     architectureSubtitle:

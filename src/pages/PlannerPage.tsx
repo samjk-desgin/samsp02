@@ -13,6 +13,7 @@ import {
   MembershipType,
   RetirementScenarioInput,
   ScenarioId,
+  ScenarioValidationErrorCode,
 } from '../types/socialSecurity';
 
 function createDefaultScenario(
@@ -140,158 +141,217 @@ export function PlannerPage() {
     label: string,
     scenario: RetirementScenarioInput,
     onChange: (next: RetirementScenarioInput) => void,
-    errors: string[],
+    errorCodes: ScenarioValidationErrorCode[],
     onRemove?: () => void
-  ) => (
-    <div className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-4">
-      <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F6] pb-3">
-        <div className="flex items-center gap-2">
-          <span className="font-numeric text-xs font-bold text-[#176B87]">
-            {scenario.id}
-          </span>
-          <h2 className="text-base font-bold text-[#10243A]">{label}</h2>
+  ) => {
+    const hasMonthsErr =
+      errorCodes.includes('EMPTY_MONTHS') ||
+      errorCodes.includes('INVALID_MONTHS') ||
+      errorCodes.includes('NEGATIVE_MONTHS');
+    const hasDateErr =
+      errorCodes.includes('INVALID_TARGET_DATE') ||
+      errorCodes.includes('TARGET_DATE_IN_PAST');
+    const hasWageErr =
+      errorCodes.includes('EMPTY_WAGE') ||
+      errorCodes.includes('INVALID_WAGE') ||
+      errorCodes.includes('ZERO_OR_NEGATIVE_WAGE');
+    const hasGrowthErr = errorCodes.includes('INVALID_GROWTH_RATE');
+
+    return (
+      <div className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-4">
+        <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F6] pb-3">
+          <div className="flex items-center gap-2">
+            <span className="font-numeric text-xs font-bold text-[#176B87]">
+              {scenario.id}
+            </span>
+            <h2 className="text-base font-bold text-[#10243A]">{label}</h2>
+          </div>
+          {onRemove && (
+            <button
+              type="button"
+              onClick={onRemove}
+              className="inline-flex items-center gap-1 cursor-pointer text-xs font-semibold text-[#9E2424] hover:underline whitespace-nowrap shrink-0"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t.planner.removeScenarioButton}</span>
+            </button>
+          )}
         </div>
-        {onRemove && (
-          <button
-            type="button"
-            onClick={onRemove}
-            className="inline-flex items-center gap-1 cursor-pointer text-xs font-semibold text-[#9E2424] hover:underline whitespace-nowrap shrink-0"
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5 sm:col-span-2">
+            <label
+              htmlFor={`scenario-${scenario.id}-name`}
+              className="block text-xs font-semibold text-[#10243A]"
+            >
+              {t.planner.fields.scenarioName}
+            </label>
+            <input
+              id={`scenario-${scenario.id}-name`}
+              type="text"
+              value={scenario.name}
+              onChange={(e) => onChange({ ...scenario, name: e.target.value })}
+              className="w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+            />
+          </div>
+
+          <div className="space-y-1.5 sm:col-span-2">
+            <label
+              htmlFor={`scenario-${scenario.id}-membership`}
+              className="block text-xs font-semibold text-[#10243A]"
+            >
+              {t.planner.fields.membershipType}
+            </label>
+            <select
+              id={`scenario-${scenario.id}-membership`}
+              value={scenario.membershipType}
+              onChange={(e) =>
+                onChange({
+                  ...scenario,
+                  membershipType: e.target.value as MembershipType,
+                })
+              }
+              className="w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+            >
+              <option value={MembershipType.MANDATORY_EMPLOYEE}>
+                {t.calculator.membershipOptions[MembershipType.MANDATORY_EMPLOYEE].label}
+              </option>
+              <option value={MembershipType.VOLUNTARY_SUBSCRIBER}>
+                {t.calculator.membershipOptions[MembershipType.VOLUNTARY_SUBSCRIBER].label}
+              </option>
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor={`scenario-${scenario.id}-months`}
+              className="block text-xs font-semibold text-[#10243A]"
+            >
+              {t.planner.fields.currentMonths}
+            </label>
+            <input
+              id={`scenario-${scenario.id}-months`}
+              type="text"
+              inputMode="numeric"
+              value={scenario.currentSubscribedMonthsInput}
+              aria-invalid={hasMonthsErr}
+              onChange={(e) =>
+                onChange({
+                  ...scenario,
+                  currentSubscribedMonthsInput: e.target.value,
+                })
+              }
+              className={`font-numeric w-full min-h-[40px] rounded-md border px-3 py-2 text-sm text-[#10243A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${
+                hasMonthsErr
+                  ? 'border-[#C93B3B] bg-[#FFF8F8]'
+                  : 'border-[#CBD6E2] bg-white focus:border-[#176B87]'
+              }`}
+            />
+            <p className="text-[11px] leading-relaxed text-[#5A6F82]">
+              {t.planner.fieldHelp.currentMonths}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor={`scenario-${scenario.id}-target`}
+              className="block text-xs font-semibold text-[#10243A]"
+            >
+              {t.planner.fields.targetDate}
+            </label>
+            <input
+              id={`scenario-${scenario.id}-target`}
+              type="month"
+              value={scenario.targetRetirementDate}
+              aria-invalid={hasDateErr}
+              onChange={(e) =>
+                onChange({ ...scenario, targetRetirementDate: e.target.value })
+              }
+              className={`font-numeric w-full min-h-[40px] rounded-md border px-3 py-2 text-sm text-[#10243A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${
+                hasDateErr
+                  ? 'border-[#C93B3B] bg-[#FFF8F8]'
+                  : 'border-[#CBD6E2] bg-white focus:border-[#176B87]'
+              }`}
+            />
+            <p className="text-[11px] leading-relaxed text-[#5A6F82]">
+              {t.planner.fieldHelp.targetDate}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor={`scenario-${scenario.id}-wage`}
+              className="block text-xs font-semibold text-[#10243A]"
+            >
+              {t.planner.fields.assumedWage}
+            </label>
+            <input
+              id={`scenario-${scenario.id}-wage`}
+              type="text"
+              inputMode="decimal"
+              value={scenario.assumedMonthlyWageInput}
+              aria-invalid={hasWageErr}
+              onChange={(e) =>
+                onChange({ ...scenario, assumedMonthlyWageInput: e.target.value })
+              }
+              className={`font-numeric w-full min-h-[40px] rounded-md border px-3 py-2 text-sm text-[#10243A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${
+                hasWageErr
+                  ? 'border-[#C93B3B] bg-[#FFF8F8]'
+                  : 'border-[#CBD6E2] bg-white focus:border-[#176B87]'
+              }`}
+            />
+            <p className="text-[11px] leading-relaxed text-[#5A6F82]">
+              {t.planner.fieldHelp.assumedWage}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor={`scenario-${scenario.id}-growth`}
+              className="block text-xs font-semibold text-[#10243A]"
+            >
+              {t.planner.fields.annualGrowth}
+            </label>
+            <input
+              id={`scenario-${scenario.id}-growth`}
+              type="text"
+              inputMode="decimal"
+              value={scenario.annualWageGrowthPercentInput}
+              aria-invalid={hasGrowthErr}
+              onChange={(e) =>
+                onChange({
+                  ...scenario,
+                  annualWageGrowthPercentInput: e.target.value,
+                })
+              }
+              className={`font-numeric w-full min-h-[40px] rounded-md border px-3 py-2 text-sm text-[#10243A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${
+                hasGrowthErr
+                  ? 'border-[#C93B3B] bg-[#FFF8F8]'
+                  : 'border-[#CBD6E2] bg-white focus:border-[#176B87]'
+              }`}
+            />
+            <p className="text-[11px] leading-relaxed text-[#5A6F82]">
+              {t.planner.fieldHelp.annualGrowth}
+            </p>
+          </div>
+        </div>
+
+        {errorCodes.length > 0 && (
+          <div
+            role="alert"
+            className="space-y-1 rounded-md border border-[#F1C5C5] bg-[#FFF5F5] p-3 text-xs text-[#9E2424]"
           >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t.planner.removeScenarioButton}</span>
-          </button>
+            {errorCodes.map((code, idx) => (
+              <div key={idx} className="flex items-start gap-2">
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{t.planner.validationErrors[code]}</span>
+              </div>
+            ))}
+          </div>
         )}
       </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5 sm:col-span-2">
-          <label className="block text-xs font-semibold text-[#10243A]">
-            {t.planner.fields.scenarioName}
-          </label>
-          <input
-            type="text"
-            value={scenario.name}
-            onChange={(e) => onChange({ ...scenario, name: e.target.value })}
-            className="w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
-          />
-        </div>
-
-        <div className="space-y-1.5 sm:col-span-2">
-          <label className="block text-xs font-semibold text-[#10243A]">
-            {t.planner.fields.membershipType}
-          </label>
-          <select
-            value={scenario.membershipType}
-            onChange={(e) =>
-              onChange({
-                ...scenario,
-                membershipType: e.target.value as MembershipType,
-              })
-            }
-            className="w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
-          >
-            <option value={MembershipType.MANDATORY_EMPLOYEE}>
-              {t.calculator.membershipOptions[MembershipType.MANDATORY_EMPLOYEE].label}
-            </option>
-            <option value={MembershipType.VOLUNTARY_SUBSCRIBER}>
-              {t.calculator.membershipOptions[MembershipType.VOLUNTARY_SUBSCRIBER].label}
-            </option>
-          </select>
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-[#10243A]">
-            {t.planner.fields.currentMonths}
-          </label>
-          <input
-            type="text"
-            inputMode="numeric"
-            value={scenario.currentSubscribedMonthsInput}
-            onChange={(e) =>
-              onChange({
-                ...scenario,
-                currentSubscribedMonthsInput: e.target.value,
-              })
-            }
-            className="font-numeric w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
-          />
-          <p className="text-[11px] leading-relaxed text-[#5A6F82]">
-            {t.planner.fieldHelp.currentMonths}
-          </p>
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-[#10243A]">
-            {t.planner.fields.targetDate}
-          </label>
-          <input
-            type="month"
-            value={scenario.targetRetirementDate}
-            onChange={(e) =>
-              onChange({ ...scenario, targetRetirementDate: e.target.value })
-            }
-            className="font-numeric w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
-          />
-          <p className="text-[11px] leading-relaxed text-[#5A6F82]">
-            {t.planner.fieldHelp.targetDate}
-          </p>
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-[#10243A]">
-            {t.planner.fields.assumedWage}
-          </label>
-          <input
-            type="text"
-            inputMode="decimal"
-            value={scenario.assumedMonthlyWageInput}
-            onChange={(e) =>
-              onChange({ ...scenario, assumedMonthlyWageInput: e.target.value })
-            }
-            className="font-numeric w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
-          />
-          <p className="text-[11px] leading-relaxed text-[#5A6F82]">
-            {t.planner.fieldHelp.assumedWage}
-          </p>
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-[#10243A]">
-            {t.planner.fields.annualGrowth}
-          </label>
-          <input
-            type="text"
-            inputMode="decimal"
-            value={scenario.annualWageGrowthPercentInput}
-            onChange={(e) =>
-              onChange({
-                ...scenario,
-                annualWageGrowthPercentInput: e.target.value,
-              })
-            }
-            className="font-numeric w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
-          />
-          <p className="text-[11px] leading-relaxed text-[#5A6F82]">
-            {t.planner.fieldHelp.annualGrowth}
-          </p>
-        </div>
-      </div>
-
-      {errors.length > 0 && (
-        <div
-          role="alert"
-          className="space-y-1 rounded-md border border-[#F1C5C5] bg-[#FFF5F5] p-3 text-xs text-[#9E2424]"
-        >
-          {errors.map((msg, idx) => (
-            <div key={idx} className="flex items-start gap-2">
-              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{msg}</span>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+    );
+  };
 
   const formatSignedDelta = (val: number | null, suffix: string) => {
     if (val === null) return '—';
@@ -363,20 +423,20 @@ export function PlannerPage() {
           t.planner.scenarioALabel,
           scenarioA,
           setScenarioA,
-          comparison.scenarioA.errors.map((code) => t.planner.validationErrors[code])
+          comparison.scenarioA.errors
         )}
         {renderScenarioCard(
           t.planner.scenarioBLabel,
           scenarioB,
           setScenarioB,
-          comparison.scenarioB.errors.map((code) => t.planner.validationErrors[code])
+          comparison.scenarioB.errors
         )}
         {scenarioC && projectionC &&
           renderScenarioCard(
             t.planner.scenarioCLabel,
             scenarioC,
             setScenarioC,
-            projectionC.errors.map((code) => t.planner.validationErrors[code]),
+            projectionC.errors,
             () => setScenarioC(null)
           )}
       </section>

@@ -76,6 +76,19 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     }, 150);
   };
 
+  const hasDobError = assessment.validationErrors.some((err) =>
+    err === 'MISSING_DOB' ||
+    err === 'INVALID_DOB' ||
+    err === 'FUTURE_DOB' ||
+    err === 'UNREALISTIC_DOB'
+  );
+  const hasMonthsError = assessment.validationErrors.some((err) =>
+    err === 'MISSING_MONTHS' ||
+    err === 'INVALID_MONTHS' ||
+    err === 'NEGATIVE_MONTHS' ||
+    err === 'EXCESSIVE_MONTHS'
+  );
+
   const statusTone =
     assessment.preliminaryStatus === 'preliminary_records_complete_pending_legal'
       ? 'border-[#BFE3DA] bg-[#F2FBF8] text-[#10382F]'
@@ -136,7 +149,12 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
               type="date"
               value={dateOfBirth}
               onChange={(e) => setDateOfBirth(e.target.value)}
-              className="font-numeric w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+              aria-invalid={hasDobError}
+              className={`font-numeric w-full min-h-[44px] rounded-md border px-3.5 py-2 text-sm text-[#10243A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${
+                hasDobError
+                  ? 'border-[#C93B3B] bg-[#FFF8F8]'
+                  : 'border-[#CBD6E2] bg-white focus:border-[#176B87]'
+              }`}
             />
             <p className="text-xs leading-relaxed text-[#5A6F82]">
               {t.eligibility.dobHelp}
@@ -212,7 +230,12 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
               value={subscribedMonthsInput}
               onChange={(e) => setSubscribedMonthsInput(e.target.value)}
               placeholder={t.eligibility.subscribedMonthsPlaceholder}
-              className="font-numeric w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+              aria-invalid={hasMonthsError}
+              className={`font-numeric w-full min-h-[44px] rounded-md border px-3.5 py-2 text-sm text-[#10243A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${
+                hasMonthsError
+                  ? 'border-[#C93B3B] bg-[#FFF8F8]'
+                  : 'border-[#CBD6E2] bg-white focus:border-[#176B87]'
+              }`}
             />
             <p className="text-xs leading-relaxed text-[#5A6F82]">
               {t.eligibility.subscribedMonthsHelp}

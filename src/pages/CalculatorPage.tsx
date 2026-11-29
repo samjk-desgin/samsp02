@@ -594,7 +594,7 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                 <dt className="font-medium text-[#5A6F82]">
                   {t.calculator.ruleInspectorFields.source}
                 </dt>
-                <dd className="sm:col-span-2">
+                <dd className="space-y-1 sm:col-span-2">
                   <a
                     href={ACTIVE_CONTRIBUTION_RULES.sourceReference.url}
                     target="_blank"
@@ -606,6 +606,11 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                     </span>
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   </a>
+                  <p className="text-xs leading-relaxed text-[#4B6073]">
+                    {pickText(
+                      ACTIVE_CONTRIBUTION_RULES.sourceReference.articleOrSection
+                    )}
+                  </p>
                 </dd>
               </div>
             </dl>

@@ -1,212 +1,434 @@
 import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import {
-  assessPreliminaryEligibility,
-  calculateContributions,
-  compareRetirementScenarios,
-  projectRetirementScenario,
-  validateMonthlyWageInput,
-  validateSubscribedMonthsInput,
-} from './calculations';
+  ACTIVE_CONTRIBUTION_RULES,
+  ELIGIBILITY_PLAUSIBILITY_BOUNDS,
+  ELIGIBILITY_RULE_DEFINITIONS,
+  OFFICIAL_LEGAL_SOURCES,
+} from '../config/socialSecurityRules';
 import {
   GenderOption,
   InsuranceHistoryContext,
   MembershipType,
 } from '../types/socialSecurity';
+import {
+  assessPreliminaryEligibility,
+  calculateContributions,
+  calculateMonthsBetweenYearMonth,
+  compareRetirementScenarios,
+  computeAgeParts,
+  projectRetirementScenario,
+  roundToCurrency,
+  validateMonthlyWageInput,
+  validateSubscribedMonthsInput,
+} from './calculations';
 
-// 1. Mandatory Employee calculation test
-{
-  const validation = validateMonthlyWageInput('1000');
-  assert.equal(validation.isValid, true);
-  assert.equal(validation.parsedWageJOD, 1000);
-  assert.equal(validation.largeWageAdvisory, false);
-
-  const result = calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 1000);
-  assert.equal(result.employeeRate, 0.065);
-  assert.equal(result.employerRate, 0.11);
-  assert.equal(result.totalRate, 0.175);
-  assert.equal(result.monthlyEmployeeContributionJOD, 65);
-  assert.equal(result.monthlyEmployerContributionJOD, 110);
-  assert.equal(result.monthlyTotalContributionJOD, 175);
-  assert.equal(result.annualEmployeeContributionJOD, 780);
-  assert.equal(result.annualEmployerContributionJOD, 1320);
-  assert.equal(result.annualTotalContributionJOD, 2100);
-  assert.equal(result.ruleMetadata.otherBranchesIncluded, false);
-}
-
-// 2. Voluntary Subscriber calculation test
-{
-  const result = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 800);
-  assert.equal(result.employeeRate, 0.175);
-  assert.equal(result.employerRate, 0);
-  assert.equal(result.monthlyEmployeeContributionJOD, 140);
-  assert.equal(result.monthlyEmployerContributionJOD, 0);
-  assert.equal(result.monthlyTotalContributionJOD, 140);
-  assert.equal(result.annualTotalContributionJOD, 1680);
-}
-
-// 3. Empty input test
-{
-  const res = validateMonthlyWageInput('   ');
-  assert.equal(res.isValid, false);
-  assert.equal(res.errorCode, 'EMPTY_INPUT');
-
-  const monthsEmpty = validateSubscribedMonthsInput('   ');
-  assert.equal(monthsEmpty.isValid, false);
-  assert.equal(monthsEmpty.errorCode, 'EMPTY_MONTHS');
-}
-
-// 4. Invalid inputs test
-{
-  for (const bad of ['abc', '12.34.56', '1e5', '1000 JOD', '--100']) {
-    const res = validateMonthlyWageInput(bad);
-    assert.equal(res.isValid, false, `Expected ${bad} to be invalid`);
-    assert.equal(res.errorCode, 'INVALID_NUMBER');
-  }
-
-  for (const badMonths of ['12.5', 'abc', '1e2']) {
-    const res = validateSubscribedMonthsInput(badMonths);
-    assert.equal(res.isValid, false);
-    assert.equal(res.errorCode, 'INVALID_MONTHS');
-  }
-}
-
-// 5. Zero and negative values test
-{
-  const zeroRes = validateMonthlyWageInput('0');
-  assert.equal(zeroRes.isValid, false);
-  assert.equal(zeroRes.errorCode, 'ZERO_WAGE');
-
-  const negRes = validateMonthlyWageInput('-450');
-  assert.equal(negRes.isValid, false);
-  assert.equal(negRes.errorCode, 'NEGATIVE_WAGE');
-
-  const negMonths = validateSubscribedMonthsInput('-10');
-  assert.equal(negMonths.isValid, false);
-  assert.equal(negMonths.errorCode, 'NEGATIVE_MONTHS');
-}
-
-// 6. Large wage value test
-{
-  const largeValidation = validateMonthlyWageInput('15000');
-  assert.equal(largeValidation.isValid, true);
-  assert.equal(largeValidation.largeWageAdvisory, true);
-
-  const largeCalc = calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 15000);
-  assert.equal(largeCalc.largeWageAdvisory, true);
-  assert.equal(largeCalc.monthlyEmployeeContributionJOD, 975);
-  assert.equal(largeCalc.monthlyEmployerContributionJOD, 1650);
-  assert.equal(largeCalc.monthlyTotalContributionJOD, 2625);
-
-  const overRange = validateMonthlyWageInput('999999999');
-  assert.equal(overRange.isValid, false);
-  assert.equal(overRange.errorCode, 'EXCEEDS_COMPUTABLE_RANGE');
-}
-
-// 7. Preliminary eligibility assessment test (incomplete, missing prerequisites, complete)
-{
-  const refDate = new Date(Date.UTC(2026, 10, 28));
-
-  const incomplete = assessPreliminaryEligibility({
-    dateOfBirth: '',
-    gender: GenderOption.UNSPECIFIED,
-    membershipType: MembershipType.MANDATORY_EMPLOYEE,
-    subscribedMonthsInput: '',
-    insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
-    referenceDate: refDate,
+describe('Centralized legal rules & source integrity', () => {
+  it('keeps OADD rates isolated and unverified limits null', () => {
+    assert.equal(ACTIVE_CONTRIBUTION_RULES.mandatoryEmployeeOldAgeDisabilityDeathRate, 0.065);
+    assert.equal(ACTIVE_CONTRIBUTION_RULES.mandatoryEmployerOldAgeDisabilityDeathRate, 0.11);
+    assert.equal(ACTIVE_CONTRIBUTION_RULES.voluntarySubscriberOldAgeDisabilityDeathRate, 0.175);
+    assert.equal(ACTIVE_CONTRIBUTION_RULES.otherBranchesIncluded, false);
+    assert.equal(ACTIVE_CONTRIBUTION_RULES.statutoryMinimumWageJOD, null);
+    assert.equal(ACTIVE_CONTRIBUTION_RULES.statutoryWageCeilingJOD, null);
+    assert.equal(ACTIVE_CONTRIBUTION_RULES.largeWageNoticeThresholdJOD, 3000);
+    assert.equal(ACTIVE_CONTRIBUTION_RULES.largeWageNoticeIsStatutoryLimit, false);
+    assert.equal(
+      ACTIVE_CONTRIBUTION_RULES.sourceReference.verificationStatus,
+      'illustrative_isolated_branch'
+    );
   });
-  assert.equal(incomplete.isInputValid, false);
-  assert.equal(incomplete.preliminaryStatus, 'incomplete_input');
-  assert.ok(incomplete.resultExplanation.en.length > 0);
 
-  const zeroMonths = assessPreliminaryEligibility({
-    dateOfBirth: '1990-01-01',
-    gender: GenderOption.UNSPECIFIED,
-    membershipType: MembershipType.VOLUNTARY_SUBSCRIBER,
-    subscribedMonthsInput: '0',
-    insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
-    referenceDate: refDate,
+  it('marks unverified eligibility thresholds and wage schedules as pending_legal_verification', () => {
+    assert.equal(
+      OFFICIAL_LEGAL_SOURCES.sscPortal.verificationStatus,
+      'pending_legal_verification'
+    );
+    assert.equal(
+      OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility.verificationStatus,
+      'pending_legal_verification'
+    );
+    assert.equal(
+      OFFICIAL_LEGAL_SOURCES.wageLimitsSchedule.verificationStatus,
+      'pending_legal_verification'
+    );
+    for (const def of ELIGIBILITY_RULE_DEFINITIONS) {
+      assert.equal(def.verificationStatus, 'pending_legal_verification');
+    }
+    assert.equal(ELIGIBILITY_PLAUSIBILITY_BOUNDS.maxPlausibleAgeYears, 120);
+    assert.equal(ELIGIBILITY_PLAUSIBILITY_BOUNDS.youngAgeAdvisoryThresholdYears, 16);
+    assert.equal(ELIGIBILITY_PLAUSIBILITY_BOUNDS.maxCareerMonths, 900);
   });
-  assert.equal(zeroMonths.isInputValid, true);
-  assert.equal(zeroMonths.preliminaryStatus, 'missing_basic_prerequisites');
-  assert.ok(zeroMonths.unsatisfiedConditions.length >= 1);
-  assert.ok(zeroMonths.missingRequirements.length >= 2);
+});
 
-  const complete = assessPreliminaryEligibility({
-    dateOfBirth: '1975-05-15',
-    gender: GenderOption.MALE,
-    membershipType: MembershipType.MANDATORY_EMPLOYEE,
-    subscribedMonthsInput: '216',
-    insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
-    referenceDate: refDate,
+describe('validateMonthlyWageInput', () => {
+  it('accepts valid integers and decimals with whitespace trimming', () => {
+    const intRes = validateMonthlyWageInput(' 1000 ');
+    assert.equal(intRes.isValid, true);
+    assert.equal(intRes.errorCode, null);
+    assert.equal(intRes.parsedWageJOD, 1000);
+    assert.equal(intRes.largeWageAdvisory, false);
+
+    const decRes = validateMonthlyWageInput('850.375');
+    assert.equal(decRes.isValid, true);
+    assert.equal(decRes.parsedWageJOD, 850.375);
+
+    const minPositive = validateMonthlyWageInput('0.01');
+    assert.equal(minPositive.isValid, true);
+    assert.equal(minPositive.parsedWageJOD, 0.01);
   });
-  assert.equal(complete.isInputValid, true);
-  assert.equal(complete.computedAgeYears, 51);
-  assert.equal(complete.preliminaryStatus, 'preliminary_records_complete_pending_legal');
-  assert.ok(complete.satisfiedConditions.length >= 4);
-  assert.equal(complete.unsatisfiedConditions.length, 0);
-  assert.ok(
-    complete.conditions.some((c) => c.outcome === 'pending_legal_verification'),
-    'Must explicitly mark unverified statutory thresholds as pending legal verification'
-  );
-}
 
-// 8. Scenario projection & comparison test (including Voluntary + past target date error)
-{
-  const refDate = new Date(Date.UTC(2026, 10, 28)); // Nov 2026
-  const comparison = compareRetirementScenarios(
-    {
-      id: 'A',
-      name: 'Scenario A',
+  it('rejects empty, non-numeric, zero, negative, and out-of-range inputs', () => {
+    assert.equal(validateMonthlyWageInput('').errorCode, 'EMPTY_INPUT');
+    assert.equal(validateMonthlyWageInput('   ').errorCode, 'EMPTY_INPUT');
+
+    for (const bad of ['abc', '1,000', '12.34.56', '1e5', '1000 JOD', '--100', 'NaN', '.5']) {
+      const res = validateMonthlyWageInput(bad);
+      assert.equal(res.isValid, false, `Expected "${bad}" to be invalid`);
+      assert.equal(res.errorCode, 'INVALID_NUMBER');
+      assert.equal(res.largeWageAdvisory, false);
+    }
+
+    assert.equal(validateMonthlyWageInput('0').errorCode, 'ZERO_WAGE');
+    assert.equal(validateMonthlyWageInput('0.000').errorCode, 'ZERO_WAGE');
+    assert.equal(validateMonthlyWageInput('-450').errorCode, 'NEGATIVE_WAGE');
+    assert.equal(validateMonthlyWageInput('-0.01').errorCode, 'NEGATIVE_WAGE');
+  });
+
+  it('handles 3,000 JOD advisory and 100,000,000 JOD range boundaries accurately', () => {
+    const exactThreshold = validateMonthlyWageInput('3000');
+    assert.equal(exactThreshold.isValid, true);
+    assert.equal(exactThreshold.largeWageAdvisory, false);
+
+    const aboveThreshold = validateMonthlyWageInput('3000.01');
+    assert.equal(aboveThreshold.isValid, true);
+    assert.equal(aboveThreshold.largeWageAdvisory, true);
+
+    const maxSafe = validateMonthlyWageInput('100000000');
+    assert.equal(maxSafe.isValid, true);
+    assert.equal(maxSafe.parsedWageJOD, 100_000_000);
+
+    const overMax = validateMonthlyWageInput('100000000.01');
+    assert.equal(overMax.isValid, false);
+    assert.equal(overMax.errorCode, 'EXCEEDS_COMPUTABLE_RANGE');
+  });
+});
+
+describe('calculateContributions', () => {
+  it('computes Mandatory Employee (6.5% / 11% / 17.5%) monthly and annual amounts', () => {
+    const result = calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 1000);
+    assert.equal(result.employeeRate, 0.065);
+    assert.equal(result.employerRate, 0.11);
+    assert.equal(result.totalRate, 0.175);
+    assert.equal(result.monthlyEmployeeContributionJOD, 65);
+    assert.equal(result.monthlyEmployerContributionJOD, 110);
+    assert.equal(result.monthlyTotalContributionJOD, 175);
+    assert.equal(result.annualEmployeeContributionJOD, 780);
+    assert.equal(result.annualEmployerContributionJOD, 1320);
+    assert.equal(result.annualTotalContributionJOD, 2100);
+    assert.equal(result.ruleMetadata.otherBranchesIncluded, false);
+    assert.equal(result.ruleMetadata.wageCeilingStatus, 'pending_legal_verification');
+    assert.equal(result.ruleMetadata.minimumWageStatus, 'pending_legal_verification');
+  });
+
+  it('computes Voluntary Subscriber (17.5% / 0%) monthly and annual amounts', () => {
+    const result = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 800);
+    assert.equal(result.employeeRate, 0.175);
+    assert.equal(result.employerRate, 0);
+    assert.equal(result.totalRate, 0.175);
+    assert.equal(result.monthlyEmployeeContributionJOD, 140);
+    assert.equal(result.monthlyEmployerContributionJOD, 0);
+    assert.equal(result.monthlyTotalContributionJOD, 140);
+    assert.equal(result.annualEmployeeContributionJOD, 1680);
+    assert.equal(result.annualEmployerContributionJOD, 0);
+    assert.equal(result.annualTotalContributionJOD, 1680);
+  });
+
+  it('rounds fractional JOD/fils values cleanly to 3 decimal places', () => {
+    const result = calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 777.55);
+    assert.equal(result.monthlyEmployeeContributionJOD, roundToCurrency(777.55 * 0.065));
+    assert.equal(result.monthlyEmployerContributionJOD, roundToCurrency(777.55 * 0.11));
+    assert.equal(
+      result.monthlyTotalContributionJOD,
+      roundToCurrency(
+        result.monthlyEmployeeContributionJOD + result.monthlyEmployerContributionJOD
+      )
+    );
+  });
+
+  it('throws on zero, negative, or non-finite wages', () => {
+    assert.throws(() => calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 0));
+    assert.throws(() => calculateContributions(MembershipType.MANDATORY_EMPLOYEE, -100));
+    assert.throws(() => calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, Number.NaN));
+    assert.throws(() =>
+      calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, Number.POSITIVE_INFINITY)
+    );
+  });
+});
+
+describe('validateSubscribedMonthsInput', () => {
+  it('accepts boundary integer values 0 and 900', () => {
+    const zero = validateSubscribedMonthsInput('0');
+    assert.equal(zero.isValid, true);
+    assert.equal(zero.parsedMonths, 0);
+
+    const max = validateSubscribedMonthsInput('900');
+    assert.equal(max.isValid, true);
+    assert.equal(max.parsedMonths, 900);
+  });
+
+  it('rejects empty, decimal, negative, and >900 month values', () => {
+    assert.equal(validateSubscribedMonthsInput('   ').errorCode, 'EMPTY_MONTHS');
+    assert.equal(validateSubscribedMonthsInput('12.5').errorCode, 'INVALID_MONTHS');
+    assert.equal(validateSubscribedMonthsInput('abc').errorCode, 'INVALID_MONTHS');
+    assert.equal(validateSubscribedMonthsInput('1e2').errorCode, 'INVALID_MONTHS');
+    assert.equal(validateSubscribedMonthsInput('-1').errorCode, 'NEGATIVE_MONTHS');
+    assert.equal(validateSubscribedMonthsInput('901').errorCode, 'EXCESSIVE_MONTHS');
+  });
+});
+
+describe('computeAgeParts & assessPreliminaryEligibility', () => {
+  const refDate = new Date(Date.UTC(2026, 10, 28)); // 2026-11-28
+
+  it('handles calendar validation and exact birthday boundaries', () => {
+    assert.equal(computeAgeParts('2025-02-30', refDate), null);
+    assert.equal(computeAgeParts('1990-13-01', refDate), null);
+    assert.equal(computeAgeParts('not-a-date', refDate), null);
+
+    const dayBeforeBirthday = computeAgeParts('1976-11-29', refDate);
+    assert.deepEqual(dayBeforeBirthday, { years: 49, monthsRemainder: 11 });
+
+    const onBirthday = computeAgeParts('1976-11-28', refDate);
+    assert.deepEqual(onBirthday, { years: 50, monthsRemainder: 0 });
+  });
+
+  it('flags empty, invalid, future, and unrealistic (>120 yrs) dates without misleading outputs', () => {
+    const incomplete = assessPreliminaryEligibility({
+      dateOfBirth: '',
+      gender: GenderOption.UNSPECIFIED,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
-      currentSubscribedMonthsInput: '120',
-      targetRetirementDate: '2028-11',
-      assumedMonthlyWageInput: '1000',
-      annualWageGrowthPercentInput: '0',
-    },
-    {
-      id: 'B',
-      name: 'Scenario B',
+      subscribedMonthsInput: '',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      referenceDate: refDate,
+    });
+    assert.equal(incomplete.isInputValid, false);
+    assert.equal(incomplete.preliminaryStatus, 'incomplete_input');
+    assert.ok(incomplete.validationErrors.includes('MISSING_DOB'));
+    assert.ok(incomplete.validationErrors.includes('MISSING_MONTHS'));
+
+    const future = assessPreliminaryEligibility({
+      dateOfBirth: '2030-01-01',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '12',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      referenceDate: refDate,
+    });
+    assert.equal(future.isInputValid, false);
+    assert.ok(future.validationErrors.includes('FUTURE_DOB'));
+    assert.equal(future.computedAgeYears, null);
+
+    const unrealistic = assessPreliminaryEligibility({
+      dateOfBirth: '1890-01-01',
+      gender: GenderOption.FEMALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '120',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      referenceDate: refDate,
+    });
+    assert.equal(unrealistic.isInputValid, false);
+    assert.ok(unrealistic.validationErrors.includes('UNREALISTIC_DOB'));
+    assert.equal(unrealistic.computedAgeYears, null);
+  });
+
+  it('treats age under 16 as a non-statutory advisory gap rather than a verified legal ban', () => {
+    const youngProfile = assessPreliminaryEligibility({
+      dateOfBirth: '2014-05-01', // 12 years old on refDate
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '6',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      referenceDate: refDate,
+    });
+    assert.equal(youngProfile.isInputValid, true);
+    assert.equal(youngProfile.validationErrors.length, 0);
+    assert.equal(youngProfile.computedAgeYears, 12);
+    assert.equal(youngProfile.preliminaryStatus, 'missing_basic_prerequisites');
+    assert.ok(youngProfile.missingRequirements.length >= 1);
+  });
+
+  it('handles zero months & unspecified gender, and marks complete profile thresholds pending legal verification', () => {
+    const zeroMonths = assessPreliminaryEligibility({
+      dateOfBirth: '1990-01-01',
+      gender: GenderOption.UNSPECIFIED,
       membershipType: MembershipType.VOLUNTARY_SUBSCRIBER,
-      currentSubscribedMonthsInput: '120',
-      targetRetirementDate: '2030-11',
-      assumedMonthlyWageInput: '1200',
-      annualWageGrowthPercentInput: '0',
-    },
-    undefined,
-    refDate
-  );
+      subscribedMonthsInput: '0',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      referenceDate: refDate,
+    });
+    assert.equal(zeroMonths.isInputValid, true);
+    assert.equal(zeroMonths.preliminaryStatus, 'missing_basic_prerequisites');
+    assert.ok(zeroMonths.unsatisfiedConditions.length >= 1);
+    assert.ok(zeroMonths.missingRequirements.length >= 2);
 
-  assert.equal(comparison.canCompare, true);
-  assert.equal(comparison.scenarioA.additionalMonthsUntilRetirement, 24);
-  assert.equal(comparison.scenarioB.additionalMonthsUntilRetirement, 48);
-  assert.equal(comparison.deltaAdditionalMonths, 24);
-  assert.equal(comparison.deltaTotalMonths, 24);
-  assert.equal(comparison.deltaInitialMonthlyWageJOD, 200);
-  assert.equal(comparison.scenarioA.cumulativeTotalBranchContributionJOD, 24 * 175);
-  assert.equal(comparison.scenarioB.cumulativeTotalBranchContributionJOD, 48 * 210);
-  assert.equal(comparison.scenarioB.cumulativeEmployerJOD, 0);
-  assert.equal(
-    comparison.deltaCumulativeEmployerJOD,
-    -(24 * 110)
-  );
-  assert.equal(comparison.scenarioA.pensionEstimateStatus, 'pending_legal_verification');
-  assert.ok(comparison.narrativeSummary !== null);
-
-  const pastDateScenario = projectRetirementScenario(
-    {
-      id: 'C',
-      name: 'Past Target',
+    const complete = assessPreliminaryEligibility({
+      dateOfBirth: '1975-05-15',
+      gender: GenderOption.MALE,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
-      currentSubscribedMonthsInput: '100',
-      targetRetirementDate: '2020-01',
-      assumedMonthlyWageInput: '800',
-      annualWageGrowthPercentInput: '0',
-    },
-    undefined,
-    refDate
-  );
-  assert.equal(pastDateScenario.isValid, false);
-  assert.ok(pastDateScenario.errors.includes('TARGET_DATE_IN_PAST'));
-}
+      subscribedMonthsInput: '216',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      referenceDate: refDate,
+    });
+    assert.equal(complete.isInputValid, true);
+    assert.equal(complete.computedAgeYears, 51);
+    assert.equal(complete.preliminaryStatus, 'preliminary_records_complete_pending_legal');
+    assert.ok(complete.satisfiedConditions.length >= 4);
+    assert.equal(complete.unsatisfiedConditions.length, 0);
+    for (const cond of complete.conditions) {
+      assert.equal(cond.verificationStatus, 'pending_legal_verification');
+    }
+    assert.ok(complete.conditions.every((c) => c.outcome === 'pending_legal_verification'));
+  });
+});
 
-console.log('ALL SOCIALYTICS CALCULATION ENGINE TESTS PASSED');
+describe('projectRetirementScenario & compareRetirementScenarios', () => {
+  const refDate = new Date(Date.UTC(2026, 10, 28)); // 2026-11
+
+  it('calculates month differences accurately and validates YYYY-MM format', () => {
+    assert.equal(calculateMonthsBetweenYearMonth('2026-11', refDate), 0);
+    assert.equal(calculateMonthsBetweenYearMonth(' 2028-11 ', refDate), 24);
+    assert.equal(calculateMonthsBetweenYearMonth('2026-13', refDate), null);
+    assert.equal(calculateMonthsBetweenYearMonth('', refDate), null);
+  });
+
+  it('compares Mandatory vs Voluntary scenarios accurately and keeps pension pending verification', () => {
+    const comparison = compareRetirementScenarios(
+      {
+        id: 'A',
+        name: 'Scenario A',
+        membershipType: MembershipType.MANDATORY_EMPLOYEE,
+        currentSubscribedMonthsInput: '120',
+        targetRetirementDate: '2028-11',
+        assumedMonthlyWageInput: '1000',
+        annualWageGrowthPercentInput: '0',
+      },
+      {
+        id: 'B',
+        name: 'Scenario B',
+        membershipType: MembershipType.VOLUNTARY_SUBSCRIBER,
+        currentSubscribedMonthsInput: '120',
+        targetRetirementDate: '2030-11',
+        assumedMonthlyWageInput: '1200',
+        annualWageGrowthPercentInput: '0',
+      },
+      undefined,
+      refDate
+    );
+
+    assert.equal(comparison.canCompare, true);
+    assert.equal(comparison.scenarioA.additionalMonthsUntilRetirement, 24);
+    assert.equal(comparison.scenarioB.additionalMonthsUntilRetirement, 48);
+    assert.equal(comparison.deltaAdditionalMonths, 24);
+    assert.equal(comparison.deltaTotalMonths, 24);
+    assert.equal(comparison.deltaInitialMonthlyWageJOD, 200);
+    assert.equal(comparison.scenarioA.cumulativeTotalBranchContributionJOD, 24 * 175);
+    assert.equal(comparison.scenarioB.cumulativeTotalBranchContributionJOD, 48 * 210);
+    assert.equal(comparison.scenarioB.cumulativeEmployerJOD, 0);
+    assert.equal(comparison.deltaCumulativeEmployerJOD, -(24 * 110));
+    assert.equal(comparison.scenarioA.pensionEstimateStatus, 'pending_legal_verification');
+    assert.equal(comparison.scenarioB.pensionEstimateStatus, 'pending_legal_verification');
+    assert.ok(comparison.narrativeSummary !== null);
+  });
+
+  it('applies annual step growth cleanly and allows 0 additional months in current month', () => {
+    const growthProj = projectRetirementScenario(
+      {
+        id: 'A',
+        name: 'Growth',
+        membershipType: MembershipType.VOLUNTARY_SUBSCRIBER,
+        currentSubscribedMonthsInput: '0',
+        targetRetirementDate: '2028-11', // 24 months: 12 at 1000, 12 at 1100
+        assumedMonthlyWageInput: '1000',
+        annualWageGrowthPercentInput: '10',
+      },
+      undefined,
+      refDate
+    );
+    assert.equal(growthProj.isValid, true);
+    assert.equal(growthProj.projectedFinalMonthlyWageJOD, 1100);
+    assert.equal(
+      growthProj.cumulativeTotalBranchContributionJOD,
+      roundToCurrency(12 * 1000 * 0.175 + 12 * 1100 * 0.175)
+    );
+
+    const immediateProj = projectRetirementScenario(
+      {
+        id: 'B',
+        name: 'Immediate',
+        membershipType: MembershipType.MANDATORY_EMPLOYEE,
+        currentSubscribedMonthsInput: '240',
+        targetRetirementDate: '2026-11',
+        assumedMonthlyWageInput: '900',
+        annualWageGrowthPercentInput: '',
+      },
+      undefined,
+      refDate
+    );
+    assert.equal(immediateProj.isValid, true);
+    assert.equal(immediateProj.additionalMonthsUntilRetirement, 0);
+    assert.equal(immediateProj.totalProjectedMonths, 240);
+    assert.equal(immediateProj.cumulativeTotalBranchContributionJOD, 0);
+  });
+
+  it('rejects invalid scenario inputs and suppresses comparison deltas when either scenario is invalid', () => {
+    const invalidAll = projectRetirementScenario(
+      {
+        id: 'C',
+        name: 'Invalid',
+        membershipType: MembershipType.MANDATORY_EMPLOYEE,
+        currentSubscribedMonthsInput: '',
+        targetRetirementDate: '2020-01',
+        assumedMonthlyWageInput: '0',
+        annualWageGrowthPercentInput: '30',
+      },
+      undefined,
+      refDate
+    );
+    assert.equal(invalidAll.isValid, false);
+    assert.ok(invalidAll.errors.includes('EMPTY_MONTHS'));
+    assert.ok(invalidAll.errors.includes('TARGET_DATE_IN_PAST'));
+    assert.ok(invalidAll.errors.includes('ZERO_OR_NEGATIVE_WAGE'));
+    assert.ok(invalidAll.errors.includes('INVALID_GROWTH_RATE'));
+
+    const brokenCompare = compareRetirementScenarios(
+      {
+        id: 'A',
+        name: 'Valid A',
+        membershipType: MembershipType.MANDATORY_EMPLOYEE,
+        currentSubscribedMonthsInput: '100',
+        targetRetirementDate: '2028-11',
+        assumedMonthlyWageInput: '1000',
+        annualWageGrowthPercentInput: '2',
+      },
+      {
+        id: 'B',
+        name: 'Invalid B',
+        membershipType: MembershipType.MANDATORY_EMPLOYEE,
+        currentSubscribedMonthsInput: '12.5',
+        targetRetirementDate: '',
+        assumedMonthlyWageInput: '-500',
+        annualWageGrowthPercentInput: '-15',
+      },
+      undefined,
+      refDate
+    );
+    assert.equal(brokenCompare.canCompare, false);
+    assert.equal(brokenCompare.deltaTotalMonths, null);
+    assert.equal(brokenCompare.deltaCumulativeTotalJOD, null);
+    assert.equal(brokenCompare.narrativeSummary, null);
+    assert.ok(brokenCompare.scenarioB.errors.includes('INVALID_MONTHS'));
+    assert.ok(brokenCompare.scenarioB.errors.includes('INVALID_TARGET_DATE'));
+    assert.ok(brokenCompare.scenarioB.errors.includes('ZERO_OR_NEGATIVE_WAGE'));
+    assert.ok(brokenCompare.scenarioB.errors.includes('INVALID_GROWTH_RATE'));
+  });
+});

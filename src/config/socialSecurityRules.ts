@@ -8,30 +8,30 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
   sscPortal: {
     id: 'ssc-official-portal',
     title: {
-      ar: 'المؤسسة العامة للضمان الاجتماعي الأردنية (الموقع الرسمي)',
+      ar: 'المؤسسة العامة للضمان الاجتماعي الأردنية (البوابة الرسمية)',
       en: 'Social Security Corporation (SSC) — Official Portal',
     },
     articleOrSection: {
-      ar: 'بوابة التشريعات والخدمات التأمينية الرسمية',
-      en: 'Official Legislation & Insurance Services Portal',
+      ar: 'المرجع المؤسسي للتشريعات والأنظمة النافذة (تتطلب المطابقة الفردية التحقق الرسمي المباشر)',
+      en: 'Official institutional legislation portal (individual statutory status requires direct official verification)',
     },
-    effectiveDate: '2014-03-01',
+    effectiveDate: 'Pending official verification',
     url: 'https://www.ssc.gov.jo',
-    verificationStatus: 'verified_statutory_principle',
+    verificationStatus: 'pending_legal_verification',
   },
   lawNo1Of2014Branches: {
     id: 'law-1-2014-old-age-disability-death',
     title: {
-      ar: 'قانون الضمان الاجتماعي رقم (1) لسنة 2014 وتعديلاته',
+      ar: 'قانون الضمان الاجتماعي الأردني رقم (1) لسنة 2014 وتعديلاته',
       en: 'Jordanian Social Security Law No. (1) of 2014 & Amendments',
     },
     articleOrSection: {
-      ar: 'فرع تأمين الشيخوخة والعجز والوفاة (نسب توضيحية معزولة)',
-      en: 'Old-Age, Disability & Death Insurance Branch (Isolated Illustrative Rates)',
+      ar: 'فرع تأمين الشيخوخة والعجز والوفاة فقط (نسب توضيحية معزولة: 6.5% / 11% / 17.5% — لا تمثل مجموع الفروع)',
+      en: 'Old-Age, Disability & Death Insurance Branch ONLY (Isolated Illustrative Rates: 6.5% / 11% / 17.5% — Not Full Multi-Branch Total)',
     },
-    effectiveDate: '2014-03-01',
+    effectiveDate: '2014-03-01 (Law enactment; active schedule subject to official verification)',
     url: 'https://www.ssc.gov.jo',
-    verificationStatus: 'verified_illustrative_branch',
+    verificationStatus: 'illustrative_isolated_branch',
   },
   lawNo1Of2014RetirementEligibility: {
     id: 'law-1-2014-retirement-eligibility',
@@ -40,24 +40,24 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'Jordanian Social Security Law No. (1) of 2014 & Amendments — Retirement Provisions',
     },
     articleOrSection: {
-      ar: 'شروط استحقاق راتب تقاعد الشيخوخة والتقاعد المبكر (يتطلب مطابقة التعديلات السارية)',
-      en: 'Old-Age & Early Retirement Entitlement Conditions (Requires Active Amendment Verification)',
+      ar: 'شروط استحقاق تقاعد الشيخوخة والتقاعد المبكر والمادة الانتقالية (قيد التحقق القانوني)',
+      en: 'Old-Age, Early Retirement & Transitional Entitlement Provisions (Pending legal verification)',
     },
-    effectiveDate: '2014-03-01',
+    effectiveDate: 'Pending legal verification',
     url: 'https://www.ssc.gov.jo',
     verificationStatus: 'pending_legal_verification',
   },
   wageLimitsSchedule: {
     id: 'ssc-wage-ceiling-minimum-schedule',
     title: {
-      ar: 'الجداول الدورية للحد الأدنى والحد الأعلى للأجر الخاضع للضمان',
-      en: 'Periodic Statutory Minimum Wage & Insurable Wage Ceiling Schedules',
+      ar: 'جداول الحد الأدنى والحد الأعلى للأجر الخاضع للضمان الاجتماعي',
+      en: 'Statutory Minimum Wage & Insurable Wage Ceiling Schedules',
     },
     articleOrSection: {
-      ar: 'ربط الحد الأعلى بالتضخم وقرارات الحد الأدنى للأجور',
-      en: 'Inflation-Indexed Wage Ceiling & Statutory Minimum Wage Determinations',
+      ar: 'قرارات الحد الأدنى والحد الأعلى المرتبط بالتضخم (قيد التحقق القانوني)',
+      en: 'Statutory Minimum Wage & Inflation-Indexed Ceiling Determinations (Pending legal verification)',
     },
-    effectiveDate: 'Pending verification',
+    effectiveDate: 'Pending legal verification',
     url: 'https://www.ssc.gov.jo',
     verificationStatus: 'pending_legal_verification',
   },
@@ -65,24 +65,26 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
 
 /**
  * Centralized, configurable contribution rules module.
- * Isolated Old-Age, Disability & Death branch rates are explicitly separated
- * from full multi-branch employer/employee statutory totals.
+ * - Rates (6.5%, 11.0%, 17.5%) apply strictly to the isolated Old-Age, Disability & Death branch.
+ * - They do NOT represent full multi-branch Social Security deductions.
+ * - largeWageNoticeThresholdJOD (3,000 JOD) is a UI advisory trigger ONLY, NOT a statutory ceiling.
  */
 export const ACTIVE_CONTRIBUTION_RULES: ContributionRuleSet = {
   ruleId: 'JO-SSC-OADD-ILLUSTRATIVE-2014',
   versionLabel: 'OADD-Branch-Isolated-v1',
-  effectiveDate: '2014-03-01',
+  effectiveDate: '2014-03-01 (Illustrative reference; subject to active gazette verification)',
   currency: 'JOD',
   branchScope: {
     ar: 'تأمين الشيخوخة والعجز والوفاة فقط (حساب توضيحي معزول — لا يمثل مجموع كافة فروع الضمان)',
     en: 'Old-Age, Disability & Death Insurance ONLY (Isolated Illustrative Calculation — Not Full Multi-Branch Total)',
   },
-  mandatoryEmployeeOldAgeDisabilityDeathRate: 0.065, // 6.5%
-  mandatoryEmployerOldAgeDisabilityDeathRate: 0.11, // 11.0%
-  voluntarySubscriberOldAgeDisabilityDeathRate: 0.175, // 17.5%
-  statutoryMinimumWageJOD: null, // Explicitly unverified — do not invent
-  statutoryWageCeilingJOD: null, // Explicitly unverified — do not invent
-  largeWageNoticeThresholdJOD: 3000,
+  mandatoryEmployeeOldAgeDisabilityDeathRate: 0.065, // 6.5% (OADD branch only)
+  mandatoryEmployerOldAgeDisabilityDeathRate: 0.11, // 11.0% (OADD branch only)
+  voluntarySubscriberOldAgeDisabilityDeathRate: 0.175, // 17.5% (OADD branch only)
+  statutoryMinimumWageJOD: null, // Explicitly unverified — never fabricate
+  statutoryWageCeilingJOD: null, // Explicitly unverified — never fabricate
+  largeWageNoticeThresholdJOD: 3000, // Non-statutory UI advisory trigger only (NOT a legal limit)
+  largeWageNoticeIsStatutoryLimit: false,
   otherBranchesIncluded: false,
   excludedBranchesNote: {
     ar: 'ملاحظة قانونية: لا تشمل هذه النسب فروع التأمين الأخرى (مثل إصابات العمل، الأمومة، أو التعطل عن العمل) التي تخضع لنسب إضافية وأحكام منفصلة حسب التشريعات النافذة.',
@@ -90,6 +92,15 @@ export const ACTIVE_CONTRIBUTION_RULES: ContributionRuleSet = {
   },
   sourceReference: OFFICIAL_LEGAL_SOURCES.lawNo1Of2014Branches,
 };
+
+/**
+ * Technical input-plausibility parameters ONLY (NOT statutory legal limits).
+ */
+export const ELIGIBILITY_PLAUSIBILITY_BOUNDS = {
+  maxPlausibleAgeYears: 120,
+  youngAgeAdvisoryThresholdYears: 16, // Advisory only; statutory minimum insurable age is pending legal verification
+  maxCareerMonths: 900,
+} as const;
 
 export interface EligibilityRuleDefinition {
   id: string;
@@ -107,8 +118,8 @@ export const ELIGIBILITY_RULE_DEFINITIONS: EligibilityRuleDefinition[] = [
       en: 'Statutory Age Threshold & Gender-Specific Track',
     },
     description: {
-      ar: 'يعتمد تقييم استحقاق تقاعد الشيخوخة أو التقاعد المبكر في القانون الأردني على العمر الفعلي عند التقديم مع وجود فوارق تشريعية في السن القانوني بين الذكور والإناث، وتختلف العتبات الدقيقة حسب تاريخ بدء الاشتراك والتعديلات السارية.',
-      en: 'Jordanian Social Security retirement eligibility evaluates actual age with gender-specific statutory age tracks; exact applicable thresholds depend on initial enrollment date and active statutory amendments.',
+      ar: 'يعتمد تقييم استحقاق التقاعد على العمر الفعلي عند التقديم مع فوارق تشريعية في السن القانوني بين الذكور والإناث، وتخضع العتبات الدقيقة وتاريخ بدء الاشتراك للتحقق القانوني من النصوص السارية.',
+      en: 'Retirement eligibility evaluates actual age with gender-specific statutory tracks; exact applicable age thresholds and minimum insurable age limits are pending legal verification against active legislation.',
     },
     verificationStatus: 'pending_legal_verification',
     sourceReference: OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,
@@ -120,8 +131,8 @@ export const ELIGIBILITY_RULE_DEFINITIONS: EligibilityRuleDefinition[] = [
       en: 'Minimum Required Monthly Contributions',
     },
     description: {
-      ar: 'يتطلب استحقاق الراتب التقاعدي استيفاء الحد الأدنى من الاشتراكات الشهرية الفعليّة أو المضمومة، وتختلف المدة المطلوبة بين تقاعد الشيخوخة والتقاعد المبكر والمهن الخطرة أو العجز.',
-      en: 'Pension entitlement requires accumulating a statutory minimum number of monthly contributions, which varies between old-age retirement, early retirement, hazardous work, and disability.',
+      ar: 'يتطلب استحقاق الراتب التقاعدي استيفاء الحد الأدنى من الاشتراكات الشهرية، وتختلف المدة المطلوبة بين تقاعد الشيخوخة والتقاعد المبكر والمهن الخطرة أو العجز، وهي قيد التحقق القانوني.',
+      en: 'Pension entitlement requires accumulating a statutory minimum number of monthly contributions, varying across old-age, early retirement, hazardous work, and disability (pending legal verification).',
     },
     verificationStatus: 'pending_legal_verification',
     sourceReference: OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,
@@ -133,8 +144,8 @@ export const ELIGIBILITY_RULE_DEFINITIONS: EligibilityRuleDefinition[] = [
       en: 'Initial Insurance History, Transitional Clauses & Amendments',
     },
     description: {
-      ar: 'قد تنطبق أحكام انتقالية خاصة على المشتركين قبل سريان التعديلات الجوهرية (مثل اشتراكات ما قبل تشرين الأول 2009 أو تعديلات 2014 وما بعدها) أو العاملين في المهن الخطرة.',
-      en: 'Transitional clauses may apply based on initial coverage dates (such as pre-October 2009 history or Law No. 1 of 2014 and subsequent amendments) or hazardous occupation classifications.',
+      ar: 'قد تنطبق أحكام انتقالية خاصة بناءً على تاريخ بدء الاشتراك أو العمل في مهن خطرة أو حالات العجز، وتتطلب مطابقة السجل التأميني الرسمي.',
+      en: 'Transitional clauses may apply based on initial coverage dates, hazardous occupation records, or disability context and remain pending official legal verification.',
     },
     verificationStatus: 'pending_legal_verification',
     sourceReference: OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,
@@ -142,14 +153,14 @@ export const ELIGIBILITY_RULE_DEFINITIONS: EligibilityRuleDefinition[] = [
   {
     id: 'membership-track-consistency',
     title: {
-      ar: 'تسجيل صفة الاشتراك (إلزامي / اختياري)',
-      en: 'Recorded Coverage Track (Mandatory / Voluntary)',
+      ar: 'تحقق صفة الاشتراك واستمرارية السجل التأميني',
+      en: 'Coverage Track Continuity & Official Record Verification',
     },
     description: {
-      ar: 'يتم التحقق من استمرارية الشمول الإلزامي أو الاشتراك الاختياري لدى المؤسسة العامة للضمان الاجتماعي وعدم وجود انقطاعات غير مسواة عند تقديم طلب التخصيص الرسمي.',
-      en: 'Official adjudication verifies continuous mandatory or voluntary coverage status and settled contribution records with the Social Security Corporation.',
+      ar: 'يتحقق التقييم الرسمي من سلامة صفة الاشتراك (إلزامي أو اختياري) وانتظام السداد لدى المؤسسة العامة للضمان الاجتماعي، وهو معروض هنا كمعطى اختباري أولي قيد التحقق القانوني.',
+      en: 'Official adjudication verifies mandatory or voluntary coverage status and settled contribution records with the Social Security Corporation (pending official verification).',
     },
-    verificationStatus: 'verified_statutory_principle',
+    verificationStatus: 'pending_legal_verification',
     sourceReference: OFFICIAL_LEGAL_SOURCES.sscPortal,
   },
 ];

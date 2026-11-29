@@ -27,8 +27,7 @@ export enum InsuranceHistoryContext {
 }
 
 export type LegalVerificationStatus =
-  | 'verified_illustrative_branch'
-  | 'verified_statutory_principle'
+  | 'illustrative_isolated_branch'
   | 'pending_legal_verification';
 
 export interface BilingualText {
@@ -57,6 +56,7 @@ export interface ContributionRuleSet {
   statutoryMinimumWageJOD: number | null;
   statutoryWageCeilingJOD: number | null;
   largeWageNoticeThresholdJOD: number;
+  largeWageNoticeIsStatutoryLimit: false;
   otherBranchesIncluded: boolean;
   excludedBranchesNote: BilingualText;
   sourceReference: LegalSourceReference;
@@ -128,7 +128,7 @@ export type EligibilityValidationErrorCode =
   | 'MISSING_DOB'
   | 'INVALID_DOB'
   | 'FUTURE_DOB'
-  | 'UNDER_WORKING_AGE'
+  | 'UNREALISTIC_DOB'
   | 'MISSING_MONTHS'
   | 'INVALID_MONTHS'
   | 'NEGATIVE_MONTHS'
@@ -178,6 +178,7 @@ export interface RetirementScenarioInput {
 }
 
 export type ScenarioValidationErrorCode =
+  | 'EMPTY_MONTHS'
   | 'INVALID_MONTHS'
   | 'NEGATIVE_MONTHS'
   | 'INVALID_TARGET_DATE'

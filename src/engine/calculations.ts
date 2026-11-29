@@ -1,5 +1,6 @@
 import {
   ACTIVE_CONTRIBUTION_RULES,
+  ELIGIBILITY_PLAUSIBILITY_BOUNDS,
   ELIGIBILITY_RULE_DEFINITIONS,
   OFFICIAL_LEGAL_SOURCES,
 } from '../config/socialSecurityRules';
@@ -182,11 +183,11 @@ export function calculateContributions(
       wageCeilingStatus:
         rules.statutoryWageCeilingJOD === null
           ? 'pending_legal_verification'
-          : 'verified_statutory_principle',
+          : 'illustrative_isolated_branch',
       minimumWageStatus:
         rules.statutoryMinimumWageJOD === null
           ? 'pending_legal_verification'
-          : 'verified_statutory_principle',
+          : 'illustrative_isolated_branch',
     },
   };
 }
@@ -247,8 +248,8 @@ export function assessPreliminaryEligibility(
   if (!input.dateOfBirth.trim()) {
     validationErrors.push('MISSING_DOB');
     missingRequirements.push({
-      ar: 'تاريخ الميلاد مطلوب لحساب العمر القانوني الفعلي.',
-      en: 'Date of birth is required to calculate actual statutory age.',
+      ar: 'تاريخ الميلاد مطلوب لحساب العمر الفعلي عند التقييم.',
+      en: 'Date of birth is required to compute actual age at evaluation.',
     });
   } else {
     const ageParts = computeAgeParts(input.dateOfBirth.trim(), refDate);
@@ -264,29 +265,33 @@ export function assessPreliminaryEligibility(
         ar: 'تاريخ الميلاد يقع في المستقبل ولا يثبت عمراً تأمينياً صالحاً.',
         en: 'Date of birth is in the future and does not establish an insurable age.',
       });
+    } else if (ageParts.years > ELIGIBILITY_PLAUSIBILITY_BOUNDS.maxPlausibleAgeYears) {
+      validationErrors.push('UNREALISTIC_DOB');
+      unsatisfiedConditions.push({
+        ar: `تاريخ الميلاد المدخل ينتج عمراً غير واقعي (${ageParts.years} سنة > ${ELIGIBILITY_PLAUSIBILITY_BOUNDS.maxPlausibleAgeYears} سنة).`,
+        en: `The entered date of birth yields an unrealistic age (${ageParts.years} years > ${ELIGIBILITY_PLAUSIBILITY_BOUNDS.maxPlausibleAgeYears} years).`,
+      });
     } else {
       computedAgeYears = ageParts.years;
       computedAgeMonthsRemainder = ageParts.monthsRemainder;
-      if (ageParts.years < 16) {
-        validationErrors.push('UNDER_WORKING_AGE');
-        unsatisfiedConditions.push({
-          ar: `العمر المحسوب (${ageParts.years} سنة) أقل من سن العمل والشمول المعتاد (16 عاماً).`,
-          en: `Calculated age (${ageParts.years} years) is below typical working and coverage age (16 years).`,
-        });
+      if (ageParts.years < ELIGIBILITY_PLAUSIBILITY_BOUNDS.youngAgeAdvisoryThresholdYears) {
         missingRequirements.push({
-          ar: 'العمر المحسوب أقل من سن العمل والشمول المعتاد (16 عاماً).',
-          en: 'Calculated age is below typical working and coverage age (16 years).',
+          ar: `العمر المحسوب (${ageParts.years} سنة) أقل من عمر العمل المعتاد (${ELIGIBILITY_PLAUSIBILITY_BOUNDS.youngAgeAdvisoryThresholdYears} عاماً كمرجع استرشادي غير ملزم)؛ يخضع الحد الأدنى القانوني لسن الشمول للتحقق القانوني.`,
+          en: `Calculated age (${ageParts.years} years) is below typical employment age (${ELIGIBILITY_PLAUSIBILITY_BOUNDS.youngAgeAdvisoryThresholdYears} years used as a general advisory cue only, not a statutory limit); official minimum insurable age remains pending legal verification.`,
         });
       } else {
         satisfiedConditions.push({
-          ar: `استيفاء شرط العمر الأدنى للعمل والشمول (${ageParts.years} سنة و ${ageParts.monthsRemainder} شهر ≥ 16 سنة).`,
-          en: `Minimum working and coverage age prerequisite appears satisfied (${ageParts.years} yrs, ${ageParts.monthsRemainder} mos ≥ 16 yrs).`,
+          ar: `احتساب العمر الفعلي عند التقييم (${ageParts.years} سنة و ${ageParts.monthsRemainder} شهر) — تخضع عتبة التقاعد للتحقق القانوني.`,
+          en: `Actual age computed at evaluation (${ageParts.years} yrs, ${ageParts.monthsRemainder} mos) — statutory retirement threshold pending legal verification.`,
         });
       }
     }
   }
 
-  const monthsValidation = validateSubscribedMonthsInput(input.subscribedMonthsInput, 900);
+  const monthsValidation = validateSubscribedMonthsInput(
+    input.subscribedMonthsInput,
+    ELIGIBILITY_PLAUSIBILITY_BOUNDS.maxCareerMonths
+  );
   let subscribedMonths: number | null = null;
 
   if (!monthsValidation.isValid) {
@@ -461,10 +466,10 @@ export function assessPreliminaryEligibility(
       title: def.title,
       description: def.description,
       verificationStatus: def.verificationStatus,
-      outcome: 'met_preliminary',
+      outcome: 'pending_legal_verification',
       observedValue: {
-        ar: `${membershipAr} (معطى اختباري أولي)`,
-        en: `${membershipEn} (preliminary test input recorded)`,
+        ar: `${membershipAr} (معطى اختباري أولي — التحقق الرسمي مطلوب)`,
+        en: `${membershipEn} (preliminary test input — official verification pending)`,
       },
       sourceReference: def.sourceReference,
     };
@@ -524,11 +529,12 @@ export function calculateMonthsBetweenYearMonth(
   targetYearMonth: string,
   referenceDate: Date = new Date()
 ): number | null {
-  if (!/^\d{4}-\d{2}$/.test(targetYearMonth)) {
+  const trimmed = targetYearMonth.trim();
+  if (!/^\d{4}-\d{2}$/.test(trimmed)) {
     return null;
   }
 
-  const [yStr, mStr] = targetYearMonth.split('-');
+  const [yStr, mStr] = trimmed.split('-');
   const targetYear = Number(yStr);
   const targetMonth = Number(mStr);
 
@@ -551,11 +557,13 @@ export function projectRetirementScenario(
 
   const monthsValidation = validateSubscribedMonthsInput(
     input.currentSubscribedMonthsInput,
-    900
+    ELIGIBILITY_PLAUSIBILITY_BOUNDS.maxCareerMonths
   );
   let currentMonths = 0;
   if (!monthsValidation.isValid || monthsValidation.parsedMonths === null) {
-    if (monthsValidation.errorCode === 'NEGATIVE_MONTHS') {
+    if (monthsValidation.errorCode === 'EMPTY_MONTHS') {
+      errors.push('EMPTY_MONTHS');
+    } else if (monthsValidation.errorCode === 'NEGATIVE_MONTHS') {
       errors.push('NEGATIVE_MONTHS');
     } else {
       errors.push('INVALID_MONTHS');

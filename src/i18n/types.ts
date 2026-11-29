@@ -247,6 +247,7 @@ export interface TranslationDictionary {
     allCategoriesLabel: string;
     categories: Record<GuideArticle['category'], string>;
     emptySearch: string;
+    clearFilters: string;
     legalNotePrefix: string;
     articles: GuideArticle[];
   };

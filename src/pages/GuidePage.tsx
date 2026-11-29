@@ -152,8 +152,18 @@ export function GuidePage() {
           ))}
         </div>
       ) : (
-        <div className="rounded-lg border border-[#DCE4EC] bg-white p-10 text-center text-sm text-[#4B6073]">
-          {t.guide.emptySearch}
+        <div className="rounded-lg border border-[#DCE4EC] bg-white p-10 text-center space-y-4">
+          <p className="text-sm text-[#4B6073]">{t.guide.emptySearch}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategory('all');
+              setSearchQuery('');
+            }}
+            className="inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-md border border-[#CBD6E2] bg-[#F4F7FA] px-4 py-2 text-xs font-semibold text-[#10243A] transition-colors hover:border-[#176B87] hover:bg-white"
+          >
+            {t.guide.clearFilters}
+          </button>
         </div>
       )}
 

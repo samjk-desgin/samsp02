@@ -20,14 +20,23 @@ const VALID_PAGES: PageId[] = [
   'about',
 ];
 
+function getNormalizedHash(): string {
+  return window.location.hash
+    .replace(/^#/, '')
+    .replace(/\/+$/, '')
+    .split('?')[0]
+    .trim()
+    .toLowerCase();
+}
+
 function isKaviqBrandRoute(): boolean {
-  return (
-    window.location.hash === '#kaviq' || window.location.pathname === '/kaviq'
-  );
+  const hash = getNormalizedHash();
+  const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  return hash === 'kaviq' || path === '/kaviq';
 }
 
 function getInitialPage(): PageId {
-  const hash = window.location.hash.replace('#', '') as PageId;
+  const hash = getNormalizedHash() as PageId;
   return VALID_PAGES.includes(hash) ? hash : 'home';
 }
 
@@ -37,25 +46,31 @@ function AppShell() {
   const [showKaviqBrand, setShowKaviqBrand] = useState<boolean>(isKaviqBrandRoute);
 
   useEffect(() => {
-    const onHashChange = () => {
+    const syncRoute = () => {
       if (isKaviqBrandRoute()) {
         setShowKaviqBrand(true);
         return;
       }
       setShowKaviqBrand(false);
-      const hash = window.location.hash.replace('#', '') as PageId;
+      const hash = getNormalizedHash() as PageId;
       if (VALID_PAGES.includes(hash)) {
         setCurrentPage(hash);
       }
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncRoute);
+      window.removeEventListener('popstate', syncRoute);
+    };
   }, []);
 
   const handleNavigate = (page: PageId) => {
     setShowKaviqBrand(false);
     setCurrentPage(page);
-    if (window.location.hash !== `#${page}`) {
+    if (window.location.pathname !== '/') {
+      window.history.replaceState(null, '', `/#${page}`);
+    } else if (window.location.hash !== `#${page}`) {
       window.location.hash = page;
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });

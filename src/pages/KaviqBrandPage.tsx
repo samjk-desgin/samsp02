@@ -1,8 +1,10 @@
 import {
   ArrowLeft,
+  ArrowRight,
   Check,
   Copy,
   Download,
+  Globe,
   Grid,
   Moon,
   Printer,
@@ -18,56 +20,80 @@ import {
   getLogoSvgMarkup,
   triggerFileDownload,
 } from '../components/brand/KaviqBrandMarks';
+import { useLanguage } from '../context/LanguageContext';
 
 interface KaviqBrandPageProps {
   onBackToSocialytics: () => void;
 }
 
 interface ColorToken {
-  name: string;
+  nameEn: string;
+  nameAr: string;
   hex: string;
   rgb: string;
   cmyk: string;
-  role: string;
-  usageShare: string;
+  roleEn: string;
+  roleAr: string;
+  usageShareEn: string;
+  usageShareAr: string;
   textOnSwatch: 'light' | 'dark';
 }
 
 const BRAND_COLORS: ColorToken[] = [
   {
-    name: 'Midnight Navy',
+    nameEn: 'Midnight Navy',
+    nameAr: 'كحلي منتصف الليل',
     hex: '#0B192C',
     rgb: '11, 25, 44',
     cmyk: '75 / 43 / 0 / 83',
-    role: 'Primary brand anchor, primary typography, dark mode canvas, wordmark & monogram spine.',
-    usageShare: '60% Dark / Primary Anchor',
+    roleEn:
+      'Primary brand anchor, primary typography, dark mode canvas, wordmark & monogram spine.',
+    roleAr:
+      'الركيزة البصرية الأساسية، النصوص الرئيسية، خلفية الوضع الداكن، والعمود البنائي لشعار KAVIQ.',
+    usageShareEn: '60% Dark / Primary Anchor',
+    usageShareAr: '60% داكن / ركيزة أساسية',
     textOnSwatch: 'light',
   },
   {
-    name: 'Electric Blue',
+    nameEn: 'Electric Blue',
+    nameAr: 'الأزرق الكهربائي',
     hex: '#168BC5',
     rgb: '22, 139, 197',
     cmyk: '89 / 29 / 0 / 23',
-    role: 'Brand momentum accent, ascending monogram wing, interactive primary actions & focus states.',
-    usageShare: '10% Primary Accent',
+    roleEn:
+      'Brand momentum accent, ascending monogram wing, interactive primary actions & focus states.',
+    roleAr:
+      'لون الزخم والابتكار، الجناح الصاعد في المونوغرام، الأزرار التفاعلية وحالات التركيز.',
+    usageShareEn: '10% Primary Accent',
+    usageShareAr: '10% لون تمييز رئيسي',
     textOnSwatch: 'light',
   },
   {
-    name: 'Sky Blue',
+    nameEn: 'Sky Blue',
+    nameAr: 'الأزرق السماوي',
     hex: '#8CCDF5',
     rgb: '140, 205, 245',
     cmyk: '43 / 16 / 0 / 4',
-    role: 'High-contrast accent on Midnight Navy surfaces, technical grid lines & data highlights.',
-    usageShare: 'Dark-Surface Accent',
+    roleEn:
+      'High-contrast accent on Midnight Navy surfaces, technical grid lines & data highlights.',
+    roleAr:
+      'إبراز عالي التباين فوق خلفيات كحلي منتصف الليل، خطوط الشبكة الهندسية وتظليل البيانات.',
+    usageShareEn: 'Dark-Surface Accent',
+    usageShareAr: 'إبراز على الخلفيات الداكنة',
     textOnSwatch: 'dark',
   },
   {
-    name: 'Cloud White',
+    nameEn: 'Cloud White',
+    nameAr: 'الأبيض السحابي',
     hex: '#F4F6F9',
     rgb: '244, 246, 249',
     cmyk: '2 / 1 / 0 / 3',
-    role: 'Primary light canvas, structural backgrounds, subtle UI surfaces & editorial breathing room.',
-    usageShare: '60% Light Canvas',
+    roleEn:
+      'Primary light canvas, structural backgrounds, subtle UI surfaces & editorial breathing room.',
+    roleAr:
+      'الخلفية الفاتحة الرئيسية، المساحات الهيكلية، وسطوح الواجهة المريحة للقراءة.',
+    usageShareEn: '60% Light Canvas',
+    usageShareAr: '60% خلفية فاتحة',
     textOnSwatch: 'dark',
   },
 ];
@@ -108,6 +134,10 @@ const CONCISE_GUIDELINES_MD = `# KAVIQ Brand Guidelines (v1.0)
 `;
 
 export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
+  const { language, dir, toggleLanguage, t } = useLanguage();
+  const isAr = language === 'ar';
+  const DirectionalArrow = dir === 'rtl' ? ArrowRight : ArrowLeft;
+
   const [showConstructionGrid, setShowConstructionGrid] = useState(true);
   const [headerPreviewTheme, setHeaderPreviewTheme] = useState<'light' | 'dark'>(
     'light'
@@ -133,16 +163,26 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
     }
   };
 
+  const navLinks = [
+    { id: 'kaviq-concept', label: isAr ? 'المفهوم' : 'Concept' },
+    { id: 'kaviq-logos', label: isAr ? 'الشعارات' : 'Logos' },
+    { id: 'kaviq-palette', label: isAr ? 'الألوان والخطوط' : 'Color & Type' },
+    { id: 'kaviq-applications', label: isAr ? 'التطبيقات' : 'Applications' },
+    { id: 'kaviq-architecture', label: isAr ? 'الهيكلية' : 'Architecture' },
+  ];
+
   return (
     <div
-      dir="ltr"
-      lang="en"
+      dir={dir}
+      lang={language}
       className="min-h-screen bg-[#F4F6F9] text-[#0B192C]"
       style={{
-        fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+        fontFamily: isAr
+          ? "'IBM Plex Sans Arabic', system-ui, sans-serif"
+          : "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
       }}
     >
-      {/* Top Bar — Strict 3-zone contract */}
+      {/* Top Bar — 3-zone contract */}
       <header className="sticky top-0 z-40 border-b border-[#DCE4EC] bg-white/95 backdrop-blur-sm print:hidden">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
           <button
@@ -154,16 +194,10 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
           </button>
 
           <nav
-            aria-label="Brand Identity Sections"
+            aria-label={isAr ? 'أقسام الهوية البصرية' : 'Brand Identity Sections'}
             className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#4B6073]"
           >
-            {[
-              { id: 'kaviq-concept', label: 'Concept' },
-              { id: 'kaviq-logos', label: 'Logos' },
-              { id: 'kaviq-palette', label: 'Color & Type' },
-              { id: 'kaviq-applications', label: 'Applications' },
-              { id: 'kaviq-architecture', label: 'Architecture' },
-            ].map((item) => (
+            {navLinks.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -175,14 +209,22 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
             ))}
           </nav>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md border border-[#CBD6E2] bg-[#F4F6F9] px-3 py-2 text-xs font-semibold text-[#0B192C] whitespace-nowrap shrink-0 transition-colors hover:border-[#168BC5] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]"
+            >
+              <Globe className="h-3.5 w-3.5 text-[#168BC5]" aria-hidden="true" />
+              <span>{t.meta.switchToLanguageLabel}</span>
+            </button>
             <button
               type="button"
               onClick={onBackToSocialytics}
               className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md bg-[#0B192C] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#168BC5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]"
             >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Open SOCIALYTICS</span>
+              <DirectionalArrow className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isAr ? 'العودة إلى SOCIALYTICS' : 'Open SOCIALYTICS'}</span>
             </button>
           </div>
         </div>
@@ -197,20 +239,24 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                 className="text-xs font-medium text-[#8CCDF5]"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
-                BRAND IDENTITY & DESIGN SYSTEM · NOVEMBER 2026
+                {isAr
+                  ? 'دليل الهوية البصرية ونظام التصميم · تشرين الثاني 2026'
+                  : 'BRAND IDENTITY & DESIGN SYSTEM · NOVEMBER 2026'}
               </p>
               <div className="space-y-3">
-                <h1 className="text-balance text-3xl font-bold tracking-tight text-white sm:text-5xl">
-                  Built for What’s Next.
+                <h1 className="headline-balance text-3xl font-bold tracking-tight text-white sm:text-5xl">
+                  {isAr ? 'مصممة لما هو قادم.' : 'Built for What’s Next.'}
                 </h1>
                 <p className="text-base font-medium text-[#8CCDF5] sm:text-lg">
-                  Technology · Intelligence · Innovation
+                  {isAr
+                    ? 'تقنية · ذكاء · ابتكار — Built for What’s Next.'
+                    : 'Technology · Intelligence · Innovation'}
                 </p>
               </div>
               <p className="max-w-2xl text-sm leading-relaxed text-[#D8E3EE] sm:text-base">
-                KAVIQ is an independent parent technology brand engineered to transform
-                complex ideas into practical digital systems, intelligence platforms,
-                and commercial software products across industries.
+                {isAr
+                  ? 'KAVIQ هي علامة تقنية أم مستقلة مصممة لتحويل الأفكار إلى حلول رقمية عملية ومنصات ذكاء وبرمجيات قابلة للتوسع عبر قطاعات متعددة، بدءاً من منتجها الأول SOCIALYTICS.'
+                  : 'KAVIQ is an independent parent technology brand engineered to transform complex ideas into practical digital systems, intelligence platforms, and commercial software products across industries.'}
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2 print:hidden">
                 <button
@@ -225,7 +271,11 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                   className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-md bg-[#168BC5] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#1A9CDD]"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>Download Brand Guidelines (.md)</span>
+                  <span>
+                    {isAr
+                      ? 'تحميل دليل الهوية (.md)'
+                      : 'Download Brand Guidelines (.md)'}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -233,7 +283,7 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                   className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-md border border-white/25 bg-white/5 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-white/15"
                 >
                   <Printer className="h-4 w-4" aria-hidden="true" />
-                  <span>Print / Export PDF</span>
+                  <span>{isAr ? 'طباعة / حفظ PDF' : 'Print / Export PDF'}</span>
                 </button>
               </div>
             </div>
@@ -245,6 +295,7 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                   KAVIQ
                 </p>
                 <p
+                  dir="ltr"
                   className="mt-1 text-xs text-[#8CCDF5]"
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 >
@@ -262,46 +313,46 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
               className="text-xs font-medium text-[#168BC5]"
               style={{ fontFamily: "'IBM Plex Mono', monospace" }}
             >
-              01 · BRAND CONCEPT & RATIONALE
+              {isAr ? '01 · المفهوم التصميمي والفلسفة' : '01 · BRAND CONCEPT & RATIONALE'}
             </p>
             <h2 className="text-2xl font-bold text-[#0B192C]">
-              Sector-Agnostic Foundation Built for Scale
+              {isAr
+                ? 'هوية تقنية مستقلة غير مقيدة بقطاع واحد'
+                : 'Sector-Agnostic Foundation Built for Scale'}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             <article className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-2.5">
               <h3 className="text-base font-bold text-[#0B192C]">
-                Brand Positioning
+                {isAr ? 'التموضع الاستراتيجي' : 'Brand Positioning'}
               </h3>
               <p className="text-sm leading-relaxed text-[#3E5266]">
-                KAVIQ avoids visual clichés tied to a single vertical. Its visual
-                grammar projects institutional permanence, analytical clarity, and
-                commercial readiness so future analytics, AI, and enterprise software
-                products can launch smoothly under one roof.
+                {isAr
+                  ? 'تتجنب KAVIQ الرموز المرتبطة بقطاع واحد كالضمان الاجتماعي، لتؤسس هوية تقنية ناضجة قادرة على احتضان منتجات الذكاء الاصطناعي وتحليل البيانات والأنظمة المؤسسية مستقبلاً.'
+                  : 'KAVIQ avoids visual clichés tied to a single vertical. Its visual grammar projects institutional permanence, analytical clarity, and commercial readiness so future analytics, AI, and enterprise software products can launch smoothly under one roof.'}
               </p>
             </article>
 
             <article className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-2.5">
               <h3 className="text-base font-bold text-[#0B192C]">
-                Monogram Geometry
+                {isAr ? 'هندسة المونوغرام K' : 'Monogram Geometry'}
               </h3>
               <p className="text-sm leading-relaxed text-[#3E5266]">
-                Constructed from two pure flat geometric paths on a 64×64 grid: a
-                grounded Midnight Navy vertical spine and forward leg paired with an
-                Electric Blue 45° ascending wing separated by a deliberate optical
-                channel—signifying stability launching into forward innovation.
+                {isAr
+                  ? 'مبني من مسارين هندسيين مسطّحين على شبكة 64×64: عمود وساق سفلية باللون الكحلي #0B192C تعبّر عن الثبات، يقابلها جناح صاعد بزاوية 45° بالأزرق الكهربائي #168BC5 مفصول بقناة ضوئية دقيقة.'
+                  : 'Constructed from two pure flat geometric paths on a 64×64 grid: a grounded Midnight Navy vertical spine and forward leg paired with an Electric Blue 45° ascending wing separated by a deliberate optical channel—signifying stability launching into forward innovation.'}
               </p>
             </article>
 
             <article className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-2.5">
               <h3 className="text-base font-bold text-[#0B192C]">
-                Brand Personality
+                {isAr ? 'شخصية العلامة' : 'Brand Personality'}
               </h3>
               <p className="text-sm leading-relaxed text-[#3E5266]">
-                Innovation · Intelligence · Reliability · Ambition · Simplicity ·
-                Professionalism. Sharp 45° and 90° edges keep the identity timeless,
-                reproducible in single ink, and crisp down to 16 px favicons.
+                {isAr
+                  ? 'الابتكار · الذكاء · الموثوقية · الطموح · البساطة · الاحترافية. خطوط حادة بزوايا 45° و90° تضمن وضوح الشعار عند تصغيره إلى 16 بكسل وفي الطباعة أحادية اللون.'
+                  : 'Innovation · Intelligence · Reliability · Ambition · Simplicity · Professionalism. Sharp 45° and 90° edges keep the identity timeless, reproducible in single ink, and crisp down to 16 px favicons.'}
               </p>
             </article>
           </div>
@@ -314,187 +365,108 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
               className="text-xs font-medium text-[#168BC5]"
               style={{ fontFamily: "'IBM Plex Mono', monospace" }}
             >
-              02 · LOGO SYSTEM & VARIATIONS
+              {isAr ? '02 · منظومة الشعار ونسخه الست' : '02 · LOGO SYSTEM & VARIATIONS'}
             </p>
             <h2 className="text-2xl font-bold text-[#0B192C]">
-              Six Commercial Logo Assets (Flat Vector Construction)
+              {isAr
+                ? 'ست نسخ تجارية متجهة بألوان مسطحة'
+                : 'Six Commercial Logo Assets (Flat Vector Construction)'}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {/* 1. Primary Logo */}
-            <div className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6">
-              <div className="space-y-1">
-                <h3 className="text-sm font-bold text-[#0B192C]">
-                  1. Primary Lockup
-                </h3>
-                <p className="text-xs text-[#4B6073]">
-                  K monogram + KAVIQ wordmark
-                </p>
-              </div>
-              <div className="my-8 flex min-h-[96px] items-center justify-center rounded-md bg-[#F4F6F9] p-6">
-                <KaviqPrimaryLockupSvg variant="light" className="h-12 w-auto" />
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  triggerFileDownload(
-                    getLogoSvgMarkup('primary'),
-                    'kaviq-logo-primary.svg',
-                    'image/svg+xml'
-                  )
-                }
-                className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-2 rounded-md border border-[#DCE4EC] bg-[#F4F6F9] px-3 py-2 text-xs font-semibold text-[#0B192C] transition-colors hover:border-[#168BC5] hover:bg-white print:hidden"
+            {[
+              {
+                id: 'primary' as const,
+                title: isAr ? '1. الشعار الأساسي' : '1. Primary Lockup',
+                desc: isAr
+                  ? 'المونوغرام K مع الكلمة النصية KAVIQ'
+                  : 'K monogram + KAVIQ wordmark',
+                filename: 'kaviq-logo-primary.svg',
+                bgClass: 'bg-[#F4F6F9]',
+                render: <KaviqPrimaryLockupSvg variant="light" className="h-12 w-auto" />,
+              },
+              {
+                id: 'wordmark' as const,
+                title: isAr ? '2. الشعار الثانوي النصي' : '2. Secondary Wordmark',
+                desc: isAr
+                  ? 'الكلمة النصية KAVIQ منفردة للمساحات الأفقية'
+                  : 'Wordmark only for wide horizontal slots',
+                filename: 'kaviq-logo-wordmark.svg',
+                bgClass: 'bg-[#F4F6F9]',
+                render: <KaviqWordmarkSvg variant="light" className="h-9 w-auto" />,
+              },
+              {
+                id: 'monogram' as const,
+                title: isAr ? '3. المونوغرام المستقل' : '3. Standalone Monogram',
+                desc: isAr
+                  ? 'رمز K منفرد للأيقونات والأختام'
+                  : 'Independent symbol for favicons & stamps',
+                filename: 'kaviq-monogram.svg',
+                bgClass: 'bg-[#F4F6F9]',
+                render: <KaviqMonogramSvg variant="primary" className="h-14 w-14" />,
+              },
+              {
+                id: 'app-icon' as const,
+                title: isAr ? '4. أيقونة التطبيق' : '4. App Icon',
+                desc: isAr
+                  ? 'إطار كحلي #0B192C مع إبراز سماوي #8CCDF5'
+                  : 'Midnight Navy container · Sky Blue accent',
+                filename: 'kaviq-app-icon.svg',
+                bgClass: 'bg-[#F4F6F9]',
+                render: <KaviqAppIconSvg variant="navy" className="h-16 w-16" />,
+              },
+              {
+                id: 'monochrome' as const,
+                title: isAr ? '5. النسخة أحادية اللون' : '5. Monochrome Version',
+                desc: isAr
+                  ? 'حبر واحد #0B192C للطباعة والحفر'
+                  : 'Single-ink #0B192C for print & engraving',
+                filename: 'kaviq-logo-monochrome.svg',
+                bgClass: 'bg-[#F4F6F9]',
+                render: <KaviqPrimaryLockupSvg variant="mono" className="h-12 w-auto" />,
+              },
+              {
+                id: 'white' as const,
+                title: isAr ? '6. النسخة البيضاء للخلفيات الداكنة' : '6. White on Dark Background',
+                desc: isAr
+                  ? 'أبيض خالص #FFFFFF للخلفيات الداكنة والصور'
+                  : 'Reversed #FFFFFF for dark & photo surfaces',
+                filename: 'kaviq-logo-white.svg',
+                bgClass: 'bg-[#0B192C]',
+                render: <KaviqPrimaryLockupSvg variant="white" className="h-12 w-auto" />,
+              },
+            ].map((item) => (
+              <div
+                key={item.id}
+                className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6"
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Download SVG</span>
-              </button>
-            </div>
-
-            {/* 2. Secondary Wordmark */}
-            <div className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6">
-              <div className="space-y-1">
-                <h3 className="text-sm font-bold text-[#0B192C]">
-                  2. Secondary Wordmark
-                </h3>
-                <p className="text-xs text-[#4B6073]">
-                  Wordmark only for wide horizontal slots
-                </p>
+                <div className="space-y-1">
+                  <h3 className="text-sm font-bold text-[#0B192C]">{item.title}</h3>
+                  <p className="text-xs text-[#4B6073]">{item.desc}</p>
+                </div>
+                <div
+                  dir="ltr"
+                  className={`my-8 flex min-h-[96px] items-center justify-center rounded-md p-6 ${item.bgClass}`}
+                >
+                  {item.render}
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    triggerFileDownload(
+                      getLogoSvgMarkup(item.id),
+                      item.filename,
+                      'image/svg+xml'
+                    )
+                  }
+                  className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-2 rounded-md border border-[#DCE4EC] bg-[#F4F6F9] px-3 py-2 text-xs font-semibold text-[#0B192C] transition-colors hover:border-[#168BC5] hover:bg-white print:hidden"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isAr ? 'تحميل ملف SVG' : 'Download SVG'}</span>
+                </button>
               </div>
-              <div className="my-8 flex min-h-[96px] items-center justify-center rounded-md bg-[#F4F6F9] p-6">
-                <KaviqWordmarkSvg variant="light" className="h-9 w-auto" />
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  triggerFileDownload(
-                    getLogoSvgMarkup('wordmark'),
-                    'kaviq-logo-wordmark.svg',
-                    'image/svg+xml'
-                  )
-                }
-                className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-2 rounded-md border border-[#DCE4EC] bg-[#F4F6F9] px-3 py-2 text-xs font-semibold text-[#0B192C] transition-colors hover:border-[#168BC5] hover:bg-white print:hidden"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Download SVG</span>
-              </button>
-            </div>
-
-            {/* 3. Standalone Monogram */}
-            <div className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6">
-              <div className="space-y-1">
-                <h3 className="text-sm font-bold text-[#0B192C]">
-                  3. Standalone Monogram
-                </h3>
-                <p className="text-xs text-[#4B6073]">
-                  Independent symbol for favicons & stamps
-                </p>
-              </div>
-              <div className="my-8 flex min-h-[96px] items-center justify-center rounded-md bg-[#F4F6F9] p-6">
-                <KaviqMonogramSvg variant="primary" className="h-14 w-14" />
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  triggerFileDownload(
-                    getLogoSvgMarkup('monogram'),
-                    'kaviq-monogram.svg',
-                    'image/svg+xml'
-                  )
-                }
-                className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-2 rounded-md border border-[#DCE4EC] bg-[#F4F6F9] px-3 py-2 text-xs font-semibold text-[#0B192C] transition-colors hover:border-[#168BC5] hover:bg-white print:hidden"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Download SVG</span>
-              </button>
-            </div>
-
-            {/* 4. App Icon */}
-            <div className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6">
-              <div className="space-y-1">
-                <h3 className="text-sm font-bold text-[#0B192C]">
-                  4. App Icon
-                </h3>
-                <p className="text-xs text-[#4B6073]">
-                  Midnight Navy container · Sky Blue accent
-                </p>
-              </div>
-              <div className="my-8 flex min-h-[96px] items-center justify-center rounded-md bg-[#F4F6F9] p-6">
-                <KaviqAppIconSvg variant="navy" className="h-16 w-16" />
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  triggerFileDownload(
-                    getLogoSvgMarkup('app-icon'),
-                    'kaviq-app-icon.svg',
-                    'image/svg+xml'
-                  )
-                }
-                className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-2 rounded-md border border-[#DCE4EC] bg-[#F4F6F9] px-3 py-2 text-xs font-semibold text-[#0B192C] transition-colors hover:border-[#168BC5] hover:bg-white print:hidden"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Download SVG</span>
-              </button>
-            </div>
-
-            {/* 5. Monochrome Version */}
-            <div className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6">
-              <div className="space-y-1">
-                <h3 className="text-sm font-bold text-[#0B192C]">
-                  5. Monochrome Version
-                </h3>
-                <p className="text-xs text-[#4B6073]">
-                  Single-ink #0B192C for print & engraving
-                </p>
-              </div>
-              <div className="my-8 flex min-h-[96px] items-center justify-center rounded-md bg-[#F4F6F9] p-6">
-                <KaviqPrimaryLockupSvg variant="mono" className="h-12 w-auto" />
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  triggerFileDownload(
-                    getLogoSvgMarkup('monochrome'),
-                    'kaviq-logo-monochrome.svg',
-                    'image/svg+xml'
-                  )
-                }
-                className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-2 rounded-md border border-[#DCE4EC] bg-[#F4F6F9] px-3 py-2 text-xs font-semibold text-[#0B192C] transition-colors hover:border-[#168BC5] hover:bg-white print:hidden"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Download SVG</span>
-              </button>
-            </div>
-
-            {/* 6. White Version on Dark */}
-            <div className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6">
-              <div className="space-y-1">
-                <h3 className="text-sm font-bold text-[#0B192C]">
-                  6. White on Dark Background
-                </h3>
-                <p className="text-xs text-[#4B6073]">
-                  Reversed #FFFFFF for dark & photo surfaces
-                </p>
-              </div>
-              <div className="my-8 flex min-h-[96px] items-center justify-center rounded-md bg-[#0B192C] p-6">
-                <KaviqPrimaryLockupSvg variant="white" className="h-12 w-auto" />
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  triggerFileDownload(
-                    getLogoSvgMarkup('white'),
-                    'kaviq-logo-white.svg',
-                    'image/svg+xml'
-                  )
-                }
-                className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-2 rounded-md border border-[#DCE4EC] bg-[#F4F6F9] px-3 py-2 text-xs font-semibold text-[#0B192C] transition-colors hover:border-[#168BC5] hover:bg-white print:hidden"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Download SVG</span>
-              </button>
-            </div>
+            ))}
           </div>
         </section>
 
@@ -506,10 +478,14 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                 className="text-xs font-medium text-[#168BC5]"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
-                03 · K MONOGRAM CONSTRUCTION & SCALABILITY
+                {isAr
+                  ? '03 · الشبكة الهندسية وقابلية التصغير'
+                  : '03 · K MONOGRAM CONSTRUCTION & SCALABILITY'}
               </p>
               <h2 className="text-2xl font-bold text-[#0B192C]">
-                Precision 8×8 Grid & Optical Small-Size Testing
+                {isAr
+                  ? 'بناء 8×8 دقيق واختبار الأحجام الصغيرة'
+                  : 'Precision 8×8 Grid & Optical Small-Size Testing'}
               </h2>
             </div>
 
@@ -520,13 +496,22 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
             >
               <Grid className="h-3.5 w-3.5 text-[#168BC5]" aria-hidden="true" />
               <span>
-                {showConstructionGrid ? 'Hide Construction Grid' : 'Show Construction Grid'}
+                {showConstructionGrid
+                  ? isAr
+                    ? 'إخفاء شبكة البناء'
+                    : 'Hide Construction Grid'
+                  : isAr
+                  ? 'إظهار شبكة البناء'
+                  : 'Show Construction Grid'}
               </span>
             </button>
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="flex items-center justify-center rounded-lg border border-[#DCE4EC] bg-white p-10 lg:col-span-6">
+            <div
+              dir="ltr"
+              className="flex items-center justify-center rounded-lg border border-[#DCE4EC] bg-white p-10 lg:col-span-6"
+            >
               <KaviqMonogramSvg
                 variant="primary"
                 showGrid={showConstructionGrid}
@@ -537,16 +522,21 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
             <div className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-6 lg:col-span-6">
               <div className="space-y-3">
                 <h3 className="text-base font-bold text-[#0B192C]">
-                  Micro-Scale Legibility Verification
+                  {isAr
+                    ? 'التحقق من الوضوح في المقاسات المصغّرة'
+                    : 'Micro-Scale Legibility Verification'}
                 </h3>
                 <p className="text-sm leading-relaxed text-[#3E5266]">
-                  All stroke thicknesses maintain a 10.5-unit perpendicular optical
-                  weight with a 4.95-unit negative-space channel on a 64-unit canvas,
-                  keeping the separation crisp even at 16 px browser favicon scale.
+                  {isAr
+                    ? 'تحافظ جميع الأذرع على سماكة بصرية متجانسة (10.5 وحدات) مع قناة فراغ داخلي بعرض 4.95 وحدات ضمن لوحة 64 وحدة، ما يضمن بقاء الانفصال واضحاً حتى عند مقاس 16 بكسل.'
+                    : 'All stroke thicknesses maintain a 10.5-unit perpendicular optical weight with a 4.95-unit negative-space channel on a 64-unit canvas, keeping the separation crisp even at 16 px browser favicon scale.'}
                 </p>
               </div>
 
-              <div className="grid grid-cols-4 gap-4 border-y border-[#EEF2F6] py-6">
+              <div
+                dir="ltr"
+                className="grid grid-cols-4 gap-4 border-y border-[#EEF2F6] py-6"
+              >
                 {[
                   { px: 96, label: '96 px · Hero' },
                   { px: 48, label: '48 px · Icon' },
@@ -590,12 +580,20 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
                 <div>
-                  <dt className="text-[#4B6073]">DIAGONAL ANGLES</dt>
-                  <dd className="mt-1 font-semibold text-[#0B192C]">±45.0° Exact</dd>
+                  <dt className="text-[#4B6073]">
+                    {isAr ? 'الزوايا المائلة' : 'DIAGONAL ANGLES'}
+                  </dt>
+                  <dd dir="ltr" className="mt-1 font-semibold text-[#0B192C]">
+                    ±45.0° Exact
+                  </dd>
                 </div>
                 <div>
-                  <dt className="text-[#4B6073]">OPTICAL CHANNEL</dt>
-                  <dd className="mt-1 font-semibold text-[#0B192C]">4.95 units (7.7%)</dd>
+                  <dt className="text-[#4B6073]">
+                    {isAr ? 'القناة البصرية' : 'OPTICAL CHANNEL'}
+                  </dt>
+                  <dd dir="ltr" className="mt-1 font-semibold text-[#0B192C]">
+                    4.95 units (7.7%)
+                  </dd>
                 </div>
               </dl>
             </div>
@@ -611,10 +609,12 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                 className="text-xs font-medium text-[#168BC5]"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
-                04 · COLOR SYSTEM
+                {isAr ? '04 · نظام الألوان' : '04 · COLOR SYSTEM'}
               </p>
               <h2 className="text-2xl font-bold text-[#0B192C]">
-                Flat-Color Technology Palette
+                {isAr
+                  ? 'لوحة الألوان التقنية المسطحة'
+                  : 'Flat-Color Technology Palette'}
               </h2>
             </div>
 
@@ -636,20 +636,21 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                       }`}
                       style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                     >
-                      {color.usageShare}
+                      {isAr ? color.usageShareAr : color.usageShareEn}
                     </span>
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        className={`text-lg font-bold ${
+                        className={`text-base font-bold ${
                           color.textOnSwatch === 'light'
                             ? 'text-white'
                             : 'text-[#0B192C]'
                         }`}
                       >
-                        {color.name}
+                        {isAr ? color.nameAr : color.nameEn}
                       </span>
                       <button
                         type="button"
+                        dir="ltr"
                         onClick={() => handleCopyHex(color.hex)}
                         aria-label={`Copy ${color.hex}`}
                         className={`inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-xs font-medium transition-colors print:hidden ${
@@ -670,6 +671,7 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                   </div>
                   <div className="space-y-3 p-5">
                     <div
+                      dir="ltr"
                       className="space-y-1 text-xs text-[#4B6073]"
                       style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                     >
@@ -678,7 +680,7 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                       <p>CMYK: {color.cmyk}</p>
                     </div>
                     <p className="text-xs leading-relaxed text-[#3E5266]">
-                      {color.role}
+                      {isAr ? color.roleAr : color.roleEn}
                     </p>
                   </div>
                 </div>
@@ -693,10 +695,12 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                 className="text-xs font-medium text-[#168BC5]"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
-                05 · TYPOGRAPHY SYSTEM
+                {isAr ? '05 · نظام الخطوط' : '05 · TYPOGRAPHY SYSTEM'}
               </p>
               <h2 className="text-2xl font-bold text-[#0B192C]">
-                Bilingual Geometric Sans & Tabular Monospace
+                {isAr
+                  ? 'الخطوط الهندسية ثنائية اللغة والخط الرقمي الجدولي'
+                  : 'Bilingual Geometric Sans & Tabular Monospace'}
               </h2>
             </div>
 
@@ -708,19 +712,23 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                     className="text-xs text-[#168BC5]"
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   >
-                    ENGLISH PRIMARY
+                    {isAr ? 'الخط الإنجليزي الأساسي' : 'ENGLISH PRIMARY'}
                   </p>
                   <h3 className="mt-1 text-lg font-bold text-[#0B192C]">
                     Plus Jakarta Sans
                   </h3>
                 </div>
-                <p className="text-3xl font-bold tracking-tight text-[#0B192C]">
+                <p
+                  dir="ltr"
+                  className="text-3xl font-bold tracking-tight text-[#0B192C]"
+                  style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                >
                   Aa Bb Cc 0123
                 </p>
                 <p className="text-sm leading-relaxed text-[#3E5266]">
-                  Used for the KAVIQ wordmark, English product headlines, UI
-                  controls, and editorial copy. Weights: 400 Regular, 600 SemiBold,
-                  700 Bold.
+                  {isAr
+                    ? 'يُستخدم في شعار KAVIQ النصي، والعناوين الإنجليزية، وعناصر التحكم بالأوزان 400 و600 و700.'
+                    : 'Used for the KAVIQ wordmark, English product headlines, UI controls, and editorial copy. Weights: 400 Regular, 600 SemiBold, 700 Bold.'}
                 </p>
               </div>
 
@@ -731,7 +739,7 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                     className="text-xs text-[#168BC5]"
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   >
-                    ARABIC PRIMARY (RTL)
+                    {isAr ? 'الخط العربي الأساسي (RTL)' : 'ARABIC PRIMARY (RTL)'}
                   </p>
                   <h3 className="mt-1 text-lg font-bold text-[#0B192C]">
                     IBM Plex Sans Arabic
@@ -746,8 +754,9 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                   تقنية · ذكاء · ابتكار
                 </p>
                 <p className="text-sm leading-relaxed text-[#3E5266]">
-                  Paired optically with Plus Jakarta Sans for Arabic user interfaces,
-                  RTL navigation, and bilingual documentation. Line height 1.65.
+                  {isAr
+                    ? 'متناغم بصرياً مع Plus Jakarta Sans للواجهات العربية، والتنقل باتجاه RTL، والوثائق ثنائية اللغة بارتفاع سطر 1.65.'
+                    : 'Paired optically with Plus Jakarta Sans for Arabic user interfaces, RTL navigation, and bilingual documentation. Line height 1.65.'}
                 </p>
               </div>
 
@@ -758,21 +767,23 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                     className="text-xs text-[#168BC5]"
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   >
-                    DATA & TECHNICAL
+                    {isAr ? 'البيانات والعناصر التقنية' : 'DATA & TECHNICAL'}
                   </p>
                   <h3 className="mt-1 text-lg font-bold text-[#0B192C]">
                     IBM Plex Mono
                   </h3>
                 </div>
                 <p
+                  dir="ltr"
                   className="text-2xl font-semibold tabular-nums text-[#0B192C]"
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 >
                   #0B192C · 17.50%
                 </p>
                 <p className="text-sm leading-relaxed text-[#3E5266]">
-                  Strictly reserved for HEX codes, tabular metrics, financial
-                  tables, rule IDs, and technical documentation metadata.
+                  {isAr
+                    ? 'مخصص حصرياً لرموز HEX والأرقام الجدولية في الحاسبات والمقاييس والبيانات الوصفية التقنية.'
+                    : 'Strictly reserved for HEX codes, tabular metrics, financial tables, rule IDs, and technical documentation metadata.'}
                 </p>
               </div>
             </div>
@@ -788,15 +799,22 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                 className="text-xs font-medium text-[#168BC5]"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
-                06 · CLEARSPACE & MINIMUM SIZE
+                {isAr
+                  ? '06 · المساحة الآمنة والحد الأدنى'
+                  : '06 · CLEARSPACE & MINIMUM SIZE'}
               </p>
               <h2 className="text-2xl font-bold text-[#0B192C]">
-                Protected Perimeter & Misuse Prevention
+                {isAr
+                  ? 'الهوامش المحمية ومنع التشويه'
+                  : 'Protected Perimeter & Misuse Prevention'}
               </h2>
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="flex flex-col items-center justify-center rounded-lg border border-[#DCE4EC] bg-white p-8 lg:col-span-6">
+              <div
+                dir="ltr"
+                className="flex flex-col items-center justify-center rounded-lg border border-[#DCE4EC] bg-white p-8 lg:col-span-6"
+              >
                 <div className="relative border border-dashed border-[#168BC5] bg-[#F4F6F9] p-8">
                   <span
                     className="absolute top-2 left-1/2 -translate-x-1/2 text-[11px] font-medium text-[#168BC5]"
@@ -827,10 +845,13 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                   </div>
                 </div>
                 <p
+                  dir={dir}
                   className="mt-4 text-xs text-[#4B6073]"
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 >
-                  x = width of the K monogram vertical stem
+                  {isAr
+                    ? 'x = عرض العمود الرأسي لحرف K'
+                    : 'x = width of the K monogram vertical stem'}
                 </p>
               </div>
 
@@ -841,13 +862,13 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                       className="text-xs text-[#168BC5]"
                       style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                     >
-                      PRIMARY LOCKUP MIN
+                      {isAr ? 'الحد الأدنى للشعار الكامل' : 'PRIMARY LOCKUP MIN'}
                     </p>
-                    <p className="mt-1 text-lg font-bold text-[#0B192C]">
+                    <p dir="ltr" className="mt-1 text-lg font-bold text-[#0B192C]">
                       112 px / 30 mm
                     </p>
                     <p className="mt-0.5 text-xs text-[#4B6073]">
-                      Minimum horizontal width
+                      {isAr ? 'أدنى عرض أفقي مسموح' : 'Minimum horizontal width'}
                     </p>
                   </div>
                   <div>
@@ -855,26 +876,48 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                       className="text-xs text-[#168BC5]"
                       style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                     >
-                      MONOGRAM MIN
+                      {isAr ? 'الحد الأدنى للمونوغرام' : 'MONOGRAM MIN'}
                     </p>
-                    <p className="mt-1 text-lg font-bold text-[#0B192C]">
+                    <p dir="ltr" className="mt-1 text-lg font-bold text-[#0B192C]">
                       16 px / 6 mm
                     </p>
                     <p className="mt-0.5 text-xs text-[#4B6073]">
-                      Favicon & micro UI badge
+                      {isAr
+                        ? 'أيقونة المتصفح والشارات المصغرة'
+                        : 'Favicon & micro UI badge'}
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-2.5">
                   <h3 className="text-sm font-bold text-[#0B192C]">
-                    Strict Usage Prohibitions
+                    {isAr ? 'محظورات الاستخدام' : 'Strict Usage Prohibitions'}
                   </h3>
                   <ul className="space-y-1.5 text-xs leading-relaxed text-[#3E5266]">
-                    <li>• Never apply gradients, bevels, neon glows, or drop shadows.</li>
-                    <li>• Never stretch, skew, rotate, or re-space the wordmark tracking.</li>
-                    <li>• Never place the dark lockup on low-contrast dark imagery.</li>
-                    <li>• Never substitute Electric Blue with unapproved teal/purple hues.</li>
+                    <li>
+                      •{' '}
+                      {isAr
+                        ? 'يُمنع إضافة التدرجات اللونية أو الظلال أو التوهج.'
+                        : 'Never apply gradients, bevels, neon glows, or drop shadows.'}
+                    </li>
+                    <li>
+                      •{' '}
+                      {isAr
+                        ? 'يُمنع مط الشعار أو إمالته أو تغيير تباعد الحروف.'
+                        : 'Never stretch, skew, rotate, or re-space the wordmark tracking.'}
+                    </li>
+                    <li>
+                      •{' '}
+                      {isAr
+                        ? 'يُمنع وضع النسخة الداكنة فوق خلفيات منخفضة التباين.'
+                        : 'Never place the dark lockup on low-contrast dark imagery.'}
+                    </li>
+                    <li>
+                      •{' '}
+                      {isAr
+                        ? 'يُمنع استبدال الأزرق الكهربائي بألوان غير معتمدة.'
+                        : 'Never substitute Electric Blue with unapproved hues.'}
+                    </li>
                   </ul>
                 </div>
               </div>
@@ -888,10 +931,14 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                 className="text-xs font-medium text-[#168BC5]"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
-                07 · LIGHT & DARK APPLICATIONS
+                {isAr
+                  ? '07 · التطبيقات الفاتحة والداكنة'
+                  : '07 · LIGHT & DARK APPLICATIONS'}
               </p>
               <h2 className="text-2xl font-bold text-[#0B192C]">
-                Approved Surface Contrast Pairings
+                {isAr
+                  ? 'تباين الأسطح المعتمدة'
+                  : 'Approved Surface Contrast Pairings'}
               </h2>
             </div>
 
@@ -899,36 +946,38 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
               <div className="rounded-lg border border-[#DCE4EC] bg-[#F4F6F9] p-8 space-y-6">
                 <div className="flex items-center justify-between text-xs text-[#4B6073]">
                   <span className="font-semibold text-[#0B192C]">
-                    Cloud White Surface
+                    {isAr ? 'سطح الأبيض السحابي' : 'Cloud White Surface'}
                   </span>
-                  <span style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
+                  <span dir="ltr" style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
                     #F4F6F9 · Contrast 16.4:1
                   </span>
                 </div>
-                <div className="py-4">
+                <div dir="ltr" className="py-4">
                   <KaviqPrimaryLockupSvg variant="light" className="h-12 w-auto" />
                 </div>
                 <p className="text-xs text-[#3E5266]">
-                  Default primary lockup for SaaS dashboards, corporate websites,
-                  and light printed stationery.
+                  {isAr
+                    ? 'الوضع الافتراضي للوحات التحكم والمواقع الرسمية والمطبوعات الفاتحة.'
+                    : 'Default primary lockup for SaaS dashboards, corporate websites, and light printed stationery.'}
                 </p>
               </div>
 
               <div className="rounded-lg border border-[#0B192C] bg-[#0B192C] p-8 space-y-6 text-white">
                 <div className="flex items-center justify-between text-xs text-[#8CCDF5]">
                   <span className="font-semibold text-white">
-                    Midnight Navy Surface
+                    {isAr ? 'سطح كحلي منتصف الليل' : 'Midnight Navy Surface'}
                   </span>
-                  <span style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
+                  <span dir="ltr" style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
                     #0B192C · Contrast 17.3:1
                   </span>
                 </div>
-                <div className="py-4">
+                <div dir="ltr" className="py-4">
                   <KaviqPrimaryLockupSvg variant="dark" className="h-12 w-auto" />
                 </div>
                 <p className="text-xs text-[#D8E3EE]">
-                  Dark-mode header, hero presentation, and mobile splash screen
-                  using White spine + Sky Blue (#8CCDF5) wing.
+                  {isAr
+                    ? 'تطبيق الوضع الداكن وشاشات الترحيب بالعمود الأبيض والجناح السماوي #8CCDF5.'
+                    : 'Dark-mode header, hero presentation, and mobile splash screen using White spine + Sky Blue (#8CCDF5) wing.'}
                 </p>
               </div>
             </div>
@@ -945,10 +994,14 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                   className="text-xs font-medium text-[#168BC5]"
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 >
-                  08 · WEBSITE HEADER APPLICATION
+                  {isAr
+                    ? '08 · تطبيق ترويسة الموقع الإلكتروني'
+                    : '08 · WEBSITE HEADER APPLICATION'}
                 </p>
                 <h2 className="text-2xl font-bold text-[#0B192C]">
-                  Corporate Navigation Mockup
+                  {isAr
+                    ? 'نموذج شريط التنقل المؤسسي'
+                    : 'Corporate Navigation Mockup'}
                 </h2>
               </div>
 
@@ -963,7 +1016,7 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                   }`}
                 >
                   <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Light</span>
+                  <span>{isAr ? 'فاتح' : 'Light'}</span>
                 </button>
                 <button
                   type="button"
@@ -975,7 +1028,7 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                   }`}
                 >
                   <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Dark</span>
+                  <span>{isAr ? 'داكن' : 'Dark'}</span>
                 </button>
               </div>
             </div>
@@ -988,10 +1041,12 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                     : 'bg-white text-[#0B192C]'
                 }`}
               >
-                <KaviqPrimaryLockupSvg
-                  variant={headerPreviewTheme === 'dark' ? 'dark' : 'light'}
-                  className="h-7 w-auto"
-                />
+                <div dir="ltr">
+                  <KaviqPrimaryLockupSvg
+                    variant={headerPreviewTheme === 'dark' ? 'dark' : 'light'}
+                    className="h-7 w-auto"
+                  />
+                </div>
                 <div
                   className={`hidden md:flex items-center gap-7 text-sm font-medium ${
                     headerPreviewTheme === 'dark'
@@ -999,13 +1054,13 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                       : 'text-[#3E5266]'
                   }`}
                 >
-                  <span>Products</span>
-                  <span>Intelligence</span>
-                  <span>Architecture</span>
-                  <span>Company</span>
+                  <span>{isAr ? 'المنتجات' : 'Products'}</span>
+                  <span>{isAr ? 'الذكاء الرقمي' : 'Intelligence'}</span>
+                  <span>{isAr ? 'البنية التقنية' : 'Architecture'}</span>
+                  <span>{isAr ? 'عن الشركة' : 'Company'}</span>
                 </div>
                 <span className="inline-flex min-h-[38px] items-center rounded-md bg-[#168BC5] px-4 py-2 text-xs font-semibold text-white">
-                  Get Started
+                  {isAr ? 'ابدأ الآن' : 'Get Started'}
                 </span>
               </div>
             </div>
@@ -1018,15 +1073,22 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                 className="text-xs font-medium text-[#168BC5]"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
-                09 · MOBILE APPLICATION ICON
+                {isAr
+                  ? '09 · أيقونة تطبيقات الهاتف المحمول'
+                  : '09 · MOBILE APPLICATION ICON'}
               </p>
               <h2 className="text-2xl font-bold text-[#0B192C]">
-                iOS & Android Launcher Presence
+                {isAr
+                  ? 'الظهور على أنظمة iOS وAndroid'
+                  : 'iOS & Android Launcher Presence'}
               </h2>
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="flex flex-wrap items-center justify-center gap-8 rounded-lg border border-[#DCE4EC] bg-[#E8EEF4] p-8 lg:col-span-7">
+              <div
+                dir="ltr"
+                className="flex flex-wrap items-center justify-center gap-8 rounded-lg border border-[#DCE4EC] bg-[#E8EEF4] p-8 lg:col-span-7"
+              >
                 <div className="flex flex-col items-center gap-2.5">
                   <KaviqAppIconSvg variant="navy" className="h-20 w-20 shadow-sm" />
                   <span className="text-xs font-semibold text-[#0B192C]">KAVIQ</span>
@@ -1047,27 +1109,43 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
 
               <div className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-4 lg:col-span-5">
                 <h3 className="text-base font-bold text-[#0B192C]">
-                  Export Specifications
+                  {isAr ? 'مواصفات التصدير' : 'Export Specifications'}
                 </h3>
                 <dl
                   className="divide-y divide-[#EEF2F6] text-xs"
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 >
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#4B6073]">App Store Master</dt>
-                    <dd className="font-semibold text-[#0B192C]">1024 × 1024 px</dd>
+                    <dt className="text-[#4B6073]">
+                      {isAr ? 'ملف App Store الرئيسي' : 'App Store Master'}
+                    </dt>
+                    <dd dir="ltr" className="font-semibold text-[#0B192C]">
+                      1024 × 1024 px
+                    </dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#4B6073]">Play Store Adaptive</dt>
-                    <dd className="font-semibold text-[#0B192C]">512 × 512 px</dd>
+                    <dt className="text-[#4B6073]">
+                      {isAr ? 'أيقونة Google Play' : 'Play Store Adaptive'}
+                    </dt>
+                    <dd dir="ltr" className="font-semibold text-[#0B192C]">
+                      512 × 512 px
+                    </dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#4B6073]">Safe Optical Margin</dt>
-                    <dd className="font-semibold text-[#0B192C]">15% inner padding</dd>
+                    <dt className="text-[#4B6073]">
+                      {isAr ? 'الهامش البصري الداخلي' : 'Safe Optical Margin'}
+                    </dt>
+                    <dd className="font-semibold text-[#0B192C]">
+                      {isAr ? '15% هامش داخلي' : '15% inner padding'}
+                    </dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#4B6073]">Preferred Canvas</dt>
-                    <dd className="font-semibold text-[#0B192C]">#0B192C + #8CCDF5</dd>
+                    <dt className="text-[#4B6073]">
+                      {isAr ? 'النسخة المفضلة' : 'Preferred Canvas'}
+                    </dt>
+                    <dd dir="ltr" className="font-semibold text-[#0B192C]">
+                      #0B192C + #8CCDF5
+                    </dd>
                   </div>
                 </dl>
               </div>
@@ -1081,18 +1159,24 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                 className="text-xs font-medium text-[#168BC5]"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
-                10 · BUSINESS CARD & DOCUMENT HEADER MOCKUPS
+                {isAr
+                  ? '10 · بطاقة الأعمال وترويسة الوثائق'
+                  : '10 · BUSINESS CARD & DOCUMENT HEADER MOCKUPS'}
               </p>
               <h2 className="text-2xl font-bold text-[#0B192C]">
-                Executive Stationery & Official Reports
+                {isAr
+                  ? 'المطبوعات التنفيذية والتقارير الرسمية'
+                  : 'Executive Stationery & Official Reports'}
               </h2>
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               {/* Business Card Front & Back */}
               <div className="space-y-4 lg:col-span-5">
-                {/* Back of Card */}
-                <div className="flex aspect-[1.75/1] flex-col items-center justify-center rounded-lg bg-[#0B192C] p-6 text-white shadow-sm">
+                <div
+                  dir="ltr"
+                  className="flex aspect-[1.75/1] flex-col items-center justify-center rounded-lg bg-[#0B192C] p-6 text-white shadow-sm"
+                >
                   <KaviqMonogramSvg variant="dark-duo" className="h-14 w-14" />
                   <p className="mt-3 text-sm font-bold tracking-wide text-white">
                     KAVIQ
@@ -1102,9 +1186,8 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                   </p>
                 </div>
 
-                {/* Front of Card */}
                 <div className="flex aspect-[1.75/1] flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6 shadow-sm">
-                  <div className="flex items-start justify-between">
+                  <div dir="ltr" className="flex items-start justify-between">
                     <KaviqPrimaryLockupSvg variant="light" className="h-6 w-auto" />
                     <span
                       className="text-[10px] text-[#168BC5]"
@@ -1119,10 +1202,11 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                         Sama Jamal Ahmad Yaqoub
                       </p>
                       <p className="text-xs text-[#4B6073]">
-                        Product Lead · SOCIALYTICS
+                        {isAr ? 'قائدة المنتج · SOCIALYTICS' : 'Product Lead · SOCIALYTICS'}
                       </p>
                     </div>
                     <div
+                      dir="ltr"
                       className="text-right text-[10px] leading-relaxed text-[#4B6073]"
                       style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                     >
@@ -1136,13 +1220,14 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
               {/* A4 Corporate Document Header Mockup */}
               <div className="rounded-lg border border-[#DCE4EC] bg-white p-8 shadow-sm lg:col-span-7">
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#0B192C] pb-5">
-                  <div className="space-y-1">
+                  <div dir="ltr" className="space-y-1">
                     <KaviqPrimaryLockupSvg variant="light" className="h-8 w-auto" />
                     <p className="text-xs font-medium text-[#168BC5]">
                       Technology · Intelligence · Innovation
                     </p>
                   </div>
                   <div
+                    dir="ltr"
                     className="text-right text-[11px] leading-relaxed text-[#4B6073]"
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   >
@@ -1156,29 +1241,31 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                     className="text-xs font-medium text-[#168BC5]"
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   >
-                    PROJECT DEVELOPMENT & PROGRESS REPORT
+                    PROJECT DEVELOPMENT &amp; PROGRESS REPORT
                   </p>
                   <h3 className="text-2xl font-bold text-[#0B192C]">
-                    SOCIALYTICS — Social Security Services & Intelligence Platform
+                    SOCIALYTICS — Social Security Services &amp; Intelligence Platform
                   </h3>
                   <p className="text-sm leading-relaxed text-[#3E5266]">
-                    Official KAVIQ letterhead grid designed for academic reports,
-                    technical whitepapers, enterprise proposals, and bilingual
-                    product specifications. Maintains generous top/side margins and
-                    clear hierarchy between the parent KAVIQ mark and the product
-                    title.
+                    {isAr
+                      ? 'ترويسة التقارير الرسمية لمؤسسة KAVIQ مصممة للتقارير الأكاديمية، والمواصفات التقنية، وعروض الشركات مع تدرج واضح بين العلامة الأم واسم المنتج.'
+                      : 'Official KAVIQ letterhead grid designed for academic reports, technical whitepapers, enterprise proposals, and bilingual product specifications. Maintains generous top/side margins and clear hierarchy between the parent KAVIQ mark and the product title.'}
                   </p>
                 </div>
 
                 <div className="mt-8 grid grid-cols-2 gap-4 border-t border-[#EEF2F6] pt-5 text-xs">
                   <div>
-                    <span className="text-[#4B6073]">Prepared by:</span>
+                    <span className="text-[#4B6073]">
+                      {isAr ? 'إعداد:' : 'Prepared by:'}
+                    </span>
                     <p className="mt-0.5 font-semibold text-[#0B192C]">
                       Sama Jamal Ahmad Yaqoub
                     </p>
                   </div>
                   <div>
-                    <span className="text-[#4B6073]">Supervised by:</span>
+                    <span className="text-[#4B6073]">
+                      {isAr ? 'إشراف:' : 'Supervised by:'}
+                    </span>
                     <p className="mt-0.5 font-semibold text-[#0B192C]">
                       Dr. Sakhr Bani Khaled
                     </p>
@@ -1196,10 +1283,12 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
               className="text-xs font-medium text-[#168BC5]"
               style={{ fontFamily: "'IBM Plex Mono', monospace" }}
             >
-              11 · BRAND ARCHITECTURE
+              {isAr ? '11 · هندسة العلامات والمنتجات' : '11 · BRAND ARCHITECTURE'}
             </p>
             <h2 className="text-2xl font-bold text-[#0B192C]">
-              Endorsed Product Ecosystem Under KAVIQ
+              {isAr
+                ? 'منظومة SOCIALYTICS والمنتجات المستقبلية تحت مظلة KAVIQ'
+                : 'Endorsed Product Ecosystem Under KAVIQ'}
             </h2>
           </div>
 
@@ -1207,16 +1296,18 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
             <div className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-6 lg:col-span-6">
               <div className="space-y-2">
                 <h3 className="text-base font-bold text-[#0B192C]">
-                  SOCIALYTICS Product Lockup (by KAVIQ)
+                  {isAr
+                    ? 'شعار SOCIALYTICS المعتمد (by KAVIQ)'
+                    : 'SOCIALYTICS Product Lockup (by KAVIQ)'}
                 </h3>
                 <p className="text-sm leading-relaxed text-[#3E5266]">
-                  SOCIALYTICS retains its own civic-analytics identity while
-                  carrying an endorsed KAVIQ parent signature beneath the product
-                  wordmark—keeping KAVIQ sector-independent as new products launch.
+                  {isAr
+                    ? 'تحتفظ منصة SOCIALYTICS بهويتها التحليلية الخاصة مع توقيع اعتمادي صريح للعلامة الأم KAVIQ أسفل اسم المنتج، ما يتيح إطلاق منتجات أخرى دون ربط KAVIQ بقطاع الضمان الاجتماعي.'
+                    : 'SOCIALYTICS retains its own civic-analytics identity while carrying an endorsed KAVIQ parent signature beneath the product wordmark—keeping KAVIQ sector-independent as new products launch.'}
                 </p>
               </div>
 
-              <div className="rounded-md bg-[#F4F6F9] p-6">
+              <div dir="ltr" className="rounded-md bg-[#F4F6F9] p-6">
                 <SocialyticsProductMarkSvg variant="light" className="h-14 w-auto" />
               </div>
 
@@ -1233,42 +1324,62 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                   className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-md border border-[#DCE4EC] bg-[#F4F6F9] px-3.5 py-2 text-xs font-semibold text-[#0B192C] transition-colors hover:border-[#168BC5] print:hidden"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Download SOCIALYTICS Lockup SVG</span>
+                  <span>
+                    {isAr
+                      ? 'تحميل شعار SOCIALYTICS SVG'
+                      : 'Download SOCIALYTICS Lockup SVG'}
+                  </span>
                 </button>
               </div>
             </div>
 
             <div className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-4 lg:col-span-6">
               <h3 className="text-base font-bold text-[#0B192C]">
-                Scalable Multi-Product Portfolio Model
+                {isAr
+                  ? 'نموذج توسّع محفظة المنتجات'
+                  : 'Scalable Multi-Product Portfolio Model'}
               </h3>
               <div className="divide-y divide-[#EEF2F6] text-sm">
                 <div className="flex items-center justify-between py-3">
                   <div>
                     <p className="font-bold text-[#0B192C]">SOCIALYTICS</p>
                     <p className="text-xs text-[#4B6073]">
-                      Social Security Services & Intelligence Platform
+                      {isAr
+                        ? 'منصة خدمات وذكاء الضمان الاجتماعي'
+                        : 'Social Security Services & Intelligence Platform'}
                     </p>
                   </div>
                   <span
                     className="text-xs font-semibold text-[#168BC5]"
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   >
-                    ACTIVE PRODUCT 01
+                    {isAr ? 'المنتج الأول · نشط' : 'ACTIVE PRODUCT 01'}
                   </span>
                 </div>
                 {[
                   {
-                    domain: 'Business Intelligence & Data Analytics',
-                    model: 'Independent Sub-Brand · Endorsed by KAVIQ',
+                    domain: isAr
+                      ? 'ذكاء الأعمال وتحليل البيانات'
+                      : 'Business Intelligence & Data Analytics',
+                    model: isAr
+                      ? 'علامة فرعية مستقلة · برعاية KAVIQ'
+                      : 'Independent Sub-Brand · Endorsed by KAVIQ',
                   },
                   {
-                    domain: 'Digital Business Systems & Software Platforms',
-                    model: 'Independent Sub-Brand · Endorsed by KAVIQ',
+                    domain: isAr
+                      ? 'أنظمة الأعمال الرقمية والمنصات البرمجية'
+                      : 'Digital Business Systems & Software Platforms',
+                    model: isAr
+                      ? 'علامة فرعية مستقلة · برعاية KAVIQ'
+                      : 'Independent Sub-Brand · Endorsed by KAVIQ',
                   },
                   {
-                    domain: 'Artificial Intelligence Solutions',
-                    model: 'KAVIQ Core R&D or Endorsed Vertical Product',
+                    domain: isAr
+                      ? 'حلول الذكاء الاصطناعي'
+                      : 'Artificial Intelligence Solutions',
+                    model: isAr
+                      ? 'منتج أساسي أو فرعي تحت مظلة KAVIQ'
+                      : 'KAVIQ Core R&D or Endorsed Vertical Product',
                   },
                 ].map((slot) => (
                   <div
@@ -1283,7 +1394,7 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                       className="text-xs text-[#4B6073]"
                       style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                     >
-                      FUTURE SLOT
+                      {isAr ? 'مسار توسع مستقبلي' : 'FUTURE SLOT'}
                     </span>
                   </div>
                 ))}
@@ -1299,79 +1410,102 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
               className="text-xs font-medium text-[#168BC5]"
               style={{ fontFamily: "'IBM Plex Mono', monospace" }}
             >
-              12 · CONCISE BRAND GUIDELINES SUMMARY
+              {isAr
+                ? '12 · ملخص دليل الهوية البصرية'
+                : '12 · CONCISE BRAND GUIDELINES SUMMARY'}
             </p>
             <h2 className="text-2xl font-bold text-[#0B192C]">
-              Quick-Reference Governance Specification
+              {isAr
+                ? 'مرجع الحوكمة البصرية المختصر'
+                : 'Quick-Reference Governance Specification'}
             </h2>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead>
                 <tr className="border-b border-[#DCE4EC] text-xs font-semibold text-[#4B6073]">
-                  <th className="py-3 pr-4">Brand Element</th>
-                  <th className="py-3 pr-4">Approved Specification</th>
-                  <th className="py-3">Governance Rule</th>
+                  <th className="py-3 pe-4 text-start">
+                    {isAr ? 'العنصر البصري' : 'Brand Element'}
+                  </th>
+                  <th className="py-3 pe-4 text-start">
+                    {isAr ? 'المواصفة المعتمدة' : 'Approved Specification'}
+                  </th>
+                  <th className="py-3 text-start">
+                    {isAr ? 'قاعدة التطبيق' : 'Governance Rule'}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EEF2F6] text-xs sm:text-sm">
                 <tr>
-                  <td className="py-3 pr-4 font-semibold text-[#0B192C]">
-                    Primary Symbol
+                  <td className="py-3 pe-4 font-semibold text-[#0B192C]">
+                    {isAr ? 'الرمز الأساسي' : 'Primary Symbol'}
                   </td>
-                  <td className="py-3 pr-4 text-[#3E5266]">
-                    Geometric K Monogram (45°/90° flat construction)
+                  <td className="py-3 pe-4 text-[#3E5266]">
+                    {isAr
+                      ? 'مونوغرام K هندسي مسطح بزوايا 45°/90°'
+                      : 'Geometric K Monogram (45°/90° flat construction)'}
                   </td>
                   <td className="py-3 text-[#3E5266]">
-                    Standalone min 16 px · Maintain 1x stem clearspace
+                    {isAr
+                      ? 'الحد الأدنى 16 بكسل · هامش أمان 1x من كل جهة'
+                      : 'Standalone min 16 px · Maintain 1x stem clearspace'}
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-3 pr-4 font-semibold text-[#0B192C]">
-                    Core Palette
+                  <td className="py-3 pe-4 font-semibold text-[#0B192C]">
+                    {isAr ? 'الألوان المعتمدة' : 'Core Palette'}
                   </td>
                   <td
-                    className="py-3 pr-4 text-[#0B192C]"
+                    dir="ltr"
+                    className="py-3 pe-4 text-start text-[#0B192C]"
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   >
                     #0B192C · #168BC5 · #8CCDF5 · #F4F6F9
                   </td>
                   <td className="py-3 text-[#3E5266]">
-                    Flat colors only · No gradients or glow filters
+                    {isAr
+                      ? 'ألوان مسطحة بالكامل · يمنع استخدام التدرجات أو التوهج'
+                      : 'Flat colors only · No gradients or glow filters'}
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-3 pr-4 font-semibold text-[#0B192C]">
-                    Typography
+                  <td className="py-3 pe-4 font-semibold text-[#0B192C]">
+                    {isAr ? 'الخطوط' : 'Typography'}
                   </td>
-                  <td className="py-3 pr-4 text-[#3E5266]">
+                  <td dir="ltr" className="py-3 pe-4 text-start text-[#3E5266]">
                     Plus Jakarta Sans (EN) · IBM Plex Sans Arabic (AR) · IBM Plex Mono
                   </td>
                   <td className="py-3 text-[#3E5266]">
-                    Tabular numerals mandatory for data & financial figures
+                    {isAr
+                      ? 'التزام الأرقام الجدولية (Tabular) في كافة الجداول والبيانات'
+                      : 'Tabular numerals mandatory for data & financial figures'}
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-3 pr-4 font-semibold text-[#0B192C]">
-                    Tagline & Descriptor
+                  <td className="py-3 pe-4 font-semibold text-[#0B192C]">
+                    {isAr ? 'الشعار اللفظي والوصف' : 'Tagline & Descriptor'}
                   </td>
-                  <td className="py-3 pr-4 text-[#3E5266]">
+                  <td className="py-3 pe-4 text-[#3E5266]">
                     Built for What’s Next. · Technology · Intelligence · Innovation
                   </td>
                   <td className="py-3 text-[#3E5266]">
-                    Sector-agnostic corporate framing across all verticals
+                    {isAr
+                      ? 'صياغة مؤسسية مستقلة غير محصورة بقطاع واحد'
+                      : 'Sector-agnostic corporate framing across all verticals'}
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-3 pr-4 font-semibold text-[#0B192C]">
-                    Brand Architecture
+                  <td className="py-3 pe-4 font-semibold text-[#0B192C]">
+                    {isAr ? 'هندسة العلامة' : 'Brand Architecture'}
                   </td>
-                  <td className="py-3 pr-4 text-[#3E5266]">
+                  <td className="py-3 pe-4 text-[#3E5266]">
                     KAVIQ (Parent) → SOCIALYTICS (Endorsed Product 01)
                   </td>
                   <td className="py-3 text-[#3E5266]">
-                    Products carry distinct identities endorsed by KAVIQ
+                    {isAr
+                      ? 'لكل منتج هوية مستقلة متصلة بعلامة KAVIQ الأم'
+                      : 'Products carry distinct identities endorsed by KAVIQ'}
                   </td>
                 </tr>
               </tbody>

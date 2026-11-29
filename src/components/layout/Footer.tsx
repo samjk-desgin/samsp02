@@ -17,7 +17,7 @@ const FOOTER_PAGES: PageId[] = [
 ];
 
 export function Footer({ onNavigate, onOpenKaviqBrand }: FooterProps) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
 
   return (
     <footer className="mt-16 border-t border-[#DCE4EC] bg-[#10243A] text-white">
@@ -61,7 +61,7 @@ export function Footer({ onNavigate, onOpenKaviqBrand }: FooterProps) {
             <h2 className="text-sm font-semibold text-white">
               {t.footer.referencesTitle}
             </h2>
-            <div className="space-y-2 text-sm text-[#CBD6E2]">
+            <div className="space-y-3 text-sm text-[#CBD6E2]">
               <a
                 href="https://www.ssc.gov.jo"
                 target="_blank"
@@ -71,6 +71,20 @@ export function Footer({ onNavigate, onOpenKaviqBrand }: FooterProps) {
                 <span>{t.footer.officialPortalLink}</span>
                 <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               </a>
+              {onOpenKaviqBrand && (
+                <div className="pt-1">
+                  <a
+                    href="#kaviq"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onOpenKaviqBrand();
+                    }}
+                    className="inline-flex items-center gap-2 font-semibold text-[#8CCDF5] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8CCDF5]"
+                  >
+                    <span>KAVIQ — Brand Identity &amp; Guidelines</span>
+                  </a>
+                </div>
+              )}
               <p className="text-xs leading-relaxed text-[#9BB0C4]">
                 {t.common.privacyShortNotice}
               </p>
@@ -78,19 +92,8 @@ export function Footer({ onNavigate, onOpenKaviqBrand }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#9BB0C4]">
+        <div className="mt-10 border-t border-white/10 pt-6 text-xs text-[#9BB0C4]">
           <span>{t.footer.copyright}</span>
-          {onOpenKaviqBrand && (
-            <button
-              type="button"
-              onClick={onOpenKaviqBrand}
-              className="cursor-pointer font-medium text-[#8CCDF5] underline-offset-4 transition-colors hover:text-white hover:underline"
-            >
-              {language === 'ar'
-                ? 'هوية KAVIQ المؤسسية ودليل العلامة التجارية'
-                : 'KAVIQ Parent Brand Identity & Guidelines'}
-            </button>
-          )}
         </div>
       </div>
     </footer>

@@ -7,6 +7,7 @@ import { CalculatorPage } from './pages/CalculatorPage';
 import { EligibilityPage } from './pages/EligibilityPage';
 import { GuidePage } from './pages/GuidePage';
 import { HomePage } from './pages/HomePage';
+import { KaviqBrandPage } from './pages/KaviqBrandPage';
 import { PlannerPage } from './pages/PlannerPage';
 import { PageId } from './types/socialSecurity';
 
@@ -19,6 +20,12 @@ const VALID_PAGES: PageId[] = [
   'about',
 ];
 
+function isKaviqBrandRoute(): boolean {
+  return (
+    window.location.hash === '#kaviq' || window.location.pathname === '/kaviq'
+  );
+}
+
 function getInitialPage(): PageId {
   const hash = window.location.hash.replace('#', '') as PageId;
   return VALID_PAGES.includes(hash) ? hash : 'home';
@@ -27,9 +34,15 @@ function getInitialPage(): PageId {
 function AppShell() {
   const { t } = useLanguage();
   const [currentPage, setCurrentPage] = useState<PageId>(getInitialPage);
+  const [showKaviqBrand, setShowKaviqBrand] = useState<boolean>(isKaviqBrandRoute);
 
   useEffect(() => {
     const onHashChange = () => {
+      if (isKaviqBrandRoute()) {
+        setShowKaviqBrand(true);
+        return;
+      }
+      setShowKaviqBrand(false);
       const hash = window.location.hash.replace('#', '') as PageId;
       if (VALID_PAGES.includes(hash)) {
         setCurrentPage(hash);
@@ -40,12 +53,27 @@ function AppShell() {
   }, []);
 
   const handleNavigate = (page: PageId) => {
+    setShowKaviqBrand(false);
     setCurrentPage(page);
     if (window.location.hash !== `#${page}`) {
       window.location.hash = page;
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleOpenKaviqBrand = () => {
+    setShowKaviqBrand(true);
+    if (window.location.hash !== '#kaviq') {
+      window.location.hash = 'kaviq';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  if (showKaviqBrand) {
+    return (
+      <KaviqBrandPage onBackToSocialytics={() => handleNavigate('home')} />
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F4F7FA] text-[#172B3A]">
@@ -74,7 +102,10 @@ function AppShell() {
         {currentPage === 'about' && <AboutPage />}
       </main>
 
-      <Footer onNavigate={handleNavigate} />
+      <Footer
+        onNavigate={handleNavigate}
+        onOpenKaviqBrand={handleOpenKaviqBrand}
+      />
     </div>
   );
 }

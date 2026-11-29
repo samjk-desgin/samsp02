@@ -4,6 +4,7 @@ import { PageId } from '../../types/socialSecurity';
 
 interface FooterProps {
   onNavigate: (page: PageId) => void;
+  onOpenKaviqBrand?: () => void;
 }
 
 const FOOTER_PAGES: PageId[] = [
@@ -15,8 +16,8 @@ const FOOTER_PAGES: PageId[] = [
   'about',
 ];
 
-export function Footer({ onNavigate }: FooterProps) {
-  const { t } = useLanguage();
+export function Footer({ onNavigate, onOpenKaviqBrand }: FooterProps) {
+  const { t, language } = useLanguage();
 
   return (
     <footer className="mt-16 border-t border-[#DCE4EC] bg-[#10243A] text-white">
@@ -77,8 +78,19 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-white/10 pt-6 text-xs text-[#9BB0C4]">
-          {t.footer.copyright}
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#9BB0C4]">
+          <span>{t.footer.copyright}</span>
+          {onOpenKaviqBrand && (
+            <button
+              type="button"
+              onClick={onOpenKaviqBrand}
+              className="cursor-pointer font-medium text-[#8CCDF5] underline-offset-4 transition-colors hover:text-white hover:underline"
+            >
+              {language === 'ar'
+                ? 'هوية KAVIQ المؤسسية ودليل العلامة التجارية'
+                : 'KAVIQ Parent Brand Identity & Guidelines'}
+            </button>
+          )}
         </div>
       </div>
     </footer>

@@ -212,10 +212,10 @@ export function KaviqAppIconSvg({
   );
 }
 
-export function SocialyticsProductMarkSvg({
+export function SocivaProductMarkSvg({
   variant = 'light',
   className = 'h-12 w-auto',
-  title = 'SOCIALYTICS by KAVIQ Product Lockup',
+  title = 'SOCIVA by KAVIQ Product Lockup',
 }: {
   variant?: 'light' | 'dark';
   className?: string;
@@ -254,7 +254,7 @@ export function SocialyticsProductMarkSvg({
         fontWeight="700"
         letterSpacing="-0.5"
       >
-        SOCIALYTICS
+        SOCIVA
       </text>
 
       {/* Endorsement by KAVIQ */}
@@ -271,7 +271,7 @@ export function SocialyticsProductMarkSvg({
         fontWeight="500"
         letterSpacing="0.8"
       >
-        BY KAVIQ · INTELLIGENCE PLATFORM
+        BY KAVIQ · PLANNING PLATFORM
       </text>
     </svg>
   );
@@ -285,7 +285,7 @@ export function getLogoSvgMarkup(
     | 'app-icon'
     | 'monochrome'
     | 'white'
-    | 'socialytics-endorsed'
+    | 'sociva-endorsed'
 ): string {
   switch (id) {
     case 'primary':
@@ -323,18 +323,18 @@ export function getLogoSvgMarkup(
   <path d="${ASCENDING_WING_PATH}" fill="#FFFFFF"/>
   <text x="70" y="46.5" fill="#FFFFFF" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="41" font-weight="700" letter-spacing="-1.2">KAVIQ</text>
 </svg>`;
-    case 'socialytics-endorsed':
+    case 'sociva-endorsed':
       return `<svg viewBox="0 0 310 72" fill="none" xmlns="http://www.w3.org/2000/svg">
   <rect x="4" y="10" width="44" height="44" rx="8" fill="#0B192C"/>
   <rect x="13" y="32" width="6" height="14" fill="#8CCDF5"/>
   <rect x="23" y="24" width="6" height="22" fill="#FFFFFF"/>
   <rect x="33" y="17" width="6" height="29" fill="#168BC5"/>
-  <text x="62" y="34" fill="#0B192C" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="24" font-weight="700" letter-spacing="-0.5">SOCIALYTICS</text>
+  <text x="62" y="34" fill="#0B192C" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="24" font-weight="700" letter-spacing="-0.5">SOCIVA</text>
   <g transform="translate(62, 43) scale(0.24)">
     <path d="${SPINE_AND_LEG_PATH}" fill="#0B192C"/>
     <path d="${ASCENDING_WING_PATH}" fill="#168BC5"/>
   </g>
-  <text x="82" y="54.5" fill="#4B6073" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="500" letter-spacing="0.8">BY KAVIQ · INTELLIGENCE PLATFORM</text>
+  <text x="82" y="54.5" fill="#4B6073" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="500" letter-spacing="0.8">BY KAVIQ · PLANNING PLATFORM</text>
 </svg>`;
   }
 }

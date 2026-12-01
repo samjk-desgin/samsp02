@@ -86,7 +86,7 @@ function AppShell() {
 
   if (showKaviqBrand) {
     return (
-      <KaviqBrandPage onBackToSocialytics={() => handleNavigate('home')} />
+      <KaviqBrandPage onBackToSociva={() => handleNavigate('home')} />
     );
   }
 

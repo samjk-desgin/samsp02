@@ -16,14 +16,14 @@ import {
   KaviqMonogramSvg,
   KaviqPrimaryLockupSvg,
   KaviqWordmarkSvg,
-  SocialyticsProductMarkSvg,
+  SocivaProductMarkSvg,
   getLogoSvgMarkup,
   triggerFileDownload,
 } from '../components/brand/KaviqBrandMarks';
 import { useLanguage } from '../context/LanguageContext';
 
 interface KaviqBrandPageProps {
-  onBackToSocialytics: () => void;
+  onBackToSociva: () => void;
 }
 
 interface ColorToken {
@@ -129,11 +129,11 @@ const CONCISE_GUIDELINES_MD = `# KAVIQ Brand Guidelines (v1.0)
 
 ## 5. Brand Architecture
 - **Parent Brand:** KAVIQ (sector-agnostic parent company)
-- **Product 01:** SOCIALYTICS — Social Security Services & Intelligence Platform (endorsed "by KAVIQ")
+- **Product 01:** SOCIVA — Social Security Services & Planning Platform (endorsed "by KAVIQ")
 - **Future Verticals:** Business Intelligence, Data Analytics, Digital Business Systems, AI Solutions, Software Platforms.
 `;
 
-export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
+export function KaviqBrandPage({ onBackToSociva }: KaviqBrandPageProps) {
   const { language, dir, toggleLanguage, t } = useLanguage();
   const isAr = language === 'ar';
   const DirectionalArrow = dir === 'rtl' ? ArrowRight : ArrowLeft;
@@ -220,11 +220,11 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
             </button>
             <button
               type="button"
-              onClick={onBackToSocialytics}
+              onClick={onBackToSociva}
               className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md bg-[#0B192C] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#168BC5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]"
             >
               <DirectionalArrow className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{isAr ? 'العودة إلى SOCIALYTICS' : 'Open SOCIALYTICS'}</span>
+              <span>{isAr ? 'العودة إلى SOCIVA' : 'Open SOCIVA'}</span>
             </button>
           </div>
         </div>
@@ -255,7 +255,7 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
               </div>
               <p className="max-w-2xl text-sm leading-relaxed text-[#D8E3EE] sm:text-base">
                 {isAr
-                  ? 'KAVIQ هي علامة تقنية أم مستقلة مصممة لتحويل الأفكار إلى حلول رقمية عملية ومنصات ذكاء وبرمجيات قابلة للتوسع عبر قطاعات متعددة، بدءاً من منتجها الأول SOCIALYTICS.'
+                  ? 'KAVIQ هي علامة تقنية أم مستقلة مصممة لتحويل الأفكار إلى حلول رقمية عملية ومنصات ذكاء وبرمجيات قابلة للتوسع عبر قطاعات متعددة، بدءاً من منتجها الأول SOCIVA.'
                   : 'KAVIQ is an independent parent technology brand engineered to transform complex ideas into practical digital systems, intelligence platforms, and commercial software products across industries.'}
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2 print:hidden">
@@ -1202,7 +1202,7 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                         Sama Jamal Ahmad Yaqoub
                       </p>
                       <p className="text-xs text-[#4B6073]">
-                        {isAr ? 'قائدة المنتج · SOCIALYTICS' : 'Product Lead · SOCIALYTICS'}
+                        {isAr ? 'قائدة المنتج · SOCIVA' : 'Product Lead · SOCIVA'}
                       </p>
                     </div>
                     <div
@@ -1244,7 +1244,7 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                     PROJECT DEVELOPMENT &amp; PROGRESS REPORT
                   </p>
                   <h3 className="text-2xl font-bold text-[#0B192C]">
-                    SOCIALYTICS — Social Security Services &amp; Intelligence Platform
+                    SOCIVA — Social Security Services &amp; Planning Platform
                   </h3>
                   <p className="text-sm leading-relaxed text-[#3E5266]">
                     {isAr
@@ -1276,7 +1276,7 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
           </div>
         </section>
 
-        {/* 11. Brand Architecture: SOCIALYTICS under KAVIQ */}
+        {/* 11. Brand Architecture: SOCIVA under KAVIQ */}
         <section id="kaviq-architecture" className="space-y-6 scroll-mt-24">
           <div className="space-y-1.5 border-b border-[#DCE4EC] pb-4">
             <p
@@ -1287,7 +1287,7 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
             </p>
             <h2 className="text-2xl font-bold text-[#0B192C]">
               {isAr
-                ? 'منظومة SOCIALYTICS والمنتجات المستقبلية تحت مظلة KAVIQ'
+                ? 'منظومة SOCIVA والمنتجات المستقبلية تحت مظلة KAVIQ'
                 : 'Endorsed Product Ecosystem Under KAVIQ'}
             </h2>
           </div>
@@ -1297,18 +1297,18 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
               <div className="space-y-2">
                 <h3 className="text-base font-bold text-[#0B192C]">
                   {isAr
-                    ? 'شعار SOCIALYTICS المعتمد (by KAVIQ)'
-                    : 'SOCIALYTICS Product Lockup (by KAVIQ)'}
+                    ? 'شعار SOCIVA المعتمد (by KAVIQ)'
+                    : 'SOCIVA Product Lockup (by KAVIQ)'}
                 </h3>
                 <p className="text-sm leading-relaxed text-[#3E5266]">
                   {isAr
-                    ? 'تحتفظ منصة SOCIALYTICS بهويتها التحليلية الخاصة مع توقيع اعتمادي صريح للعلامة الأم KAVIQ أسفل اسم المنتج، ما يتيح إطلاق منتجات أخرى دون ربط KAVIQ بقطاع الضمان الاجتماعي.'
-                    : 'SOCIALYTICS retains its own civic-analytics identity while carrying an endorsed KAVIQ parent signature beneath the product wordmark—keeping KAVIQ sector-independent as new products launch.'}
+                    ? 'تحتفظ منصة SOCIVA بهويتها التحليلية الخاصة مع توقيع اعتمادي صريح للعلامة الأم KAVIQ أسفل اسم المنتج، ما يتيح إطلاق منتجات أخرى دون ربط KAVIQ بقطاع الضمان الاجتماعي.'
+                    : 'SOCIVA retains its own civic-analytics identity while carrying an endorsed KAVIQ parent signature beneath the product wordmark—keeping KAVIQ sector-independent as new products launch.'}
                 </p>
               </div>
 
               <div dir="ltr" className="rounded-md bg-[#F4F6F9] p-6">
-                <SocialyticsProductMarkSvg variant="light" className="h-14 w-auto" />
+                <SocivaProductMarkSvg variant="light" className="h-14 w-auto" />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1316,8 +1316,8 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                   type="button"
                   onClick={() =>
                     triggerFileDownload(
-                      getLogoSvgMarkup('socialytics-endorsed'),
-                      'socialytics-by-kaviq.svg',
+                      getLogoSvgMarkup('sociva-endorsed'),
+                      'sociva-by-kaviq.svg',
                       'image/svg+xml'
                     )
                   }
@@ -1326,8 +1326,8 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
                     {isAr
-                      ? 'تحميل شعار SOCIALYTICS SVG'
-                      : 'Download SOCIALYTICS Lockup SVG'}
+                      ? 'تحميل شعار SOCIVA SVG'
+                      : 'Download SOCIVA Lockup SVG'}
                   </span>
                 </button>
               </div>
@@ -1342,11 +1342,11 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
               <div className="divide-y divide-[#EEF2F6] text-sm">
                 <div className="flex items-center justify-between py-3">
                   <div>
-                    <p className="font-bold text-[#0B192C]">SOCIALYTICS</p>
+                    <p className="font-bold text-[#0B192C]">SOCIVA</p>
                     <p className="text-xs text-[#4B6073]">
                       {isAr
-                        ? 'منصة خدمات وذكاء الضمان الاجتماعي'
-                        : 'Social Security Services & Intelligence Platform'}
+                        ? 'منصة خدمات الضمان الاجتماعي والتخطيط التأميني'
+                        : 'Social Security Services & Planning Platform'}
                     </p>
                   </div>
                   <span
@@ -1500,7 +1500,7 @@ export function KaviqBrandPage({ onBackToSocialytics }: KaviqBrandPageProps) {
                     {isAr ? 'هندسة العلامة' : 'Brand Architecture'}
                   </td>
                   <td className="py-3 pe-4 text-[#3E5266]">
-                    KAVIQ (Parent) → SOCIALYTICS (Endorsed Product 01)
+                    KAVIQ (Parent) → SOCIVA (Endorsed Product 01)
                   </td>
                   <td className="py-3 text-[#3E5266]">
                     {isAr

@@ -102,7 +102,7 @@ export function Header({
         </div>
       </div>
 
-      {/* Tier 2: Product Header — SOCIALYTICS (Secondary Hierarchy) + Navigation */}
+      {/* Tier 2: Product Header — SOCIVA (Secondary Hierarchy) + Navigation */}
       <div className="border-b border-[#DCE4EC] bg-[#F4F6F9]/95 backdrop-blur-sm">
         <div className="mx-auto flex min-h-[58px] max-w-[1200px] items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:gap-6 lg:px-8">
           {/* Zone 1: Secondary Product Lockup */}
@@ -214,7 +214,7 @@ export function Header({
             </p>
             <p className="mt-0.5 text-[11px] text-[#4B6073]">
               {t.meta.brandName} — {t.meta.productEndorsement} ·{' '}
-              <span dir="ltr">{t.meta.parentTagline}</span>
+              <span>{t.meta.productTagline}</span>
             </p>
           </div>
 

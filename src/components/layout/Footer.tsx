@@ -36,6 +36,9 @@ export function Footer({ onNavigate, onOpenKaviqBrand }: FooterProps) {
               {t.meta.parentBrandName} · {t.meta.parentDescriptor} ·{' '}
               <span dir="ltr">{t.meta.parentTagline}</span>
             </p>
+            <p className="text-xs font-medium text-white/90">
+              {t.meta.productTagline}
+            </p>
             <p className="max-w-md text-sm leading-relaxed text-[#CBD6E2]">
               {t.footer.description}
             </p>

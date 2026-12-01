@@ -9,8 +9,9 @@ export const enDictionary: TranslationDictionary = {
     parentBrandName: 'KAVIQ',
     parentTagline: "Built for What's Next.",
     parentDescriptor: 'Technology · Intelligence · Innovation',
-    brandName: 'SOCIALYTICS',
-    productDescriptor: 'Social Security Services & Intelligence Platform',
+    brandName: 'SOCIVA',
+    productDescriptor: 'Social Security Services & Planning Platform',
+    productTagline: 'Your Social Security, Simplified.',
     productEndorsement: 'The First Product by KAVIQ',
     kaviqIdentityLink: 'Brand Identity',
     currencyCode: 'JOD',
@@ -46,14 +47,14 @@ export const enDictionary: TranslationDictionary = {
     fictionalDataNotice: 'Preliminary planning tool for test data only — do not enter National ID numbers or government credentials.',
     disclaimerTitle: 'Methodological & Legal Disclaimer',
     disclaimerBody:
-      'All outputs displayed by SOCIALYTICS are preliminary, informational calculations for educational and personal planning purposes only. They do not constitute official pension decisions or a live connection to the Social Security Corporation.',
+      'All outputs displayed by SOCIVA are preliminary, informational calculations for educational and personal planning purposes only. They do not constitute official pension decisions or a live connection to the Social Security Corporation.',
     privacyShortNotice: 'Never enter National IDs or government login credentials.',
   },
   home: {
-    kicker: 'Jordanian Social Security & Insurance Planning Platform',
+    kicker: 'Social Security Services & Planning Platform',
     heroTitle: 'Understand your contributions and plan your social security path with clarity',
     heroSubtitle:
-      'SOCIALYTICS equips mandatory employees and voluntary subscribers in Jordan with transparent contribution breakdowns, preliminary eligibility checks, and scenario comparisons—clearly separating isolated branch math from rules pending formal legal verification.',
+      'SOCIVA equips mandatory employees and voluntary subscribers in Jordan with transparent contribution breakdowns, preliminary eligibility checks, and scenario comparisons—clearly separating isolated branch math from rules pending formal legal verification.',
     primaryCta: 'Open Contribution Calculator',
     secondaryCta: 'Explore the Guide',
     heroImageAlt: 'Contemporary white limestone institutional building in Amman, Jordan in clear morning light',
@@ -433,7 +434,7 @@ export const enDictionary: TranslationDictionary = {
         summary:
           'Contributions are calculated as statutory percentages of the monthly insurable wage across designated insurance branches.',
         keyPoints: [
-          'In SOCIALYTICS isolated calculations, Old-Age, Disability & Death rates are 6.5% (employee), 11.0% (employer), and 17.5% (voluntary).',
+          'In SOCIVA isolated calculations, Old-Age, Disability & Death rates are 6.5% (employee), 11.0% (employer), and 17.5% (voluntary).',
           'Mandatory establishments also contribute to separate branches such as Work Injuries, Maternity, and Unemployment Insurance.',
           'Monthly insurable wages are bounded by official statutory minimums and inflation-indexed ceilings.',
         ],
@@ -509,13 +510,13 @@ export const enDictionary: TranslationDictionary = {
     ],
   },
   about: {
-    kicker: 'About SOCIALYTICS · Architecture & Governance',
-    title: 'About SOCIALYTICS',
+    kicker: 'About SOCIVA · Architecture & Governance',
+    title: 'About SOCIVA',
     subtitle:
-      'A bilingual academic and civic-tech MVP built to demystify Jordanian Social Security calculations, rights, and retirement planning.',
+      'Social Security Services & Planning Platform — a bilingual academic and civic-tech MVP by KAVIQ built to simplify Jordanian Social Security calculations, rights, and retirement planning.',
     missionTitle: 'Institutional Purpose',
     missionParagraphs: [
-      'SOCIALYTICS helps mandatory employees and voluntary subscribers in Jordan understand how social security contributions work, inspect the scope of insurance branches, and test hypothetical career scenarios before making financial decisions.',
+      'SOCIVA helps mandatory employees and voluntary subscribers in Jordan understand how social security contributions work, inspect the scope of insurance branches, and test hypothetical career scenarios before making financial decisions.',
       'Designed with strict legal discipline, all rates and rules live in a centralized, versioned configuration module with explicit effective dates and official source links. Unverified legal ceilings or amendment thresholds are marked Pending legal verification instead of being guessed.',
     ],
     privacyTitle: 'Data Integrity & Privacy Charter',
@@ -567,6 +568,6 @@ export const enDictionary: TranslationDictionary = {
     officialPortalLink: 'Social Security Corporation Official Portal (ssc.gov.jo)',
     disclaimerNote:
       'Educational & preliminary planning MVP — always verify final entitlements with the Social Security Corporation.',
-    copyright: '© 2026 SOCIALYTICS. Academic & Prototype MVP.',
+    copyright: '© 2026 SOCIVA · A KAVIQ Product. Academic & Prototype MVP.',
   },
 };

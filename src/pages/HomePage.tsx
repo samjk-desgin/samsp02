@@ -23,7 +23,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         <div className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6 sm:p-8 lg:col-span-7 lg:p-10">
           <div className="space-y-5">
             <p className="text-xs font-semibold tracking-wide text-[#176B87]">
-              {t.home.kicker}
+              {t.meta.brandName} · {t.home.kicker} — {t.meta.productTagline}
             </p>
             <h1 className="headline-balance text-2xl font-bold leading-snug text-[#10243A] sm:text-4xl lg:leading-tight">
               {t.home.heroTitle}

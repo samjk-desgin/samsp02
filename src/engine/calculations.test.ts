@@ -20,7 +20,9 @@ import {
   compareRetirementScenarios,
   computeAgeParts,
   formatDisplayNumber,
+  formatJodAmount,
   formatSignedDisplayAmount,
+  getContributionDisplayDecimals,
   projectRetirementScenario,
   roundToCurrency,
   roundToDisplayDecimals,
@@ -174,6 +176,108 @@ describe('calculateContributions', () => {
     assert.throws(() =>
       calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, Number.POSITIVE_INFINITY)
     );
+  });
+
+  it('maintains exact monthly vs 12x annual and share-sum parity across varied wages', () => {
+    const testWages = [0.01, 200.07, 500, 777.55, 1000, 1750, 3000, 4500];
+    for (const wage of testWages) {
+      for (const membership of [
+        MembershipType.MANDATORY_EMPLOYEE,
+        MembershipType.VOLUNTARY_SUBSCRIBER,
+      ]) {
+        const res = calculateContributions(membership, wage);
+
+        assert.equal(
+          res.monthlyTotalContributionJOD,
+          roundToCurrency(
+            res.monthlyEmployeeContributionJOD + res.monthlyEmployerContributionJOD
+          )
+        );
+        assert.equal(
+          res.annualEmployeeContributionJOD,
+          roundToCurrency(res.monthlyEmployeeContributionJOD * 12)
+        );
+        assert.equal(
+          res.annualEmployerContributionJOD,
+          roundToCurrency(res.monthlyEmployerContributionJOD * 12)
+        );
+        assert.equal(
+          res.annualTotalContributionJOD,
+          roundToCurrency(res.monthlyTotalContributionJOD * 12)
+        );
+        assert.equal(
+          res.annualTotalContributionJOD,
+          roundToCurrency(
+            res.annualEmployeeContributionJOD + res.annualEmployerContributionJOD
+          )
+        );
+
+        const decimals = getContributionDisplayDecimals(res);
+        const dispEmp = roundToDisplayDecimals(
+          res.monthlyEmployeeContributionJOD,
+          decimals
+        );
+        const dispEr = roundToDisplayDecimals(
+          res.monthlyEmployerContributionJOD,
+          decimals
+        );
+        const dispTot = roundToDisplayDecimals(
+          res.monthlyTotalContributionJOD,
+          decimals
+        );
+        const dispAnnTot = roundToDisplayDecimals(
+          res.annualTotalContributionJOD,
+          decimals
+        );
+
+        assert.equal(
+          roundToDisplayDecimals(dispEmp + dispEr, decimals),
+          dispTot,
+          `Displayed monthly shares must equal displayed total for wage=${wage}, membership=${membership}`
+        );
+        assert.equal(
+          roundToDisplayDecimals(dispTot * 12, decimals),
+          dispAnnTot,
+          `Displayed 12x monthly total must equal displayed annual total for wage=${wage}, membership=${membership}`
+        );
+      }
+    }
+  });
+
+  it('uses 2 decimals for clean qirsh amounts and 3 decimals when fractional fils exist', () => {
+    const clean = calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 1000);
+    assert.equal(getContributionDisplayDecimals(clean), 2);
+    assert.equal(formatJodAmount(clean.monthlyTotalContributionJOD, 'en', 2), '175.00 JOD');
+    assert.equal(formatJodAmount(clean.annualTotalContributionJOD, 'ar', 2), '2,100.00 د.أ');
+
+    const fractionalFils = calculateContributions(
+      MembershipType.MANDATORY_EMPLOYEE,
+      200.07
+    );
+    assert.equal(getContributionDisplayDecimals(fractionalFils), 3);
+    assert.equal(fractionalFils.monthlyEmployeeContributionJOD, 13.005);
+    assert.equal(fractionalFils.monthlyEmployerContributionJOD, 22.008);
+    assert.equal(fractionalFils.monthlyTotalContributionJOD, 35.013);
+    assert.equal(fractionalFils.annualTotalContributionJOD, 420.156);
+    assert.equal(
+      formatJodAmount(fractionalFils.monthlyTotalContributionJOD, 'en', 3),
+      '35.013 JOD'
+    );
+    assert.equal(
+      formatJodAmount(fractionalFils.annualTotalContributionJOD, 'en', 3),
+      '420.156 JOD'
+    );
+  });
+
+  it('flags > 3,000 JOD with largeWageAdvisory without capping calculation', () => {
+    const atThreshold = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 3000);
+    assert.equal(atThreshold.largeWageAdvisory, false);
+    assert.equal(atThreshold.monthlyTotalContributionJOD, 525);
+
+    const aboveThreshold = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 4500);
+    assert.equal(aboveThreshold.largeWageAdvisory, true);
+    assert.equal(aboveThreshold.monthlyTotalContributionJOD, 787.5);
+    assert.equal(aboveThreshold.annualTotalContributionJOD, 9450);
   });
 });
 

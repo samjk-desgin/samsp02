@@ -94,10 +94,19 @@ export interface TranslationDictionary {
     isolatedScopeWarningTitle: string;
     isolatedScopeWarningBody: string;
     resultsHeading: string;
+    resultScopeNoticeTitle: string;
+    resultScopeNoticeBody: string;
     emptyStateTitle: string;
     emptyStateBody: string;
+    enteredWageCardTitle: string;
+    employeeShareCardTitle: string;
+    voluntaryShareCardTitle: string;
+    employerShareCardTitle: string;
+    noEmployerShareLabel: string;
     monthlySummaryTitle: string;
     annualSummaryTitle: string;
+    precisionNote2Decimals: string;
+    precisionNote3Decimals: string;
     tableHeaders: {
       component: string;
       rate: string;
@@ -126,14 +135,23 @@ export interface TranslationDictionary {
     };
     nextStepPlannerCta: string;
     ruleInspectorTitle: string;
+    methodologyNonOfficialNotice: string;
+    methodologyVerifiedGroupTitle: string;
+    methodologyPendingGroupTitle: string;
     ruleInspectorFields: {
       ruleId: string;
       effectiveDate: string;
       scope: string;
+      appliedRates: string;
       otherBranches: string;
       otherBranchesNo: string;
+      roundingMethod: string;
+      roundingMethodValue: string;
+      internalAdvisoryThreshold: string;
+      internalAdvisoryThresholdValue: string;
       minimumWage: string;
       wageCeiling: string;
+      otherBranchesRates: string;
       source: string;
     };
   };

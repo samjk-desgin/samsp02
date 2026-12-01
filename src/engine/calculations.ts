@@ -62,6 +62,36 @@ export function formatSignedDisplayAmount(
   return `${prefix}${formatDisplayNumber(rounded, fractionDigits)} ${suffix}`;
 }
 
+export function getContributionDisplayDecimals(
+  result: ContributionCalculationResult
+): 2 | 3 {
+  const valuesToCheck = [
+    result.monthlyInsuredWageJOD,
+    roundToCurrency(result.monthlyInsuredWageJOD * 12),
+    result.monthlyEmployeeContributionJOD,
+    result.monthlyEmployerContributionJOD,
+    result.monthlyTotalContributionJOD,
+    result.annualEmployeeContributionJOD,
+    result.annualEmployerContributionJOD,
+    result.annualTotalContributionJOD,
+  ];
+
+  const needsThreeDecimals = valuesToCheck.some(
+    (val) => Math.abs(roundToCurrency(val) - roundToDisplayDecimals(val, 2)) > 1e-6
+  );
+
+  return needsThreeDecimals ? 3 : 2;
+}
+
+export function formatJodAmount(
+  value: number,
+  language: 'ar' | 'en',
+  fractionDigits: 2 | 3 = 2
+): string {
+  const formatted = formatDisplayNumber(value, fractionDigits);
+  return language === 'ar' ? `${formatted} د.أ` : `${formatted} JOD`;
+}
+
 export function validateMonthlyWageInput(
   rawInput: string,
   rules: ContributionRuleSet = ACTIVE_CONTRIBUTION_RULES

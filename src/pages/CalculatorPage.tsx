@@ -2,9 +2,11 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  BookOpenCheck,
   Calculator,
   Eraser,
   ExternalLink,
+  Info,
   RotateCcw,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -13,6 +15,9 @@ import { ACTIVE_CONTRIBUTION_RULES } from '../config/socialSecurityRules';
 import { useLanguage } from '../context/LanguageContext';
 import {
   calculateContributions,
+  formatJodAmount,
+  getContributionDisplayDecimals,
+  roundToCurrency,
   validateMonthlyWageInput,
 } from '../engine/calculations';
 import { MembershipType, PageId } from '../types/socialSecurity';
@@ -22,7 +27,7 @@ interface CalculatorPageProps {
 }
 
 export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
-  const { t, dir, pickText, formatCurrency, formatPercent } = useLanguage();
+  const { t, dir, language, pickText, formatPercent } = useLanguage();
   const DirectionalArrow = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
   const [membershipType, setMembershipType] = useState<MembershipType>(
@@ -46,6 +51,21 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
     );
   }, [membershipType, validation]);
 
+  const displayDecimals = useMemo<2 | 3>(
+    () =>
+      calculationResult
+        ? getContributionDisplayDecimals(calculationResult)
+        : 2,
+    [calculationResult]
+  );
+
+  const formatAmount = (value: number) =>
+    formatJodAmount(value, language, displayDecimals);
+
+  const annualInsuredWageJOD = calculationResult
+    ? roundToCurrency(calculationResult.monthlyInsuredWageJOD * 12)
+    : 0;
+
   const handleClear = () => {
     setWageInput('');
   };
@@ -64,6 +84,9 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
     ACTIVE_CONTRIBUTION_RULES.voluntarySubscriberOldAgeDisabilityDeathRate
   );
 
+  const isMandatory =
+    calculationResult?.membershipType === MembershipType.MANDATORY_EMPLOYEE;
+
   return (
     <div className="space-y-8">
       {/* Page Header */}
@@ -79,6 +102,7 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
         </p>
       </div>
 
+      {/* Pre-Calculation Legal Scope Warning */}
       <DisclaimerBanner
         title={t.calculator.isolatedScopeWarningTitle}
         body={t.calculator.isolatedScopeWarningBody}
@@ -90,7 +114,7 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
         {/* Left / Start Column: Interactive Inputs */}
         <section
           aria-label={t.calculator.title}
-          className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-6 lg:col-span-5"
+          className="space-y-6 rounded-lg border border-[#DCE4EC] bg-white p-5 sm:p-6 lg:col-span-5"
         >
           {/* Membership Type Selector */}
           <div className="space-y-3">
@@ -110,17 +134,29 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                     type="button"
                     onClick={() => setMembershipType(type)}
                     aria-pressed={isSelected}
-                    className={`cursor-pointer rounded-md border p-4 text-start transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${
+                    className={`min-h-[44px] cursor-pointer rounded-md border p-4 text-start transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${
                       isSelected
                         ? 'border-[#176B87] bg-[#F2F7FA]'
                         : 'border-[#DCE4EC] bg-white hover:border-[#9BB0C4]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-[#10243A]">
-                        {opt.label}
+                      <span className="flex items-center gap-2 text-sm font-bold text-[#10243A]">
+                        <span
+                          aria-hidden="true"
+                          className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                            isSelected
+                              ? 'border-[#176B87] bg-[#176B87]'
+                              : 'border-[#9BB0C4] bg-white'
+                          }`}
+                        >
+                          {isSelected && (
+                            <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                          )}
+                        </span>
+                        <span>{opt.label}</span>
                       </span>
-                      <span className="font-numeric text-xs font-semibold text-[#176B87]">
+                      <span className="font-numeric shrink-0 text-xs font-semibold text-[#176B87]">
                         {type === MembershipType.MANDATORY_EMPLOYEE
                           ? mandatoryRateSummary
                           : voluntaryRateSummary}
@@ -161,7 +197,7 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                   ? 'wage-validation-error'
                   : 'wage-input-help'
               }
-              className={`font-numeric w-full min-h-[44px] rounded-md border px-3.5 py-2.5 text-base text-[#10243A] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${
+              className={`font-numeric min-h-[44px] w-full rounded-md border px-3.5 py-2.5 text-base text-[#10243A] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${
                 !validation.isValid
                   ? 'border-[#C93B3B] bg-[#FFF8F8]'
                   : 'border-[#CBD6E2] bg-white focus:border-[#176B87]'
@@ -180,7 +216,10 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                 role="alert"
                 className="flex items-start gap-2 rounded-md border border-[#F1C5C5] bg-[#FFF5F5] p-3 text-xs font-medium text-[#9E2424]"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <AlertCircle
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>{t.calculator.validationErrors[validation.errorCode]}</span>
               </div>
             )}
@@ -197,7 +236,7 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                   key={preset.value}
                   type="button"
                   onClick={() => setWageInput(preset.value)}
-                  className={`min-h-[36px] cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  className={`min-h-[40px] shrink-0 cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                     wageInput.trim() === preset.value
                       ? 'border-[#10243A] bg-[#10243A] text-white'
                       : 'border-[#DCE4EC] bg-[#F4F7FA] text-[#172B3A] hover:border-[#176B87] hover:bg-white'
@@ -212,11 +251,11 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
           {/* Actions Row */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF2F6] pt-4">
             <p className="text-xs text-[#5A6F82]">{t.common.privacyShortNotice}</p>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleClear}
-                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-xs font-semibold text-[#4B6073] whitespace-nowrap shrink-0 transition-colors hover:bg-[#F4F7FA] hover:text-[#10243A]"
+                className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#CBD6E2] bg-white px-4 py-2 text-xs font-semibold whitespace-nowrap text-[#4B6073] transition-colors hover:bg-[#F4F7FA] hover:text-[#10243A]"
               >
                 <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t.common.clear}</span>
@@ -224,7 +263,7 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md border border-[#CBD6E2] bg-[#F4F7FA] px-3.5 py-2 text-xs font-semibold text-[#10243A] whitespace-nowrap shrink-0 transition-colors hover:bg-white"
+                className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#CBD6E2] bg-[#F4F7FA] px-4 py-2 text-xs font-semibold whitespace-nowrap text-[#10243A] transition-colors hover:bg-white"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t.common.reset}</span>
@@ -233,13 +272,33 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
           </div>
         </section>
 
-        {/* Right / End Column: Breakdown, Explanations & Traceability */}
+        {/* Right / End Column: Breakdown, Explanations & Sources */}
         <section className="space-y-6 lg:col-span-7">
           <p className="rounded-md border border-[#DCE4EC] bg-white px-4 py-3 text-xs leading-relaxed text-[#4B6073]">
             {t.calculator.defaultWageNotice}
           </p>
+
           {calculationResult ? (
             <>
+              {/* Beside-Result Isolated Scope Warning */}
+              <div
+                role="note"
+                className="flex items-start gap-3 rounded-md border border-[#D8E5EE] bg-[#F2F7FA] p-4"
+              >
+                <Info
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#176B87]"
+                  aria-hidden="true"
+                />
+                <div className="space-y-1 text-xs leading-relaxed">
+                  <p className="font-bold text-[#10243A]">
+                    {t.calculator.resultScopeNoticeTitle}
+                  </p>
+                  <p className="text-[#4B6073]">
+                    {t.calculator.resultScopeNoticeBody}
+                  </p>
+                </div>
+              </div>
+
               {calculationResult.largeWageAdvisory && (
                 <DisclaimerBanner
                   title={t.calculator.largeWageAdvisoryTitle}
@@ -255,7 +314,7 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                     {t.calculator.monthlySummaryTitle}
                   </p>
                   <p className="font-numeric mt-2 text-2xl font-bold text-[#10243A]">
-                    {formatCurrency(calculationResult.monthlyTotalContributionJOD)}
+                    {formatAmount(calculationResult.monthlyTotalContributionJOD)}
                   </p>
                   <p className="mt-1 text-xs text-[#176B87]">
                     {t.common.illustrativeScopeLabel} ·{' '}
@@ -270,21 +329,88 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                     {t.calculator.annualSummaryTitle}
                   </p>
                   <p className="font-numeric mt-2 text-2xl font-bold text-[#20A58A]">
-                    {formatCurrency(calculationResult.annualTotalContributionJOD)}
+                    {formatAmount(calculationResult.annualTotalContributionJOD)}
                   </p>
                   <p className="mt-1 text-xs text-[#4B6073]">
                     {t.common.perYear} (12 ×{' '}
                     <span className="font-numeric">
-                      {formatCurrency(calculationResult.monthlyTotalContributionJOD)}
+                      {formatAmount(calculationResult.monthlyTotalContributionJOD)}
                     </span>
                     )
                   </p>
                 </div>
               </div>
 
+              {/* Entered Wage & Employee vs Employer Share Separation Strip */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-lg border border-[#DCE4EC] bg-white p-4">
+                  <p className="text-xs font-medium text-[#5A6F82]">
+                    {t.calculator.enteredWageCardTitle}
+                  </p>
+                  <p className="font-numeric mt-1.5 text-lg font-bold text-[#10243A]">
+                    {formatAmount(calculationResult.monthlyInsuredWageJOD)}
+                  </p>
+                  <p className="font-numeric mt-1 text-xs text-[#5A6F82]">
+                    {formatAmount(annualInsuredWageJOD)} · {t.common.perYear}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-[#DCE4EC] bg-white p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-[#5A6F82]">
+                      {isMandatory
+                        ? t.calculator.employeeShareCardTitle
+                        : t.calculator.voluntaryShareCardTitle}
+                    </p>
+                    <span className="font-numeric text-xs font-semibold text-[#176B87]">
+                      {formatPercent(calculationResult.employeeRate)}
+                    </span>
+                  </div>
+                  <p className="font-numeric mt-1.5 text-lg font-bold text-[#10243A]">
+                    {formatAmount(
+                      calculationResult.monthlyEmployeeContributionJOD
+                    )}
+                  </p>
+                  <p className="font-numeric mt-1 text-xs text-[#5A6F82]">
+                    {formatAmount(
+                      calculationResult.annualEmployeeContributionJOD
+                    )}{' '}
+                    · {t.common.perYear}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-[#DCE4EC] bg-white p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-[#5A6F82]">
+                      {t.calculator.employerShareCardTitle}
+                    </p>
+                    <span className="font-numeric text-xs font-semibold text-[#176B87]">
+                      {formatPercent(calculationResult.employerRate)}
+                    </span>
+                  </div>
+                  <p className="font-numeric mt-1.5 text-lg font-bold text-[#10243A]">
+                    {formatAmount(
+                      calculationResult.monthlyEmployerContributionJOD
+                    )}
+                  </p>
+                  <p className="mt-1 text-xs text-[#5A6F82]">
+                    {isMandatory ? (
+                      <span className="font-numeric">
+                        {formatAmount(
+                          calculationResult.annualEmployerContributionJOD
+                        )}{' '}
+                        · {t.common.perYear}
+                      </span>
+                    ) : (
+                      t.calculator.noEmployerShareLabel
+                    )}
+                  </p>
+                </div>
+              </div>
+
               {/* Detailed Table */}
               <div className="overflow-hidden rounded-lg border border-[#DCE4EC] bg-white">
-                <div className="border-b border-[#DCE4EC] px-6 py-4">
+                <div className="border-b border-[#DCE4EC] px-5 py-4 sm:px-6">
                   <h2 className="text-base font-bold text-[#10243A]">
                     {t.calculator.resultsHeading}
                   </h2>
@@ -293,71 +419,70 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                   <table className="w-full text-start text-sm">
                     <thead>
                       <tr className="border-b border-[#DCE4EC] bg-[#F4F7FA] text-xs font-semibold text-[#4B6073]">
-                        <th className="px-5 py-3 text-start">
+                        <th className="px-4 py-3 text-start sm:px-5">
                           {t.calculator.tableHeaders.component}
                         </th>
-                        <th className="px-4 py-3 text-end">
+                        <th className="px-3 py-3 text-end sm:px-4">
                           {t.calculator.tableHeaders.rate}
                         </th>
-                        <th className="px-4 py-3 text-end">
+                        <th className="px-3 py-3 text-end sm:px-4">
                           {t.calculator.tableHeaders.monthlyAmount}
                         </th>
-                        <th className="px-5 py-3 text-end">
+                        <th className="px-4 py-3 text-end sm:px-5">
                           {t.calculator.tableHeaders.annualAmount}
                         </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#EEF2F6]">
                       <tr>
-                        <td className="px-5 py-3.5 font-medium text-[#172B3A]">
+                        <td className="px-4 py-3.5 font-medium text-[#172B3A] sm:px-5">
                           {t.calculator.rows.insuredWageBase}
                         </td>
-                        <td className="font-numeric px-4 py-3.5 text-end text-[#5A6F82]">
+                        <td className="font-numeric px-3 py-3.5 text-end text-[#5A6F82] sm:px-4">
                           —
                         </td>
-                        <td className="font-numeric px-4 py-3.5 text-end font-semibold text-[#10243A]">
-                          {formatCurrency(calculationResult.monthlyInsuredWageJOD)}
+                        <td className="font-numeric px-3 py-3.5 text-end font-semibold text-[#10243A] sm:px-4">
+                          {formatAmount(calculationResult.monthlyInsuredWageJOD)}
                         </td>
-                        <td className="font-numeric px-5 py-3.5 text-end text-[#4B6073]">
-                          {formatCurrency(calculationResult.monthlyInsuredWageJOD * 12)}
+                        <td className="font-numeric px-4 py-3.5 text-end text-[#4B6073] sm:px-5">
+                          {formatAmount(annualInsuredWageJOD)}
                         </td>
                       </tr>
 
-                      {calculationResult.membershipType ===
-                      MembershipType.MANDATORY_EMPLOYEE ? (
+                      {isMandatory ? (
                         <>
                           <tr>
-                            <td className="px-5 py-3.5 text-[#172B3A]">
+                            <td className="px-4 py-3.5 text-[#172B3A] sm:px-5">
                               {t.calculator.rows.employeeShare}
                             </td>
-                            <td className="font-numeric px-4 py-3.5 text-end text-[#176B87]">
+                            <td className="font-numeric px-3 py-3.5 text-end text-[#176B87] sm:px-4">
                               {formatPercent(calculationResult.employeeRate)}
                             </td>
-                            <td className="font-numeric px-4 py-3.5 text-end font-semibold text-[#10243A]">
-                              {formatCurrency(
+                            <td className="font-numeric px-3 py-3.5 text-end font-semibold text-[#10243A] sm:px-4">
+                              {formatAmount(
                                 calculationResult.monthlyEmployeeContributionJOD
                               )}
                             </td>
-                            <td className="font-numeric px-5 py-3.5 text-end text-[#4B6073]">
-                              {formatCurrency(
+                            <td className="font-numeric px-4 py-3.5 text-end text-[#4B6073] sm:px-5">
+                              {formatAmount(
                                 calculationResult.annualEmployeeContributionJOD
                               )}
                             </td>
                           </tr>
                           <tr>
-                            <td className="px-5 py-3.5 text-[#172B3A]">
+                            <td className="px-4 py-3.5 text-[#172B3A] sm:px-5">
                               {t.calculator.rows.employerShare}
                             </td>
-                            <td className="font-numeric px-4 py-3.5 text-end text-[#176B87]">
+                            <td className="font-numeric px-3 py-3.5 text-end text-[#176B87] sm:px-4">
                               {formatPercent(calculationResult.employerRate)}
                             </td>
-                            <td className="font-numeric px-4 py-3.5 text-end font-semibold text-[#10243A]">
-                              {formatCurrency(
+                            <td className="font-numeric px-3 py-3.5 text-end font-semibold text-[#10243A] sm:px-4">
+                              {formatAmount(
                                 calculationResult.monthlyEmployerContributionJOD
                               )}
                             </td>
-                            <td className="font-numeric px-5 py-3.5 text-end text-[#4B6073]">
-                              {formatCurrency(
+                            <td className="font-numeric px-4 py-3.5 text-end text-[#4B6073] sm:px-5">
+                              {formatAmount(
                                 calculationResult.annualEmployerContributionJOD
                               )}
                             </td>
@@ -365,19 +490,19 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                         </>
                       ) : (
                         <tr>
-                          <td className="px-5 py-3.5 text-[#172B3A]">
+                          <td className="px-4 py-3.5 text-[#172B3A] sm:px-5">
                             {t.calculator.rows.voluntaryShare}
                           </td>
-                          <td className="font-numeric px-4 py-3.5 text-end text-[#176B87]">
+                          <td className="font-numeric px-3 py-3.5 text-end text-[#176B87] sm:px-4">
                             {formatPercent(calculationResult.employeeRate)}
                           </td>
-                          <td className="font-numeric px-4 py-3.5 text-end font-semibold text-[#10243A]">
-                            {formatCurrency(
+                          <td className="font-numeric px-3 py-3.5 text-end font-semibold text-[#10243A] sm:px-4">
+                            {formatAmount(
                               calculationResult.monthlyEmployeeContributionJOD
                             )}
                           </td>
-                          <td className="font-numeric px-5 py-3.5 text-end text-[#4B6073]">
-                            {formatCurrency(
+                          <td className="font-numeric px-4 py-3.5 text-end text-[#4B6073] sm:px-5">
+                            {formatAmount(
                               calculationResult.annualEmployeeContributionJOD
                             )}
                           </td>
@@ -385,19 +510,19 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                       )}
 
                       <tr className="bg-[#F8FAFC] font-semibold">
-                        <td className="px-5 py-4 text-[#10243A]">
+                        <td className="px-4 py-4 text-[#10243A] sm:px-5">
                           {t.calculator.rows.totalIsolatedBranch}
                         </td>
-                        <td className="font-numeric px-4 py-4 text-end text-[#10243A]">
+                        <td className="font-numeric px-3 py-4 text-end text-[#10243A] sm:px-4">
                           {formatPercent(calculationResult.totalRate)}
                         </td>
-                        <td className="font-numeric px-4 py-4 text-end text-[#10243A]">
-                          {formatCurrency(
+                        <td className="font-numeric px-3 py-4 text-end text-[#10243A] sm:px-4">
+                          {formatAmount(
                             calculationResult.monthlyTotalContributionJOD
                           )}
                         </td>
-                        <td className="font-numeric px-5 py-4 text-end text-[#20A58A]">
-                          {formatCurrency(
+                        <td className="font-numeric px-4 py-4 text-end text-[#20A58A] sm:px-5">
+                          {formatAmount(
                             calculationResult.annualTotalContributionJOD
                           )}
                         </td>
@@ -405,10 +530,15 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                     </tbody>
                   </table>
                 </div>
+                <div className="border-t border-[#EEF2F6] bg-[#F8FAFC] px-5 py-3 text-xs text-[#5A6F82] sm:px-6">
+                  {displayDecimals === 3
+                    ? t.calculator.precisionNote3Decimals
+                    : t.calculator.precisionNote2Decimals}
+                </div>
               </div>
 
               {/* Step-by-Step Calculation Explanations */}
-              <div className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-4">
+              <div className="space-y-4 rounded-lg border border-[#DCE4EC] bg-white p-5 sm:p-6">
                 <div className="space-y-1">
                   <h2 className="text-base font-bold text-[#10243A]">
                     {t.calculator.calculationStepsTitle}
@@ -419,10 +549,9 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                 </div>
 
                 <div className="divide-y divide-[#EEF2F6] text-xs sm:text-sm">
-                  {calculationResult.membershipType ===
-                  MembershipType.MANDATORY_EMPLOYEE ? (
+                  {isMandatory ? (
                     <>
-                      <div className="py-3 space-y-1">
+                      <div className="space-y-1 py-3">
                         <p className="font-semibold text-[#10243A]">
                           {t.calculator.stepLabels.employeeTitle}
                         </p>
@@ -430,20 +559,22 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                           {t.calculator.stepLabels.employeeDesc}
                         </p>
                         <p className="font-numeric text-xs font-medium text-[#176B87]">
-                          {formatCurrency(calculationResult.monthlyInsuredWageJOD)} ×{' '}
-                          {formatPercent(calculationResult.employeeRate)} ={' '}
-                          {formatCurrency(
+                          {formatAmount(
+                            calculationResult.monthlyInsuredWageJOD
+                          )}{' '}
+                          × {formatPercent(calculationResult.employeeRate)} ={' '}
+                          {formatAmount(
                             calculationResult.monthlyEmployeeContributionJOD
                           )}{' '}
                           ({t.common.perMonth}) · × 12 ={' '}
-                          {formatCurrency(
+                          {formatAmount(
                             calculationResult.annualEmployeeContributionJOD
                           )}{' '}
                           ({t.common.perYear})
                         </p>
                       </div>
 
-                      <div className="py-3 space-y-1">
+                      <div className="space-y-1 py-3">
                         <p className="font-semibold text-[#10243A]">
                           {t.calculator.stepLabels.employerTitle}
                         </p>
@@ -451,13 +582,15 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                           {t.calculator.stepLabels.employerDesc}
                         </p>
                         <p className="font-numeric text-xs font-medium text-[#176B87]">
-                          {formatCurrency(calculationResult.monthlyInsuredWageJOD)} ×{' '}
-                          {formatPercent(calculationResult.employerRate)} ={' '}
-                          {formatCurrency(
+                          {formatAmount(
+                            calculationResult.monthlyInsuredWageJOD
+                          )}{' '}
+                          × {formatPercent(calculationResult.employerRate)} ={' '}
+                          {formatAmount(
                             calculationResult.monthlyEmployerContributionJOD
                           )}{' '}
                           ({t.common.perMonth}) · × 12 ={' '}
-                          {formatCurrency(
+                          {formatAmount(
                             calculationResult.annualEmployerContributionJOD
                           )}{' '}
                           ({t.common.perYear})
@@ -465,7 +598,7 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                       </div>
                     </>
                   ) : (
-                    <div className="py-3 space-y-1">
+                    <div className="space-y-1 py-3">
                       <p className="font-semibold text-[#10243A]">
                         {t.calculator.stepLabels.voluntaryTitle}
                       </p>
@@ -473,13 +606,13 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                         {t.calculator.stepLabels.voluntaryDesc}
                       </p>
                       <p className="font-numeric text-xs font-medium text-[#176B87]">
-                        {formatCurrency(calculationResult.monthlyInsuredWageJOD)} ×{' '}
+                        {formatAmount(calculationResult.monthlyInsuredWageJOD)} ×{' '}
                         {formatPercent(calculationResult.employeeRate)} ={' '}
-                        {formatCurrency(
+                        {formatAmount(
                           calculationResult.monthlyEmployeeContributionJOD
                         )}{' '}
                         ({t.common.perMonth}) · × 12 ={' '}
-                        {formatCurrency(
+                        {formatAmount(
                           calculationResult.annualEmployeeContributionJOD
                         )}{' '}
                         ({t.common.perYear})
@@ -487,22 +620,21 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                     </div>
                   )}
 
-                  <div className="pt-3 space-y-1">
+                  <div className="space-y-1 pt-3">
                     <p className="font-semibold text-[#10243A]">
                       {t.calculator.stepLabels.totalTitle}
                     </p>
                     <p className="text-xs text-[#4B6073]">
-                      {calculationResult.membershipType ===
-                      MembershipType.MANDATORY_EMPLOYEE
+                      {isMandatory
                         ? t.calculator.stepLabels.totalMandatoryDesc
                         : t.calculator.stepLabels.totalVoluntaryDesc}
                     </p>
                     <p className="font-numeric text-xs font-semibold text-[#20A58A]">
-                      {formatCurrency(
+                      {formatAmount(
                         calculationResult.monthlyTotalContributionJOD
                       )}{' '}
                       ({t.common.perMonth}) ·{' '}
-                      {formatCurrency(
+                      {formatAmount(
                         calculationResult.annualTotalContributionJOD
                       )}{' '}
                       ({t.common.perYear})
@@ -515,10 +647,13 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
                     <button
                       type="button"
                       onClick={() => onNavigate('planner')}
-                      className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 text-xs font-semibold text-[#176B87] transition-colors hover:text-[#10243A]"
+                      className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-semibold text-[#176B87] transition-colors hover:text-[#10243A]"
                     >
                       <span>{t.calculator.nextStepPlannerCta}</span>
-                      <DirectionalArrow className="h-3.5 w-3.5" aria-hidden="true" />
+                      <DirectionalArrow
+                        className="h-3.5 w-3.5"
+                        aria-hidden="true"
+                      />
                     </button>
                   </div>
                 )}
@@ -539,91 +674,162 @@ export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
             </div>
           )}
 
-          {/* Active Ruleset Metadata & Source Traceability */}
-          <div className="rounded-lg border border-[#DCE4EC] bg-white p-6">
-            <h2 className="text-sm font-bold text-[#10243A]">
-              {t.calculator.ruleInspectorTitle}
-            </h2>
-            <dl className="mt-4 divide-y divide-[#EEF2F6] text-xs sm:text-sm">
-              <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
-                <dt className="font-medium text-[#5A6F82]">
-                  {t.calculator.ruleInspectorFields.ruleId}
-                </dt>
-                <dd className="font-numeric font-medium text-[#10243A] sm:col-span-2">
-                  {ACTIVE_CONTRIBUTION_RULES.ruleId}
-                </dd>
+          {/* Sources & Calculation Methodology */}
+          <div className="space-y-5 rounded-lg border border-[#DCE4EC] bg-white p-5 sm:p-6">
+            <div className="space-y-2 border-b border-[#EEF2F6] pb-4">
+              <div className="flex items-center gap-2">
+                <BookOpenCheck
+                  className="h-4 w-4 shrink-0 text-[#176B87]"
+                  aria-hidden="true"
+                />
+                <h2 className="text-base font-bold text-[#10243A]">
+                  {t.calculator.ruleInspectorTitle}
+                </h2>
               </div>
-              <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
-                <dt className="font-medium text-[#5A6F82]">
-                  {t.calculator.ruleInspectorFields.effectiveDate}
-                </dt>
-                <dd className="font-numeric font-medium text-[#9A6700] sm:col-span-2">
-                  {ACTIVE_CONTRIBUTION_RULES.effectiveDate ??
-                    t.common.pendingVerificationLabel}
-                </dd>
-              </div>
-              <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
-                <dt className="font-medium text-[#5A6F82]">
-                  {t.calculator.ruleInspectorFields.scope}
-                </dt>
-                <dd className="text-[#172B3A] sm:col-span-2">
-                  {pickText(ACTIVE_CONTRIBUTION_RULES.branchScope)}
-                </dd>
-              </div>
-              <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
-                <dt className="font-medium text-[#5A6F82]">
-                  {t.calculator.ruleInspectorFields.otherBranches}
-                </dt>
-                <dd className="text-[#172B3A] sm:col-span-2">
-                  {t.calculator.ruleInspectorFields.otherBranchesNo}
-                </dd>
-              </div>
-              <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
-                <dt className="font-medium text-[#5A6F82]">
-                  {t.calculator.ruleInspectorFields.minimumWage}
-                </dt>
-                <dd className="font-medium text-[#9A6700] sm:col-span-2">
-                  {t.common.pendingVerificationLabel}
-                </dd>
-              </div>
-              <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
-                <dt className="font-medium text-[#5A6F82]">
-                  {t.calculator.ruleInspectorFields.wageCeiling}
-                </dt>
-                <dd className="font-medium text-[#9A6700] sm:col-span-2">
-                  {t.common.pendingVerificationLabel}
-                </dd>
-              </div>
-              <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
-                <dt className="font-medium text-[#5A6F82]">
-                  {t.calculator.ruleInspectorFields.source}
-                </dt>
-                <dd className="space-y-1 sm:col-span-2">
-                  {ACTIVE_CONTRIBUTION_RULES.sourceReference.url ? (
-                    <a
-                      href={ACTIVE_CONTRIBUTION_RULES.sourceReference.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-medium text-[#176B87] underline-offset-4 hover:underline"
-                    >
-                      <span>
-                        {pickText(ACTIVE_CONTRIBUTION_RULES.sourceReference.title)}
+              <p className="text-xs leading-relaxed text-[#4B6073]">
+                {t.calculator.methodologyNonOfficialNotice}
+              </p>
+            </div>
+
+            {/* Group 1: Active Isolated Parameters */}
+            <div className="space-y-2">
+              <h3 className="text-xs font-bold text-[#176B87]">
+                {t.calculator.methodologyVerifiedGroupTitle}
+              </h3>
+              <dl className="divide-y divide-[#EEF2F6] text-xs sm:text-sm">
+                <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
+                  <dt className="font-medium text-[#5A6F82]">
+                    {t.calculator.ruleInspectorFields.scope}
+                  </dt>
+                  <dd className="text-[#10243A] sm:col-span-2">
+                    {pickText(ACTIVE_CONTRIBUTION_RULES.branchScope)}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
+                  <dt className="font-medium text-[#5A6F82]">
+                    {t.calculator.ruleInspectorFields.appliedRates}
+                  </dt>
+                  <dd className="font-numeric font-medium text-[#10243A] sm:col-span-2">
+                    {mandatoryRateSummary} ({formatPercent(0.175)}) ·{' '}
+                    {voluntaryRateSummary}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
+                  <dt className="font-medium text-[#5A6F82]">
+                    {t.calculator.ruleInspectorFields.otherBranches}
+                  </dt>
+                  <dd className="text-[#172B3A] sm:col-span-2">
+                    {t.calculator.ruleInspectorFields.otherBranchesNo}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
+                  <dt className="font-medium text-[#5A6F82]">
+                    {t.calculator.ruleInspectorFields.roundingMethod}
+                  </dt>
+                  <dd className="text-[#172B3A] sm:col-span-2">
+                    {t.calculator.ruleInspectorFields.roundingMethodValue}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
+                  <dt className="font-medium text-[#5A6F82]">
+                    {t.calculator.ruleInspectorFields.internalAdvisoryThreshold}
+                  </dt>
+                  <dd className="text-[#172B3A] sm:col-span-2">
+                    {
+                      t.calculator.ruleInspectorFields
+                        .internalAdvisoryThresholdValue
+                    }
+                  </dd>
+                </div>
+                <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
+                  <dt className="font-medium text-[#5A6F82]">
+                    {t.calculator.ruleInspectorFields.ruleId}
+                  </dt>
+                  <dd className="font-numeric font-medium text-[#10243A] sm:col-span-2">
+                    {ACTIVE_CONTRIBUTION_RULES.ruleId}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
+                  <dt className="font-medium text-[#5A6F82]">
+                    {t.calculator.ruleInspectorFields.source}
+                  </dt>
+                  <dd className="space-y-1 sm:col-span-2">
+                    {ACTIVE_CONTRIBUTION_RULES.sourceReference.url ? (
+                      <a
+                        href={ACTIVE_CONTRIBUTION_RULES.sourceReference.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-medium text-[#176B87] underline-offset-4 hover:underline"
+                      >
+                        <span>
+                          {pickText(
+                            ACTIVE_CONTRIBUTION_RULES.sourceReference.title
+                          )}
+                        </span>
+                        <ExternalLink
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    ) : (
+                      <span className="font-medium text-[#10243A]">
+                        {pickText(
+                          ACTIVE_CONTRIBUTION_RULES.sourceReference.title
+                        )}
                       </span>
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    </a>
-                  ) : (
-                    <span className="font-medium text-[#10243A]">
-                      {pickText(ACTIVE_CONTRIBUTION_RULES.sourceReference.title)}
-                    </span>
-                  )}
-                  <p className="text-xs leading-relaxed text-[#4B6073]">
-                    {pickText(
-                      ACTIVE_CONTRIBUTION_RULES.sourceReference.articleOrSection
                     )}
-                  </p>
-                </dd>
-              </div>
-            </dl>
+                    <p className="text-xs leading-relaxed text-[#4B6073]">
+                      {pickText(
+                        ACTIVE_CONTRIBUTION_RULES.sourceReference
+                          .articleOrSection
+                      )}
+                    </p>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* Group 2: Items Pending Legal Verification */}
+            <div className="space-y-2 rounded-md border border-[#EFE2BE] bg-[#FFFDF7] p-4">
+              <h3 className="text-xs font-bold text-[#9A6700]">
+                {t.calculator.methodologyPendingGroupTitle}
+              </h3>
+              <dl className="divide-y divide-[#F5ECD2] text-xs sm:text-sm">
+                <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3">
+                  <dt className="font-medium text-[#5A6F82]">
+                    {t.calculator.ruleInspectorFields.effectiveDate}
+                  </dt>
+                  <dd className="font-medium text-[#9A6700] sm:col-span-2">
+                    {ACTIVE_CONTRIBUTION_RULES.effectiveDate ??
+                      t.common.pendingVerificationLabel}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3">
+                  <dt className="font-medium text-[#5A6F82]">
+                    {t.calculator.ruleInspectorFields.minimumWage}
+                  </dt>
+                  <dd className="font-medium text-[#9A6700] sm:col-span-2">
+                    {t.common.pendingVerificationLabel}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3">
+                  <dt className="font-medium text-[#5A6F82]">
+                    {t.calculator.ruleInspectorFields.wageCeiling}
+                  </dt>
+                  <dd className="font-medium text-[#9A6700] sm:col-span-2">
+                    {t.common.pendingVerificationLabel}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3">
+                  <dt className="font-medium text-[#5A6F82]">
+                    {t.calculator.ruleInspectorFields.otherBranchesRates}
+                  </dt>
+                  <dd className="font-medium text-[#9A6700] sm:col-span-2">
+                    {t.common.pendingVerificationLabel}
+                  </dd>
+                </div>
+              </dl>
+            </div>
           </div>
         </section>
       </div>

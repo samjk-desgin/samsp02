@@ -24,9 +24,18 @@ export function Footer({ onNavigate, onOpenKaviqBrand }: FooterProps) {
       <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-5 space-y-3">
-            <div className="text-xl font-bold tracking-tight text-white">
-              {t.meta.brandName}
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="text-xl font-bold tracking-tight text-white">
+                {t.meta.brandName}
+              </span>
+              <span className="text-xs font-semibold text-[#8CCDF5]">
+                · {t.meta.productEndorsement}
+              </span>
             </div>
+            <p className="text-xs font-medium text-[#8CCDF5]/90">
+              {t.meta.parentBrandName} · {t.meta.parentDescriptor} ·{' '}
+              <span dir="ltr">{t.meta.parentTagline}</span>
+            </p>
             <p className="max-w-md text-sm leading-relaxed text-[#CBD6E2]">
               {t.footer.description}
             </p>

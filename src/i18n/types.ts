@@ -20,7 +20,13 @@ export interface GuideArticle {
 
 export interface TranslationDictionary {
   meta: {
+    parentBrandName: string;
+    parentTagline: string;
+    parentDescriptor: string;
     brandName: string;
+    productDescriptor: string;
+    productEndorsement: string;
+    kaviqIdentityLink: string;
     currencyCode: string;
     currencyName: string;
     switchToLanguageLabel: string;

@@ -6,7 +6,13 @@ import {
 
 export const enDictionary: TranslationDictionary = {
   meta: {
+    parentBrandName: 'KAVIQ',
+    parentTagline: "Built for What's Next.",
+    parentDescriptor: 'Technology · Intelligence · Innovation',
     brandName: 'SOCIALYTICS',
+    productDescriptor: 'Social Security Services & Intelligence Platform',
+    productEndorsement: 'The First Product by KAVIQ',
+    kaviqIdentityLink: 'Brand Identity',
     currencyCode: 'JOD',
     currencyName: 'Jordanian Dinar',
     switchToLanguageLabel: 'العربية',

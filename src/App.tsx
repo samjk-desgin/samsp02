@@ -99,7 +99,11 @@ function AppShell() {
         {t.meta.skipToContent}
       </a>
 
-      <Header currentPage={currentPage} onNavigate={handleNavigate} />
+      <Header
+        currentPage={currentPage}
+        onNavigate={handleNavigate}
+        onOpenKaviqBrand={handleOpenKaviqBrand}
+      />
 
       <main
         id="main-content"

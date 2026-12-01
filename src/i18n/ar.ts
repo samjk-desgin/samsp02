@@ -6,7 +6,13 @@ import {
 
 export const arDictionary: TranslationDictionary = {
   meta: {
+    parentBrandName: 'KAVIQ',
+    parentTagline: "Built for What's Next.",
+    parentDescriptor: 'تقنية · ذكاء · ابتكار',
     brandName: 'SOCIALYTICS',
+    productDescriptor: 'منصة خدمات الضمان الاجتماعي والذكاء التأميني',
+    productEndorsement: 'المنتج الأول من KAVIQ',
+    kaviqIdentityLink: 'هوية KAVIQ',
     currencyCode: 'د.أ',
     currencyName: 'دينار أردني',
     switchToLanguageLabel: 'English',

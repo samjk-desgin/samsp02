@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   ArrowUpLeft, ArrowUpRight, BadgeCheck, BriefcaseBusiness, Calculator,
   CalendarClock, ChartNoAxesCombined, CircleHelp,
-  FileClock, HeartHandshake, RefreshCw, ShieldCheck, UserRound, Wallet,
+  ExternalLink, FileClock, HeartHandshake, RefreshCw, ShieldCheck, UserRound, Wallet,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { MembershipType, PageId, UserRole } from '../types/socialSecurity';
@@ -204,6 +204,23 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
         <div className="flex items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0F4F8] text-[#607286]"><ShieldCheck className="h-4 w-4" /></span>
           <div><h3 className="text-xs font-bold text-[#10243A]">{isAr ? 'خصوصيتك مهمة' : 'Privacy matters'}</h3><p className="mt-1 text-[11px] leading-5 text-[#718294]">{isAr ? 'لا تدخل الرقم الوطني أو بيانات الدخول الحكومية.' : 'Do not enter your national ID or government login credentials.'}</p></div>
+        </div>
+      </section>
+      <section className="space-y-4 rounded-2xl border border-[#DCE6EE] bg-white p-5 shadow-[0_4px_18px_rgba(16,36,58,0.035)] sm:p-6">
+        <div className="space-y-1">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'القنوات الرسمية' : 'OFFICIAL CHANNELS'}</p>
+          <h2 className="text-lg font-bold text-[#10243A]">{isAr ? 'أنجز معاملاتك من مصدرها الرسمي' : 'Use the official source for your transactions'}</h2>
+          <p className="text-xs leading-6 text-[#607286]">{isAr ? 'للاطلاع على بياناتك أو تنفيذ معاملة فعلية، انتقل إلى المؤسسة العامة للضمان الاجتماعي. SOCIVA لا تستقبل بيانات الدخول ولا تنفذ المعاملات نيابةً عنك.' : 'For personal records or real transactions, use the Social Security Corporation. SOCIVA does not collect your login details or submit transactions on your behalf.'}</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <a href="https://www.ssc.gov.jo/" target="_blank" rel="noreferrer" className="group flex min-h-[76px] items-center justify-between gap-3 rounded-xl border border-[#E0E7EF] bg-[#FBFDFF] p-4 transition-colors hover:border-[#A8C9DB] hover:bg-[#F4FAFD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">
+            <span><span className="block text-sm font-bold text-[#10243A]">{isAr ? 'موقع مؤسسة الضمان' : 'SSC official website'}</span><span className="mt-1 block text-[11px] text-[#718294]">{isAr ? 'الأخبار والتشريعات والخدمات' : 'News, legislation, and services'}</span></span>
+            <ExternalLink className="h-4 w-4 shrink-0 text-[#168BC5]" aria-hidden="true" />
+          </a>
+          <a href="https://eservices.ssc.gov.jo/external/login" target="_blank" rel="noreferrer" className="group flex min-h-[76px] items-center justify-between gap-3 rounded-xl border border-[#E0E7EF] bg-[#FBFDFF] p-4 transition-colors hover:border-[#A8C9DB] hover:bg-[#F4FAFD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">
+            <span><span className="block text-sm font-bold text-[#10243A]">{isAr ? 'بوابة الخدمات الإلكترونية' : 'E-services portal'}</span><span className="mt-1 block text-[11px] text-[#718294]">{isAr ? 'الدخول إلى الخدمات الرسمية' : 'Access official online services'}</span></span>
+            <ExternalLink className="h-4 w-4 shrink-0 text-[#168BC5]" aria-hidden="true" />
+          </a>
         </div>
       </section>
       <p className="text-center text-[11px] leading-5 text-[#8493A2]">{isAr ? 'SOCIVA منصة مساعدة مستقلة، وليست موقعاً رسمياً أو نظاماً متصلاً بقاعدة بيانات المؤسسة العامة للضمان الاجتماعي.' : 'SOCIVA is an independent assistance platform, not an official website or a system connected to the Social Security Corporation database.'}</p>

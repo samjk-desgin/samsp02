@@ -40,6 +40,9 @@ export function CalculatorPage({
     initialMembership
   );
   const [wageInput, setWageInput] = useState<string>(initialWage);
+  const [isDefaultWageUntouched, setIsDefaultWageUntouched] = useState<boolean>(
+    () => initialWage === '1000'
+  );
 
   const validation = useMemo(
     () => validateMonthlyWageInput(wageInput, ACTIVE_CONTRIBUTION_RULES),
@@ -74,11 +77,13 @@ export function CalculatorPage({
 
   const handleClear = () => {
     setWageInput('');
+    setIsDefaultWageUntouched(false);
   };
 
   const handleReset = () => {
     setMembershipType(MembershipType.MANDATORY_EMPLOYEE);
     setWageInput('1000');
+    setIsDefaultWageUntouched(true);
   };
 
   const mandatoryRateSummary = `${formatPercent(
@@ -195,7 +200,10 @@ export function CalculatorPage({
               type="text"
               inputMode="decimal"
               value={wageInput}
-              onChange={(e) => setWageInput(e.target.value)}
+              onChange={(e) => {
+                setWageInput(e.target.value);
+                setIsDefaultWageUntouched(false);
+              }}
               placeholder={t.calculator.wageInputPlaceholder}
               aria-invalid={!validation.isValid}
               aria-describedby={
@@ -241,7 +249,10 @@ export function CalculatorPage({
                 <button
                   key={preset.value}
                   type="button"
-                  onClick={() => setWageInput(preset.value)}
+                  onClick={() => {
+                    setWageInput(preset.value);
+                    setIsDefaultWageUntouched(false);
+                  }}
                   className={`min-h-[40px] shrink-0 cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                     wageInput.trim() === preset.value
                       ? 'border-[#10243A] bg-[#10243A] text-white'
@@ -280,9 +291,11 @@ export function CalculatorPage({
 
         {/* Right / End Column: Breakdown, Explanations & Sources */}
         <section className="space-y-6 lg:col-span-7">
-          <p className="rounded-md border border-[#DCE4EC] bg-white px-4 py-3 text-xs leading-relaxed text-[#4B6073]">
-            {t.calculator.defaultWageNotice}
-          </p>
+          {isDefaultWageUntouched && wageInput === '1000' && (
+            <p className="rounded-md border border-[#DCE4EC] bg-white px-4 py-3 text-xs leading-relaxed text-[#4B6073]">
+              {t.calculator.defaultWageNotice}
+            </p>
+          )}
 
           {calculationResult ? (
             <>

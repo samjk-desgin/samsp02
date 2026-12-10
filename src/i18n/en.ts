@@ -10,9 +10,9 @@ export const enDictionary: TranslationDictionary = {
     parentTagline: "Built for What's Next.",
     parentDescriptor: 'Technology · Intelligence · Innovation',
     brandName: 'SOCIVA',
-    productDescriptor: 'Social Security Services & Planning Platform',
+    productDescriptor: 'Jordan Social Security Services',
     productTagline: 'Your Social Security, Simplified.',
-    productEndorsement: 'The First Product by KAVIQ',
+    productEndorsement: 'by KAVIQ',
     kaviqIdentityLink: 'Brand Identity',
     currencyCode: 'JOD',
     currencyName: 'Jordanian Dinar',
@@ -21,11 +21,11 @@ export const enDictionary: TranslationDictionary = {
   },
   nav: {
     home: 'Home',
-    calculator: 'Contributions',
+    calculator: 'Calculator',
     eligibility: 'Eligibility',
     planner: 'Planner',
     guide: 'Guide',
-    about: 'About',
+    about: 'About Us',
   },
   common: {
     openMenu: 'Open navigation menu',
@@ -44,30 +44,35 @@ export const enDictionary: TranslationDictionary = {
     clear: 'Clear',
     calculate: 'Calculate',
     evaluatingStatus: 'Updating evaluation...',
-    fictionalDataNotice: 'Preliminary planning tool for test data only — do not enter National ID numbers or government credentials.',
-    disclaimerTitle: 'Methodological & Legal Disclaimer',
+    fictionalDataNotice: 'Helper tool for test data only — do not enter National ID numbers or government credentials.',
+    disclaimerTitle: 'Legal & Methodological Notice',
     disclaimerBody:
-      'All outputs displayed by SOCIVA are preliminary, informational calculations for educational and personal planning purposes only. They do not constitute official pension decisions or a live connection to the Social Security Corporation.',
+      'All outputs displayed by SOCIVA are preliminary, illustrative calculations for individuals in Jordan. They do not represent official decisions or a live connection to the Social Security Corporation (SSC).',
     privacyShortNotice: 'Never enter National IDs or government login credentials.',
   },
   home: {
-    kicker: 'Social Security Services & Planning Platform',
-    heroTitle: 'Understand your contributions and plan your social security path with clarity',
+    kicker: 'Jordan Social Security Services',
+    heroTitle: 'Understand your contributions and retirement options with clarity',
     heroSubtitle:
-      'SOCIVA equips mandatory employees and voluntary subscribers in Jordan with transparent contribution breakdowns, preliminary eligibility checks, and scenario comparisons—clearly separating isolated branch math from rules pending formal legal verification.',
+      'SOCIVA helps mandatory employees and voluntary subscribers in Jordan calculate Old-Age, Disability & Death branch contributions, review preliminary eligibility prerequisites, compare future scenarios, and read simplified guidance.',
     primaryCta: 'Open Contribution Calculator',
-    secondaryCta: 'Explore the Guide',
-    heroImageAlt: 'Contemporary white limestone institutional building in Amman, Jordan in clear morning light',
-    heroCaption: 'Independent planning architecture structured around Jordanian Social Security Law No. (1) of 2014.',
+    secondaryCta: 'Check Preliminary Eligibility',
+    quickCalcTitle: 'Quick OADD Contribution Preview',
+    quickCalcSubtitle:
+      'Enter a monthly wage in JOD to preview isolated Old-Age, Disability & Death branch amounts.',
+    quickCalcScopeNote:
+      'Rates (6.5% / 11% / 17.5%) apply to the Old-Age, Disability & Death branch only—not total Social Security deductions.',
+    quickCalcOpenFullCta: 'Open full details in Calculator',
+    quickCalcEligibilityCta: 'Check preliminary eligibility',
     methodologyStrip: [
-      { label: 'Reporting Currency', value: 'Jordanian Dinar (JOD)' },
-      { label: 'Supported Coverage Tracks', value: 'Mandatory & Voluntary' },
-      { label: 'Isolated Calculation Scope', value: 'Old-Age, Disability & Death Branch' },
-      { label: 'Privacy Guarantee', value: 'Test inputs only · No National IDs' },
+      { label: 'Target Audience', value: 'Mandatory Employees & Voluntary Subscribers' },
+      { label: 'Currency', value: 'Jordanian Dinar (JOD)' },
+      { label: 'Calculation Scope', value: 'Old-Age, Disability & Death Branch Only' },
+      { label: 'Independence & Privacy', value: 'Independent Helper · No National IDs' },
     ],
-    servicesHeading: 'Core Platform Capabilities',
+    servicesHeading: 'Individual Social Security Services',
     servicesSubheading:
-      'Each workspace isolates a specific insurance planning question with traceable assumptions and official citations.',
+      'Choose the tool you need to understand your contributions, preliminary retirement rules, future scenarios, or official procedures.',
     services: [
       {
         page: 'calculator',
@@ -75,51 +80,51 @@ export const enDictionary: TranslationDictionary = {
         title: 'Contribution Calculator',
         description:
           'Compute isolated monthly and annual Old-Age, Disability & Death branch contributions in JOD for mandatory employees (6.5% / 11%) and voluntary subscribers (17.5%).',
-        actionLabel: 'Launch Calculator',
+        actionLabel: 'Open Calculator',
       },
       {
         page: 'eligibility',
         index: '02',
-        title: 'Preliminary Retirement Eligibility',
+        title: 'Preliminary Eligibility Check',
         description:
-          'Check core prerequisite inputs—age, gender track, membership type, and contribution months—while flagging unverified statutory thresholds transparently.',
-        actionLabel: 'Run Preliminary Check',
+          'Review age, contribution months, and coverage history to understand retirement rules, with clear notice that results are preliminary and not official decisions.',
+        actionLabel: 'Start Preliminary Check',
       },
       {
         page: 'planner',
         index: '03',
-        title: 'Retirement Scenario Planner',
+        title: 'Retirement Planner',
         description:
-          'Compare two hypothetical retirement dates and wage trajectories side by side to quantify added contribution duration and cumulative branch outlays.',
-        actionLabel: 'Compare Scenarios',
+          'Compare illustrative retirement dates and wage paths to see how added months affect cumulative branch contributions—without showing estimates as official pensions.',
+        actionLabel: 'Open Retirement Planner',
       },
       {
         page: 'guide',
         index: '04',
         title: 'Social Security Guide',
         description:
-          'Clear bilingual explanations covering mandatory and voluntary coverage, contributions, retirement benefits, early and old-age retirement, and disability/death protection.',
+          'Clear bilingual explanations of coverage, contributions, retirement benefits, procedures, and official SSC services with links to official sources.',
         actionLabel: 'Read the Guide',
       },
     ],
-    trustHeading: 'Epistemic & Privacy Standards',
+    trustHeading: 'Built for Legal Clarity & User Privacy',
     trustPoints: [
       {
-        title: 'Isolated Branch Discipline',
-        body: 'Old-Age, Disability & Death rates are presented strictly as an isolated illustrative branch calculation and never misrepresented as the full multi-branch statutory total.',
+        title: 'Isolated Branch Scope Only',
+        body: 'Old-Age, Disability & Death rates (6.5%, 11%, 17.5%) are clearly presented in isolation and never portrayed as the full multi-branch statutory deduction total.',
       },
       {
-        title: 'Zero Fabricated Legal Thresholds',
-        body: 'Unverified wage ceilings, minimum wages, or amendment-specific retirement thresholds are explicitly labeled "Pending legal verification" rather than guessed.',
+        title: 'No Invented Legal Thresholds',
+        body: 'Unverified wage minimums, ceilings, or statutory retirement limits are openly marked "Pending legal verification" instead of being guessed.',
       },
       {
-        title: 'Privacy-First Test Architecture',
-        body: 'All calculations execute client-side on fictional or user-supplied test inputs without requesting National ID numbers or external government credentials.',
+        title: 'Independent & Private',
+        body: 'SOCIVA is an independent helper project for individuals—not an official SSC system. Inputs run locally in your browser with zero National IDs requested.',
       },
     ],
   },
   calculator: {
-    kicker: 'Feature 01 · Contribution Modeling',
+    kicker: 'Service 01 · Contribution Calculator',
     title: 'Contribution Calculator',
     subtitle:
       'Calculate monthly and annual contributions strictly for the Old-Age, Disability & Death (OADD) insurance branch based on monthly insured wage in Jordanian Dinars (JOD).',
@@ -140,7 +145,7 @@ export const enDictionary: TranslationDictionary = {
       'Enter the monthly salary subject to social security deductions (statutory minimum and ceiling schedules are pending verification). Results update automatically.',
     defaultWageNotice:
       'The displayed amount is a sample value for demonstration. Enter your monthly wage to calculate illustrative contributions.',
-    samplePresetsLabel: 'Fictional test presets:',
+    samplePresetsLabel: 'Sample test values:',
     samplePresets: [
       { label: '500 JOD', value: '500' },
       { label: '1,000 JOD', value: '1000' },
@@ -156,7 +161,7 @@ export const enDictionary: TranslationDictionary = {
     },
     largeWageAdvisoryTitle: 'High-Wage & Statutory Ceiling Advisory',
     largeWageAdvisoryBody:
-      'Your entered wage exceeds the 3,000 JOD UI advisory cue—an informational notice only, NOT a statutory wage limit. Under Jordanian Social Security Law, insurable wages are subject to periodic inflation-indexed ceilings; because the exact current ceiling is marked as Pending legal verification in this MVP, no artificial cap has been applied.',
+      'Your entered wage exceeds the 3,000 JOD UI advisory cue—an informational notice only, NOT a statutory wage limit. Under Jordanian Social Security Law, insurable wages are subject to periodic inflation-indexed ceilings; because the exact current ceiling is marked as Pending legal verification in this tool, no artificial cap has been applied.',
     isolatedScopeWarningTitle: 'Scope Notice: Old-Age, Disability & Death (OADD) Branch Only (Isolated Illustrative Calculation)',
     isolatedScopeWarningBody:
       'These rates (6.5% employee, 11% employer, 17.5% voluntary) represent the isolated Old-Age, Disability, and Death branch only. They must not be interpreted as the total social security contribution across all branches (such as Work Injuries, Maternity, or Unemployment).',
@@ -192,7 +197,7 @@ export const enDictionary: TranslationDictionary = {
     },
     calculationStepsTitle: 'Step-by-Step Calculation Explanation',
     calculationStepsSubtitle:
-      'Each line item below is derived directly from your insured wage and the centralized rule parameters:',
+      'Each line item below is derived directly from your insured wage using the isolated OADD branch rates:',
     stepLabels: {
       employeeTitle: 'Employee Share Calculation',
       employeeDesc: 'Multiply the monthly insured wage by the isolated employee rate, then multiply by 12 months for the annual figure.',
@@ -211,7 +216,7 @@ export const enDictionary: TranslationDictionary = {
     methodologyVerifiedGroupTitle: '1. Active App Parameters (Isolated OADD Branch Model)',
     methodologyPendingGroupTitle: '2. Items Pending Legal Verification (Not Applied or Assumed)',
     ruleInspectorFields: {
-      ruleId: 'Rule Identifier',
+      ruleId: 'Reference Rule ID',
       effectiveDate: 'Effective Date & Exact Article',
       scope: 'Covered Insurance Branch',
       appliedRates: 'Applied Branch Rates',
@@ -228,13 +233,13 @@ export const enDictionary: TranslationDictionary = {
     },
   },
   eligibility: {
-    kicker: 'Feature 02 · Preliminary Assessment',
-    title: 'Preliminary Retirement Eligibility Assessment',
+    kicker: 'Service 02 · Preliminary Eligibility Check',
+    title: 'Preliminary Retirement Eligibility Check',
     subtitle:
-      'Enter minimal test inputs to verify prerequisite completeness and review relevant legal conditions. Any unverified statutory threshold is explicitly displayed as "Pending legal verification".',
+      'Enter minimal test inputs to understand retirement conditions and check prerequisite completeness. The result shown is preliminary and NOT an official decision.',
     privacyBanner:
-      'Privacy Notice: This assessment never asks for National ID numbers, employer IDs, or personal login credentials.',
-    formTitle: 'Preliminary Assessment Inputs',
+      'Privacy Notice: This check never asks for National ID numbers, employer IDs, or personal login credentials.',
+    formTitle: 'Preliminary Check Inputs',
     sampleDataNotice:
       'Pre-filled inputs are fictional, editable test sample data (not real personal records). Modify or clear any field and run the check.',
     pendingSubmitNotice:
@@ -275,21 +280,21 @@ export const enDictionary: TranslationDictionary = {
     statusLabels: {
       incomplete_input: 'Incomplete or invalid test inputs',
       preliminary_records_complete_pending_legal:
-        'Preliminary Inputs Complete — Final Statutory Adjudication Pending Legal Verification',
+        'Preliminary Inputs Complete — Not an Official Decision (Pending Legal Verification)',
       missing_basic_prerequisites: 'Missing Basic Prerequisites Identified',
     },
-    resultsTitle: 'Preliminary Assessment Summary',
-    resultExplanationTitle: 'Explanation of Assessment Result',
+    resultsTitle: 'Preliminary Check Result (Not an Official Decision)',
+    resultExplanationTitle: 'Explanation of Preliminary Result',
     computedAgeLabel: 'Calculated Age at Evaluation',
     recordedMonthsLabel: 'Recorded Contribution Duration',
-    satisfiedConditionsTitle: 'Completed and Validated Assessment Inputs',
+    satisfiedConditionsTitle: 'Completed and Validated Inputs',
     satisfiedConditionsNote:
-      'Completing age, gender, and contribution-month inputs only confirms input readiness for preliminary review and does not mean statutory retirement eligibility conditions are legally met.',
+      'Completing age, gender, and contribution-month inputs only confirms input readiness for preliminary review and does not mean statutory retirement eligibility is legally met.',
     noSatisfiedConditions: 'No completed and validated inputs yet while awaiting valid entries.',
     unsatisfiedConditionsTitle: 'Conditions Not Satisfied',
     noUnsatisfiedConditions: 'No invalid or unsatisfied baseline conditions detected in your inputs.',
     missingRequirementsTitle: 'Missing Information & Prerequisite Gaps',
-    noMissingPrerequisites: 'All core test inputs are complete. Final legal entitlement depends on verified statutory thresholds and active amendments.',
+    noMissingPrerequisites: 'All core test inputs are complete. Final legal entitlement requires official verification with the Social Security Corporation.',
     conditionsTableTitle: 'Applicable Legal Conditions Checklist',
     conditionOutcomeLabels: {
       met_preliminary: 'Recorded (Preliminary)',
@@ -301,12 +306,12 @@ export const enDictionary: TranslationDictionary = {
     nextStepPlannerCta: 'Open Retirement Planner',
   },
   planner: {
-    kicker: 'Feature 03 · Scenario Comparison',
+    kicker: 'Service 03 · Retirement Planner',
     title: 'Retirement Planner',
     subtitle:
-      'Compare two or three hypothetical retirement dates and insured wage assumptions to understand how additional months and wage levels alter cumulative Old-Age, Disability & Death (OADD) branch contributions.',
+      'Explore and compare two or three illustrative retirement dates and monthly wage assumptions to understand future options and cumulative Old-Age, Disability & Death (OADD) branch contributions.',
     notOfficialDecisionWarning:
-      'Planning Tool Notice: Scenarios are hypothetical comparisons and NOT official pension decisions. Official monthly pension amounts remain marked "Pending legal verification" until verified statutory accrual formulas and ceilings are connected.',
+      'Important Notice: Scenarios are illustrative comparisons to help you understand your future options and are NOT official pension amounts or decisions. Official monthly pensions remain marked "Pending legal verification".',
     sampleAssumptionsNotice:
       'Editable Sample Assumptions: All pre-loaded scenarios, wages, dates, and growth percentages are fictional test assumptions—not real records—and can be freely edited or cleared.',
     scenarioALabel: 'Scenario A',
@@ -347,7 +352,7 @@ export const enDictionary: TranslationDictionary = {
     },
     loadPresetComparison: 'Reset to Default Comparison',
     resultsHeading: 'Side-by-Side Scenario Comparison',
-    comparisonMatrixTitle: 'Quantitative Comparison Matrix (Isolated OADD Branch)',
+    comparisonMatrixTitle: 'Illustrative Scenario Comparison (Isolated OADD Branch)',
     comparisonExplanationTitle: 'Explanation of Differences (Scenario B vs. Scenario A)',
     metrics: {
       additionalMonths: 'Additional Contribution Months',
@@ -361,7 +366,7 @@ export const enDictionary: TranslationDictionary = {
       estimatedMonthlyPension: 'Estimated Official Monthly Pension',
     },
     differenceColumn: 'Difference (B − A)',
-    factorExplanationsTitle: 'How Your Inputs Shape Retirement Outcomes',
+    factorExplanationsTitle: 'How Your Inputs Shape Future Options',
     factorExplanations: [
       {
         title: 'Impact of Retirement Date & Contribution Duration',
@@ -378,10 +383,10 @@ export const enDictionary: TranslationDictionary = {
     ],
   },
   guide: {
-    kicker: 'Feature 04 · Educational Reference',
+    kicker: 'Service 04 · Social Security Guide',
     title: 'Jordanian Social Security Guide',
     subtitle:
-      'Accessible bilingual explanations of core coverage tracks, contributions, retirement types, and disability/death protection grounded in Social Security Law No. (1) of 2014.',
+      'Simplified bilingual guide to rights, benefits, procedures, and services under Jordanian Social Security Law No. (1) of 2014, with references to official sources.',
     searchPlaceholder: 'Search guide topics...',
     allCategoriesLabel: 'All Topics',
     categories: {
@@ -389,11 +394,12 @@ export const enDictionary: TranslationDictionary = {
       contributions: 'Contributions',
       retirement: 'Retirement',
       protection: 'Protection & Risk',
+      procedures: 'Services & Procedures',
     },
     emptySearch: 'No guide articles match your current filter or search query.',
     clearFilters: 'Clear search & show all topics',
     legalNotePrefix: 'Legal Note:',
-    generalPortalNote: 'General SSC portal (exact statutory article link pending verification)',
+    generalPortalNote: 'Official Social Security Corporation Portal (ssc.gov.jo)',
     articles: [
       {
         id: 'mandatory-coverage',
@@ -455,7 +461,7 @@ export const enDictionary: TranslationDictionary = {
           'Where minimum pension tenure is not achieved at retirement age, lump-sum provisions may apply.',
         ],
         legalNote:
-          'Exact pension payout calculations require verified statutory formulas and ceilings, marked Pending legal verification in this MVP.',
+          'Exact pension payout calculations require verified statutory formulas and ceilings, marked Pending legal verification in SOCIVA.',
         sourceTitle: 'SSC — Insurance Benefits Overview',
         sourceUrl: 'https://www.ssc.gov.jo',
       },
@@ -507,67 +513,66 @@ export const enDictionary: TranslationDictionary = {
         sourceTitle: 'Social Security Law — Old-Age, Disability & Death Branch',
         sourceUrl: 'https://www.ssc.gov.jo',
       },
+      {
+        id: 'official-procedures-services',
+        category: 'procedures',
+        title: 'Official Procedures & Individual Services',
+        summary:
+          'Formal account reviews, contribution history statements, voluntary enrollment requests, and retirement benefit claims are handled directly through the Social Security Corporation.',
+        keyPoints: [
+          'Review official registered wage and contribution statements or file employment coverage inquiries via the SSC e-services portal.',
+          'Submit voluntary subscription enrollment, wage adjustments, and monthly payments through approved SSC channels.',
+          'Apply for retirement pensions, lump-sum settlements, maternity, or unemployment benefits through the official SSC portal or branches.',
+        ],
+        legalNote:
+          'Required documents, filing steps, and deadlines follow official SSC administrative procedures published on ssc.gov.jo.',
+        sourceTitle: 'Social Security Corporation — Individual E-Services',
+        sourceUrl: 'https://www.ssc.gov.jo',
+      },
     ],
   },
   about: {
-    kicker: 'About SOCIVA · Architecture & Governance',
-    title: 'About SOCIVA',
+    kicker: 'About Us · SOCIVA',
+    title: 'About Us',
     subtitle:
-      'Social Security Services & Planning Platform — a bilingual academic and civic-tech MVP by KAVIQ built to simplify Jordanian Social Security calculations, rights, and retirement planning.',
-    missionTitle: 'Institutional Purpose',
+      'SOCIVA — an independent helper project by KAVIQ for individuals in Jordan (mandatory employees and voluntary subscribers), designed to simplify Social Security calculations and rights without acting as an official SSC system.',
+    missionTitle: 'Project Goal & Independence',
     missionParagraphs: [
-      'SOCIVA helps mandatory employees and voluntary subscribers in Jordan understand how social security contributions work, inspect the scope of insurance branches, and test hypothetical career scenarios before making financial decisions.',
-      'Designed with strict legal discipline, all rates and rules live in a centralized, versioned configuration module with explicit effective dates and official source links. Unverified legal ceilings or amendment thresholds are marked Pending legal verification instead of being guessed.',
+      'SOCIVA exists to help mandatory employees and voluntary subscribers in Jordan understand how Old-Age, Disability & Death branch contributions are calculated, review preliminary retirement prerequisites, and explore future contribution scenarios in plain Arabic and English.',
+      'SOCIVA is strictly an independent individual helper project. It is NOT an official system affiliated with the Social Security Corporation (SSC), has no live connection to SSC databases or electronic services, and never issues binding legal or pension determinations.',
     ],
-    privacyTitle: 'Data Integrity & Privacy Charter',
+    scopeTitle: 'Who It Serves & Service Scope',
+    scopeItems: [
+      'Built specifically for individual employees (mandatory coverage) and voluntary subscribers in Jordan.',
+      'Contribution calculations cover only the isolated Old-Age, Disability & Death branch (6.5% employee, 11.0% employer, 17.5% voluntary) and exclude Work Injuries, Maternity, and Unemployment branches.',
+      'Unverified statutory wage ceilings, minimums, exact retirement age/month thresholds, and pension payout formulas are clearly marked "Pending legal verification".',
+    ],
+    privacyTitle: 'Privacy & Data Boundaries',
     privacyItems: [
-      'Never requests National ID numbers, social security numbers, or government portal credentials.',
-      'Designed strictly for fictional or user-entered test inputs during planning.',
-      'Does not simulate or claim a live connection to the Social Security Corporation database.',
-      'Separates isolated illustrative branch rates from preliminary planning projections with prominent disclaimers.',
+      'Never requests National ID numbers, social security numbers, phone numbers, or government login passwords.',
+      'Runs locally in your browser using sample values or test figures you enter yourself.',
+      'Does not claim or simulate any live integration with Social Security Corporation databases.',
+      'Clearly separates illustrative planning figures from official SSC records and decisions.',
     ],
-    architectureTitle: 'Future Backend & Database Readiness',
-    architectureSubtitle:
-      'The calculation engine and typed DTOs are decoupled from the React UI to support future server-side expansion. The blueprint below reflects planned target infrastructure—not active live integrations:',
-    architectureDisclaimer:
-      'Transparency Notice: This MVP runs entirely in the client browser with TypeScript calculation modules. Backend services listed below are architectural targets and are not currently connected.',
-    architectureLayers: [
-      {
-        layer: 'Frontend Client & Pure Rules Engine',
-        technology: 'React 19 + TypeScript + Tailwind CSS',
-        purpose: 'Bilingual RTL/LTR interface, input validation, and isolated calculation logic.',
-        status: 'Active in Current MVP',
-      },
-      {
-        layer: 'Target Backend API Layer',
-        technology: 'Python / FastAPI (Typed REST Contracts)',
-        purpose: 'Server-side rule evaluation, audit logging, and authenticated API endpoints.',
-        status: 'Planned Target (Not Connected)',
-      },
-      {
-        layer: 'Target Relational Persistence',
-        technology: 'MySQL 8.x',
-        purpose: 'Versioned legislation schedules, user planning profiles, and historical rule audits.',
-        status: 'Planned Target (Not Connected)',
-      },
-      {
-        layer: 'Authorized Data Integration',
-        technology: 'Official SSC APIs / Verified Gazette Feeds',
-        purpose: 'Authorized synchronization of statutory wage ceilings, minimums, and benefit formulas.',
-        status: 'Requires Official Authorization',
-      },
+    officialSourcesTitle: 'Official Verification & Formal Services',
+    officialSourcesBody:
+      'To check your official contribution statement, confirm active statutory wage ceilings and retirement rules, or submit formal claims, please use the official Social Security Corporation portal directly.',
+    officialSourcesLinkLabel: 'Visit the Social Security Corporation Official Portal (ssc.gov.jo)',
+    pendingVerificationSummaryTitle: 'Items Clearly Marked "Pending Legal Verification"',
+    pendingVerificationItems: [
+      'Active statutory minimum insurable wage and inflation-indexed wage ceiling.',
+      'Exact statutory age, month counts, and transitional rules for early and old-age retirement.',
+      'Official monthly pension payout formulas and rates for other SSC branches.',
     ],
-    rulesAuditTitle: 'Active Ruleset Audit',
-    rulesAuditSubtitle: 'Live metadata read directly from the centralized socialSecurityRules configuration module:',
   },
   footer: {
     description:
-      'Bilingual digital platform for Jordanian Social Security awareness, contribution modeling, and individual retirement planning.',
-    navigationTitle: 'Platform Pages',
-    referencesTitle: 'Official References',
+      'Independent individual helper providing simplified Jordan Social Security contribution tools, preliminary checks, and guidance for employees and voluntary subscribers.',
+    navigationTitle: 'Services & Pages',
+    referencesTitle: 'Official Sources',
     officialPortalLink: 'Social Security Corporation Official Portal (ssc.gov.jo)',
     disclaimerNote:
-      'Educational & preliminary planning MVP — always verify final entitlements with the Social Security Corporation.',
-    copyright: '© 2026 SOCIVA · A KAVIQ Product. Academic & Prototype MVP.',
+      'Independent helper for individuals — not an official Social Security Corporation (SSC) system.',
+    copyright: '© 2026 SOCIVA · by KAVIQ.',
   },
 };

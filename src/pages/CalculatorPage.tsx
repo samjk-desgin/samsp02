@@ -24,16 +24,22 @@ import { MembershipType, PageId } from '../types/socialSecurity';
 
 interface CalculatorPageProps {
   onNavigate?: (page: PageId) => void;
+  initialMembership?: MembershipType;
+  initialWage?: string;
 }
 
-export function CalculatorPage({ onNavigate }: CalculatorPageProps) {
+export function CalculatorPage({
+  onNavigate,
+  initialMembership = MembershipType.MANDATORY_EMPLOYEE,
+  initialWage = '1000',
+}: CalculatorPageProps) {
   const { t, dir, language, pickText, formatPercent } = useLanguage();
   const DirectionalArrow = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
   const [membershipType, setMembershipType] = useState<MembershipType>(
-    MembershipType.MANDATORY_EMPLOYEE
+    initialMembership
   );
-  const [wageInput, setWageInput] = useState<string>('1000');
+  const [wageInput, setWageInput] = useState<string>(initialWage);
 
   const validation = useMemo(
     () => validateMonthlyWageInput(wageInput, ACTIVE_CONTRIBUTION_RULES),

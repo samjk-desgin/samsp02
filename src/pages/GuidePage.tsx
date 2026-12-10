@@ -12,6 +12,7 @@ const CATEGORY_TABS: CategoryFilter[] = [
   'contributions',
   'retirement',
   'protection',
+  'procedures',
 ];
 
 export function GuidePage() {

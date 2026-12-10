@@ -28,16 +28,12 @@ export function Footer({ onNavigate, onOpenKaviqBrand }: FooterProps) {
               <span className="text-xl font-bold tracking-tight text-white">
                 {t.meta.brandName}
               </span>
-              <span className="text-xs font-semibold text-[#8CCDF5]">
+              <span className="text-xs font-medium text-[#8CCDF5]">
                 · {t.meta.productEndorsement}
               </span>
             </div>
-            <p className="text-xs font-medium text-[#8CCDF5]/90">
-              {t.meta.parentBrandName} · {t.meta.parentDescriptor} ·{' '}
-              <span dir="ltr">{t.meta.parentTagline}</span>
-            </p>
-            <p className="text-xs font-medium text-white/90">
-              {t.meta.productTagline}
+            <p className="text-xs font-medium text-[#CBD6E2]">
+              {t.meta.productDescriptor} · {t.meta.productTagline}
             </p>
             <p className="max-w-md text-sm leading-relaxed text-[#CBD6E2]">
               {t.footer.description}
@@ -91,7 +87,7 @@ export function Footer({ onNavigate, onOpenKaviqBrand }: FooterProps) {
                       e.preventDefault();
                       onOpenKaviqBrand();
                     }}
-                    className="inline-flex items-center gap-2 font-semibold text-[#8CCDF5] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8CCDF5]"
+                    className="inline-flex items-center gap-2 text-xs font-medium text-[#8CCDF5] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8CCDF5]"
                   >
                     <span>KAVIQ — Brand Identity &amp; Guidelines</span>
                   </a>

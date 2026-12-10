@@ -9,7 +9,7 @@ import {
 
 export interface GuideArticle {
   id: string;
-  category: 'coverage' | 'contributions' | 'retirement' | 'protection';
+  category: 'coverage' | 'contributions' | 'retirement' | 'protection' | 'procedures';
   title: string;
   summary: string;
   keyPoints: string[];
@@ -62,8 +62,11 @@ export interface TranslationDictionary {
     heroSubtitle: string;
     primaryCta: string;
     secondaryCta: string;
-    heroImageAlt: string;
-    heroCaption: string;
+    quickCalcTitle: string;
+    quickCalcSubtitle: string;
+    quickCalcScopeNote: string;
+    quickCalcOpenFullCta: string;
+    quickCalcEligibilityCta: string;
     methodologyStrip: {
       label: string;
       value: string;
@@ -288,19 +291,15 @@ export interface TranslationDictionary {
     subtitle: string;
     missionTitle: string;
     missionParagraphs: string[];
+    scopeTitle: string;
+    scopeItems: string[];
     privacyTitle: string;
     privacyItems: string[];
-    architectureTitle: string;
-    architectureSubtitle: string;
-    architectureDisclaimer: string;
-    architectureLayers: {
-      layer: string;
-      technology: string;
-      purpose: string;
-      status: string;
-    }[];
-    rulesAuditTitle: string;
-    rulesAuditSubtitle: string;
+    officialSourcesTitle: string;
+    officialSourcesBody: string;
+    officialSourcesLinkLabel: string;
+    pendingVerificationSummaryTitle: string;
+    pendingVerificationItems: string[];
   };
   footer: {
     description: string;

@@ -1,28 +1,66 @@
-import { ArrowLeft, ArrowRight, Building2 } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, ArrowRight, Calculator } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
+import { ACTIVE_CONTRIBUTION_RULES } from '../config/socialSecurityRules';
 import { useLanguage } from '../context/LanguageContext';
-import { PageId } from '../types/socialSecurity';
+import {
+  calculateContributions,
+  formatJodAmount,
+  getContributionDisplayDecimals,
+  validateMonthlyWageInput,
+} from '../engine/calculations';
+import { MembershipType, PageId } from '../types/socialSecurity';
 
 interface HomePageProps {
   onNavigate: (page: PageId) => void;
+  onOpenCalculatorWith?: (membership: MembershipType, wageInput: string) => void;
 }
 
-const HERO_IMAGE_SRC = '/src/assets/images/amman_institutional_hero_1795885110134.jpg';
-
-export function HomePage({ onNavigate }: HomePageProps) {
-  const { t, dir } = useLanguage();
-  const [imageError, setImageError] = useState(false);
+export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
+  const { t, dir, language, formatPercent } = useLanguage();
+  const [membershipType, setMembershipType] = useState<MembershipType>(
+    MembershipType.MANDATORY_EMPLOYEE
+  );
+  const [wageInput, setWageInput] = useState<string>('1000');
 
   const DirectionalArrow = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
+  const validation = useMemo(
+    () => validateMonthlyWageInput(wageInput, ACTIVE_CONTRIBUTION_RULES),
+    [wageInput]
+  );
+
+  const previewResult = useMemo(() => {
+    if (!validation.isValid || validation.parsedWageJOD === null) {
+      return null;
+    }
+    return calculateContributions(
+      membershipType,
+      validation.parsedWageJOD,
+      ACTIVE_CONTRIBUTION_RULES
+    );
+  }, [membershipType, validation]);
+
+  const decimals = useMemo<2 | 3>(
+    () => (previewResult ? getContributionDisplayDecimals(previewResult) : 2),
+    [previewResult]
+  );
+
+  const handleOpenCalculator = () => {
+    if (onOpenCalculatorWith) {
+      onOpenCalculatorWith(membershipType, wageInput.trim() ? wageInput : '1000');
+    } else {
+      onNavigate('calculator');
+    }
+  };
+
   return (
-    <div className="space-y-14">
-      {/* Institutional Hero Split */}
+    <div className="space-y-12">
+      {/* Focused Hero: Intro + Interactive Quick Calculator Preview */}
       <section className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
         <div className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6 sm:p-8 lg:col-span-7 lg:p-10">
           <div className="space-y-5">
-            <p className="text-xs font-semibold tracking-wide text-[#176B87]">
+            <p className="text-xs font-semibold text-[#176B87]">
               {t.meta.brandName} · {t.home.kicker} — {t.meta.productTagline}
             </p>
             <h1 className="headline-balance text-2xl font-bold leading-snug text-[#10243A] sm:text-4xl lg:leading-tight">
@@ -36,7 +74,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <div className="mt-8 flex flex-wrap items-center gap-3 pt-4">
             <button
               type="button"
-              onClick={() => onNavigate('calculator')}
+              onClick={handleOpenCalculator}
               className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md bg-[#10243A] px-6 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
             >
               <span>{t.home.primaryCta}</span>
@@ -44,7 +82,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </button>
             <button
               type="button"
-              onClick={() => onNavigate('guide')}
+              onClick={() => onNavigate('eligibility')}
               className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border border-[#CBD6E2] bg-[#F4F7FA] px-5 py-2.5 text-sm font-semibold text-[#10243A] whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-[#176B87] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
             >
               <span>{t.home.secondaryCta}</span>
@@ -52,32 +90,163 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
         </div>
 
-        <div className="flex flex-col overflow-hidden rounded-lg border border-[#DCE4EC] bg-white lg:col-span-5">
-          <div className="relative flex-1 min-h-[240px] bg-[#E8EFF5]">
-            {!imageError ? (
-              <img
-                src={HERO_IMAGE_SRC}
-                alt={t.home.heroImageAlt}
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-3 bg-[#10243A] p-8 text-center text-white">
-                <Building2 className="h-10 w-10 text-[#20A58A]" aria-hidden="true" />
-                <p className="text-sm font-semibold">{t.meta.brandName}</p>
+        {/* Interactive Quick Calculator Centerpiece */}
+        <div className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6 lg:col-span-5">
+          <div className="space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#F2F7FA] text-[#176B87]">
+                <Calculator className="h-5 w-5" aria-hidden="true" />
               </div>
-            )}
+              <div className="space-y-1">
+                <h2 className="text-base font-bold text-[#10243A]">
+                  {t.home.quickCalcTitle}
+                </h2>
+                <p className="text-xs leading-relaxed text-[#4B6073]">
+                  {t.home.quickCalcSubtitle}
+                </p>
+              </div>
+            </div>
+
+            {/* Membership Toggle */}
+            <div className="grid grid-cols-2 gap-1.5 rounded-md border border-[#DCE4EC] bg-[#F4F7FA] p-1">
+              {[
+                MembershipType.MANDATORY_EMPLOYEE,
+                MembershipType.VOLUNTARY_SUBSCRIBER,
+              ].map((type) => {
+                const active = membershipType === type;
+                return (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => setMembershipType(type)}
+                    aria-pressed={active}
+                    className={`min-h-[38px] cursor-pointer rounded px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                      active
+                        ? 'bg-[#10243A] text-white'
+                        : 'text-[#4B6073] hover:text-[#10243A]'
+                    }`}
+                  >
+                    {t.calculator.membershipOptions[type].label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Wage Input */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="home-quick-wage"
+                  className="text-xs font-semibold text-[#10243A]"
+                >
+                  {t.calculator.wageInputLabel}
+                </label>
+                <span className="font-numeric text-xs text-[#5A6F82]">
+                  {t.meta.currencyCode}
+                </span>
+              </div>
+              <input
+                id="home-quick-wage"
+                type="text"
+                inputMode="decimal"
+                value={wageInput}
+                onChange={(e) => setWageInput(e.target.value)}
+                placeholder={t.calculator.wageInputPlaceholder}
+                aria-invalid={!validation.isValid}
+                className={`font-numeric min-h-[42px] w-full rounded-md border px-3 py-2 text-sm text-[#10243A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${
+                  !validation.isValid
+                    ? 'border-[#C93B3B] bg-[#FFF8F8]'
+                    : 'border-[#CBD6E2] bg-white focus:border-[#176B87]'
+                }`}
+              />
+              {!validation.isValid && validation.errorCode && (
+                <p className="text-xs font-medium text-[#9E2424]">
+                  {t.calculator.validationErrors[validation.errorCode]}
+                </p>
+              )}
+            </div>
+
+            {/* Live Isolated Output Summary */}
+            <div className="divide-y divide-[#EEF2F6] rounded-md border border-[#DCE4EC] bg-[#F8FAFC] px-4 py-1 text-xs">
+              <div className="flex items-center justify-between gap-2 py-2.5">
+                <span className="text-[#4B6073]">
+                  {membershipType === MembershipType.MANDATORY_EMPLOYEE
+                    ? t.calculator.employeeShareCardTitle
+                    : t.calculator.voluntaryShareCardTitle}{' '}
+                  ({formatPercent(
+                    membershipType === MembershipType.MANDATORY_EMPLOYEE
+                      ? ACTIVE_CONTRIBUTION_RULES.mandatoryEmployeeOldAgeDisabilityDeathRate
+                      : ACTIVE_CONTRIBUTION_RULES.voluntarySubscriberOldAgeDisabilityDeathRate
+                  )})
+                </span>
+                <span className="font-numeric font-bold text-[#10243A]">
+                  {previewResult
+                    ? formatJodAmount(
+                        previewResult.monthlyEmployeeContributionJOD,
+                        language,
+                        decimals
+                      )
+                    : '—'}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 py-2.5">
+                <span className="text-[#4B6073]">
+                  {t.calculator.employerShareCardTitle} (
+                  {formatPercent(
+                    membershipType === MembershipType.MANDATORY_EMPLOYEE
+                      ? ACTIVE_CONTRIBUTION_RULES.mandatoryEmployerOldAgeDisabilityDeathRate
+                      : 0
+                  )})
+                </span>
+                <span className="font-numeric font-bold text-[#10243A]">
+                  {previewResult
+                    ? formatJodAmount(
+                        previewResult.monthlyEmployerContributionJOD,
+                        language,
+                        decimals
+                      )
+                    : '—'}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 py-2.5">
+                <span className="font-semibold text-[#10243A]">
+                  {t.calculator.monthlySummaryTitle}
+                </span>
+                <span className="font-numeric text-sm font-bold text-[#20A58A]">
+                  {previewResult
+                    ? formatJodAmount(
+                        previewResult.monthlyTotalContributionJOD,
+                        language,
+                        decimals
+                      )
+                    : '—'}
+                </span>
+              </div>
+            </div>
+
+            <p className="text-[11px] leading-relaxed text-[#5A6F82]">
+              {t.home.quickCalcScopeNote}
+            </p>
           </div>
-          <div className="border-t border-[#DCE4EC] bg-white px-5 py-3.5 text-xs leading-relaxed text-[#4B6073]">
-            {t.home.heroCaption}
+
+          <div className="mt-5 border-t border-[#EEF2F6] pt-4">
+            <button
+              type="button"
+              onClick={handleOpenCalculator}
+              className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-[#176B87] bg-[#F2F7FA] px-4 py-2 text-xs font-semibold text-[#10243A] transition-colors hover:bg-[#176B87] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+            >
+              <span>{t.home.quickCalcOpenFullCta}</span>
+              <DirectionalArrow className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </section>
 
-      {/* Full-Width 4-Column Institutional Scope Strip */}
+      {/* Full-Width 4-Column Scope Strip */}
       <section
-        aria-label="Platform Scope"
+        aria-label="Service Scope"
         className="grid grid-cols-1 divide-y divide-[#DCE4EC] rounded-lg border border-[#DCE4EC] bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:rtl:divide-x-reverse"
       >
         {t.home.methodologyStrip.map((item) => (
@@ -90,7 +259,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         ))}
       </section>
 
-      {/* Core Services Grid */}
+      {/* Individual Services Grid */}
       <section className="space-y-6">
         <div className="space-y-2">
           <h2 className="headline-balance text-2xl font-bold text-[#10243A]">
@@ -121,7 +290,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 </p>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-[#EEF2F6]">
+              <div className="mt-6 border-t border-[#EEF2F6] pt-4">
                 <button
                   type="button"
                   onClick={() => onNavigate(service.page)}
@@ -136,7 +305,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* Epistemic & Privacy Principles */}
+      {/* Legal Clarity & Privacy Principles */}
       <section className="rounded-lg border border-[#DCE4EC] bg-white p-6 sm:p-8">
         <h2 className="text-xl font-bold text-[#10243A]">
           {t.home.trustHeading}

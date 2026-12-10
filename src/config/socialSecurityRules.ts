@@ -165,11 +165,3 @@ export const ELIGIBILITY_RULE_DEFINITIONS: EligibilityRuleDefinition[] = [
     sourceReference: OFFICIAL_LEGAL_SOURCES.sscPortal,
   },
 ];
-
-export const FUTURE_INTEGRATION_METADATA = {
-  backendTarget: 'Python 3.12 / FastAPI',
-  databaseTarget: 'MySQL 8.x (Relational Rules & Audit Schema)',
-  authStandard: 'OAuth 2.0 / JWT with Role-Based Access',
-  dataIntegrationTarget: 'Authorized Official SSC APIs / Verified Gazette Sync',
-  liveConnectionActive: false,
-} as const;

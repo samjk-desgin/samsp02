@@ -9,7 +9,7 @@ import { GuidePage } from './pages/GuidePage';
 import { HomePage } from './pages/HomePage';
 import { KaviqBrandPage } from './pages/KaviqBrandPage';
 import { PlannerPage } from './pages/PlannerPage';
-import { PageId } from './types/socialSecurity';
+import { MembershipType, PageId } from './types/socialSecurity';
 
 const VALID_PAGES: PageId[] = [
   'home',
@@ -44,6 +44,10 @@ function AppShell() {
   const { t } = useLanguage();
   const [currentPage, setCurrentPage] = useState<PageId>(getInitialPage);
   const [showKaviqBrand, setShowKaviqBrand] = useState<boolean>(isKaviqBrandRoute);
+  const [calcPresetMembership, setCalcPresetMembership] = useState<MembershipType>(
+    MembershipType.MANDATORY_EMPLOYEE
+  );
+  const [calcPresetWage, setCalcPresetWage] = useState<string>('1000');
 
   useEffect(() => {
     const syncRoute = () => {
@@ -74,6 +78,15 @@ function AppShell() {
       window.location.hash = page;
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenCalculatorWith = (
+    membership: MembershipType,
+    wageInput: string
+  ) => {
+    setCalcPresetMembership(membership);
+    setCalcPresetWage(wageInput);
+    handleNavigate('calculator');
   };
 
   const handleOpenKaviqBrand = () => {
@@ -109,9 +122,18 @@ function AppShell() {
         id="main-content"
         className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8"
       >
-        {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
+        {currentPage === 'home' && (
+          <HomePage
+            onNavigate={handleNavigate}
+            onOpenCalculatorWith={handleOpenCalculatorWith}
+          />
+        )}
         {currentPage === 'calculator' && (
-          <CalculatorPage onNavigate={handleNavigate} />
+          <CalculatorPage
+            onNavigate={handleNavigate}
+            initialMembership={calcPresetMembership}
+            initialWage={calcPresetWage}
+          />
         )}
         {currentPage === 'eligibility' && (
           <EligibilityPage onNavigate={handleNavigate} />

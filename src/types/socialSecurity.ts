@@ -224,21 +224,3 @@ export interface ScenarioComparisonResult {
   deltaFinalMonthlyWageJOD: number | null;
   narrativeSummary: BilingualText | null;
 }
-
-/**
- * Future Backend Integration DTOs (Architectural Blueprint Only — Not Connected in MVP)
- * Designed for future FastAPI + MySQL + Authorized SSC Gateway integration.
- */
-export interface FutureApiContributionRequestDTO {
-  membership_type: MembershipType;
-  monthly_insured_wage_jod: number;
-  rule_version_id: string;
-  evaluation_date: string;
-}
-
-export interface FutureApiUserSessionMetadata {
-  backend_target: 'Python / FastAPI';
-  database_target: 'MySQL 8.x';
-  auth_standard: 'OAuth 2.0 / JWT';
-  live_connection_active: false;
-}

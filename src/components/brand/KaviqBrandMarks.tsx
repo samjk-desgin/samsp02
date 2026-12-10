@@ -271,7 +271,7 @@ export function SocivaProductMarkSvg({
         fontWeight="500"
         letterSpacing="0.8"
       >
-        BY KAVIQ · PLANNING PLATFORM
+        BY KAVIQ · JORDAN SOCIAL SECURITY
       </text>
     </svg>
   );
@@ -334,7 +334,7 @@ export function getLogoSvgMarkup(
     <path d="${SPINE_AND_LEG_PATH}" fill="#0B192C"/>
     <path d="${ASCENDING_WING_PATH}" fill="#168BC5"/>
   </g>
-  <text x="82" y="54.5" fill="#4B6073" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="500" letter-spacing="0.8">BY KAVIQ · PLANNING PLATFORM</text>
+  <text x="82" y="54.5" fill="#4B6073" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="500" letter-spacing="0.8">BY KAVIQ · JORDAN SOCIAL SECURITY</text>
 </svg>`;
   }
 }

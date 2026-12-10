@@ -129,7 +129,7 @@ const CONCISE_GUIDELINES_MD = `# KAVIQ Brand Guidelines (v1.0)
 
 ## 5. Brand Architecture
 - **Parent Brand:** KAVIQ (sector-agnostic parent company)
-- **Product 01:** SOCIVA — Social Security Services & Planning Platform (endorsed "by KAVIQ")
+- **Product 01:** SOCIVA — Jordan Social Security Services (endorsed "by KAVIQ")
 - **Future Verticals:** Business Intelligence, Data Analytics, Digital Business Systems, AI Solutions, Software Platforms.
 `;
 
@@ -1244,7 +1244,7 @@ export function KaviqBrandPage({ onBackToSociva }: KaviqBrandPageProps) {
                     PROJECT DEVELOPMENT &amp; PROGRESS REPORT
                   </p>
                   <h3 className="text-2xl font-bold text-[#0B192C]">
-                    SOCIVA — Social Security Services &amp; Planning Platform
+                    SOCIVA — Jordan Social Security Services
                   </h3>
                   <p className="text-sm leading-relaxed text-[#3E5266]">
                     {isAr
@@ -1302,8 +1302,8 @@ export function KaviqBrandPage({ onBackToSociva }: KaviqBrandPageProps) {
                 </h3>
                 <p className="text-sm leading-relaxed text-[#3E5266]">
                   {isAr
-                    ? 'تحتفظ منصة SOCIVA بهويتها التحليلية الخاصة مع توقيع اعتمادي صريح للعلامة الأم KAVIQ أسفل اسم المنتج، ما يتيح إطلاق منتجات أخرى دون ربط KAVIQ بقطاع الضمان الاجتماعي.'
-                    : 'SOCIVA retains its own civic-analytics identity while carrying an endorsed KAVIQ parent signature beneath the product wordmark—keeping KAVIQ sector-independent as new products launch.'}
+                    ? 'يحتفظ تطبيق SOCIVA بهويته المتخصصة في خدمات الضمان الاجتماعي للأفراد مع توقيع اعتمادي صريح للعلامة الأم KAVIQ أسفل اسم المنتج، ما يتيح إطلاق منتجات أخرى دون ربط KAVIQ بقطاع واحد.'
+                    : 'SOCIVA retains its focused identity for individual Jordan Social Security services while carrying an endorsed KAVIQ parent signature beneath the product wordmark—keeping KAVIQ sector-independent as new products launch.'}
                 </p>
               </div>
 
@@ -1345,8 +1345,8 @@ export function KaviqBrandPage({ onBackToSociva }: KaviqBrandPageProps) {
                     <p className="font-bold text-[#0B192C]">SOCIVA</p>
                     <p className="text-xs text-[#4B6073]">
                       {isAr
-                        ? 'منصة خدمات الضمان الاجتماعي والتخطيط التأميني'
-                        : 'Social Security Services & Planning Platform'}
+                        ? 'خدمات الضمان الاجتماعي الأردني'
+                        : 'Jordan Social Security Services'}
                     </p>
                   </div>
                   <span

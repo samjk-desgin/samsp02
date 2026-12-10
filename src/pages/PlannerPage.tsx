@@ -160,7 +160,7 @@ export function PlannerPage() {
     const hasGrowthErr = errorCodes.includes('INVALID_GROWTH_RATE');
 
     return (
-      <div className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-4">
+      <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 space-y-4">
         <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F6] pb-3">
           <div className="flex items-center gap-2">
             <span className="font-numeric text-xs font-bold text-[#176B87]">
@@ -368,10 +368,10 @@ export function PlannerPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-[#176B87]">
+          <p className="text-xs font-bold tracking-[0.08em] text-[#176B87]">
             {t.planner.kicker}
           </p>
-          <h1 className="headline-balance text-2xl font-bold text-[#10243A] sm:text-3xl">
+          <h1 className="headline-balance text-3xl font-extrabold tracking-tight text-[#10243A] sm:text-4xl">
             {t.planner.title}
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-[#4B6073]">
@@ -457,7 +457,7 @@ export function PlannerPage() {
       )}
 
       {/* Comparison Matrix */}
-      <section className="overflow-hidden rounded-lg border border-[#DCE4EC] bg-white">
+      <section className="overflow-hidden rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)]">
         <div className="border-b border-[#DCE4EC] px-6 py-4">
           <h2 className="text-base font-bold text-[#10243A]">
             {t.planner.comparisonMatrixTitle}
@@ -748,7 +748,7 @@ export function PlannerPage() {
       </section>
 
       {/* Explanations of Input Impact */}
-      <section className="rounded-lg border border-[#DCE4EC] bg-white p-6 sm:p-8">
+      <section className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 sm:p-8">
         <h2 className="text-lg font-bold text-[#10243A]">
           {t.planner.factorExplanationsTitle}
         </h2>

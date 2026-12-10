@@ -9,6 +9,8 @@ import { GuidePage } from './pages/GuidePage';
 import { HomePage } from './pages/HomePage';
 import { KaviqBrandPage } from './pages/KaviqBrandPage';
 import { PlannerPage } from './pages/PlannerPage';
+import { AccountPage } from './pages/AccountPage';
+import { AuthProvider } from './context/AuthContext';
 import { MembershipType, PageId } from './types/socialSecurity';
 
 const VALID_PAGES: PageId[] = [
@@ -18,6 +20,7 @@ const VALID_PAGES: PageId[] = [
   'planner',
   'guide',
   'about',
+  'account',
 ];
 
 function getNormalizedHash(): string {
@@ -141,6 +144,7 @@ function AppShell() {
         {currentPage === 'planner' && <PlannerPage />}
         {currentPage === 'guide' && <GuidePage />}
         {currentPage === 'about' && <AboutPage />}
+        {currentPage === 'account' && <AccountPage />}
       </main>
 
       <Footer
@@ -154,7 +158,9 @@ function AppShell() {
 export default function App() {
   return (
     <LanguageProvider>
-      <AppShell />
+      <AuthProvider>
+        <AppShell />
+      </AuthProvider>
     </LanguageProvider>
   );
 }

@@ -10,7 +10,6 @@ import { HomePage } from './pages/HomePage';
 import { KaviqBrandPage } from './pages/KaviqBrandPage';
 import { PlannerPage } from './pages/PlannerPage';
 import { AccountPage } from './pages/AccountPage';
-import { AuthProvider } from './context/AuthContext';
 import { MembershipType, PageId } from './types/socialSecurity';
 
 const VALID_PAGES: PageId[] = [
@@ -163,9 +162,7 @@ function AppShell() {
 export default function App() {
   return (
     <LanguageProvider>
-      <AuthProvider>
-        <AppShell />
-      </AuthProvider>
+      <AppShell />
     </LanguageProvider>
   );
 }

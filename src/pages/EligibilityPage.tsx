@@ -140,10 +140,10 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-[#176B87]">
+        <p className="text-xs font-bold tracking-[0.08em] text-[#176B87]">
           {t.eligibility.kicker}
         </p>
-        <h1 className="headline-balance text-2xl font-bold text-[#10243A] sm:text-3xl">
+        <h1 className="headline-balance text-3xl font-extrabold tracking-tight text-[#10243A] sm:text-4xl">
           {t.eligibility.title}
         </h1>
         <p className="max-w-3xl text-sm leading-relaxed text-[#4B6073]">
@@ -161,7 +161,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
         {/* Form Panel */}
         <form
           onSubmit={handleSubmit}
-          className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-5 lg:col-span-5"
+          className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 space-y-5 lg:col-span-5"
         >
           <div className="space-y-2 border-b border-[#EEF2F6] pb-3">
             <div className="flex items-center justify-between gap-2">
@@ -171,7 +171,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
               <button
                 type="button"
                 onClick={handleLoadSample}
-                className="inline-flex items-center gap-1 cursor-pointer text-xs font-semibold text-[#176B87] hover:text-[#10243A] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 cursor-pointer text-xs font-bold tracking-[0.08em] text-[#176B87] hover:text-[#10243A] whitespace-nowrap shrink-0"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t.eligibility.loadSampleButton}</span>
@@ -410,7 +410,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
 
           {/* Satisfied vs Unsatisfied Summary */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-lg border border-[#DCE4EC] bg-white p-5 space-y-3">
+            <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5 space-y-3">
               <div className="space-y-1">
                 <h2 className="text-sm font-bold text-[#10243A]">
                   {t.eligibility.satisfiedConditionsTitle}
@@ -438,7 +438,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
               )}
             </div>
 
-            <div className="rounded-lg border border-[#DCE4EC] bg-white p-5 space-y-3">
+            <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5 space-y-3">
               <h2 className="text-sm font-bold text-[#10243A]">
                 {t.eligibility.unsatisfiedConditionsTitle}
               </h2>
@@ -463,7 +463,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
           </div>
 
           {/* Missing Information */}
-          <div className="rounded-lg border border-[#DCE4EC] bg-white p-6">
+          <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6">
             <h2 className="text-base font-bold text-[#10243A]">
               {t.eligibility.missingRequirementsTitle}
             </h2>
@@ -490,7 +490,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
           </div>
 
           {/* Legal Conditions Checklist */}
-          <div className="overflow-hidden rounded-lg border border-[#DCE4EC] bg-white">
+          <div className="overflow-hidden rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)]">
             <div className="border-b border-[#DCE4EC] px-6 py-4">
               <h2 className="text-base font-bold text-[#10243A]">
                 {t.eligibility.conditionsTableTitle}
@@ -540,7 +540,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
           </div>
 
           {/* Sources & Cross-Navigation */}
-          <div className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-4">
+          <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 space-y-4">
             <h2 className="text-sm font-bold text-[#10243A]">
               {t.eligibility.sourcesTitle}
             </h2>
@@ -583,7 +583,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('guide')}
-                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#176B87] hover:text-[#10243A]"
+                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-[#176B87] hover:text-[#10243A]"
                 >
                   <span>{t.eligibility.nextStepGuideCta}</span>
                   <DirectionalArrow className="h-3.5 w-3.5" aria-hidden="true" />
@@ -591,7 +591,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('planner')}
-                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#176B87] hover:text-[#10243A]"
+                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-[#176B87] hover:text-[#10243A]"
                 >
                   <span>{t.eligibility.nextStepPlannerCta}</span>
                   <DirectionalArrow className="h-3.5 w-3.5" aria-hidden="true" />

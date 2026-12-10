@@ -120,7 +120,7 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
       <section className="grid gap-6 lg:grid-cols-[0.85fr_1.4fr]">
         <div className="space-y-4">
           <div className="space-y-1">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'ملفك' : 'YOUR PROFILE'}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'اختيار الصفة' : 'CHOOSE YOUR PROFILE'}</p>
             <h2 className="text-xl font-bold text-[#10243A]">{isAr ? 'كيف تستفيد من SOCIVA؟' : 'How do you use SOCIVA?'}</h2>
             <p className="text-sm leading-6 text-[#607286]">{isAr ? 'اختر صفتك لعرض الأدوات والإرشادات الأقرب لاحتياجك. يمكنك تغييرها متى شئت.' : 'Choose your profile to see the tools and guidance most relevant to you. You can change it at any time.'}</p>
           </div>
@@ -195,7 +195,7 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
       <section className="grid gap-3 rounded-2xl border border-[#E0E7EF] bg-white p-5 sm:grid-cols-3 sm:p-6">
         <div className="flex items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0F4F8] text-[#607286]"><Wallet className="h-4 w-4" /></span>
-          <div><h3 className="text-xs font-bold text-[#10243A]">{isAr ? 'حساب توضيحي' : 'Informational account'}</h3><p className="mt-1 text-[11px] leading-5 text-[#718294]">{isAr ? 'اختيار الصفة محفوظ محلياً على هذا الجهاز.' : 'Profile selection is stored locally on this device.'}</p></div>
+          <div><h3 className="text-xs font-bold text-[#10243A]">{isAr ? 'الحسابات الشخصية قيد الإعداد' : 'Personal accounts are being prepared'}</h3><p className="mt-1 text-[11px] leading-5 text-[#718294]">{isAr ? 'التسجيل وتسجيل الدخول غير مفعّلين بعد؛ اختيار الصفة فقط يُحفظ على هذا الجهاز.' : 'Sign-up and sign-in are not active yet; only your profile selection is saved on this device.'}</p></div>
         </div>
         <div className="flex items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0F4F8] text-[#607286]"><RefreshCw className="h-4 w-4" /></span>

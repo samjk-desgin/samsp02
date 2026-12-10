@@ -3,7 +3,7 @@ name: SOCIVA CI
 on:
   push:
     branches:
-      - feature/sociva-individual-services
+      - main
   pull_request:
     branches:
       - main

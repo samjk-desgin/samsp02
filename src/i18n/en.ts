@@ -168,6 +168,11 @@ export const enDictionary: TranslationDictionary = {
     isolatedScopeWarningTitle: 'Scope Notice: Old-Age, Disability & Death (OADD) Branch Only (Isolated Illustrative Calculation)',
     isolatedScopeWarningBody:
       'These rates (6.5% employee, 11% employer, 17.5% voluntary) represent the isolated Old-Age, Disability, and Death branch only. They must not be interpreted as the total social security contribution across all branches (such as Work Injuries, Maternity, or Unemployment).',
+    saveResultLabel: 'Save result',
+    savedResultsTitle: 'Your saved results on this device',
+    savedResultsEmpty: 'No saved results yet.',
+    savedOnDeviceNote: 'Save up to five recent results for later reference. They stay in this browser on this device, not in a personal account.',
+    removeSavedResultLabel: 'Remove',
     resultsHeading: 'Illustrative Contribution Breakdown',
     resultScopeNoticeTitle: 'Result Scope Reminder: Old-Age, Disability & Death (OADD) Branch Only',
     resultScopeNoticeBody:

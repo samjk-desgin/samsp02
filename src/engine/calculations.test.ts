@@ -108,6 +108,22 @@ describe('validateMonthlyWageInput', () => {
     assert.equal(validateMonthlyWageInput('-0.01').errorCode, 'NEGATIVE_WAGE');
   });
 
+  it('rejects sub-fils (>3 decimal) inputs and <0.01 JOD inputs that would yield zero shares', () => {
+    for (const subFils of ['0.0001', '0.0004', '0.0009', '100.1234', '850.5555']) {
+      const res = validateMonthlyWageInput(subFils);
+      assert.equal(res.isValid, false, `Expected "${subFils}" to be rejected`);
+      assert.equal(res.errorCode, 'SUB_FILS_PRECISION');
+      assert.equal(res.parsedWageJOD, null);
+    }
+
+    for (const tooSmall of ['0.001', '0.005', '0.007', '0.009']) {
+      const res = validateMonthlyWageInput(tooSmall);
+      assert.equal(res.isValid, false, `Expected "${tooSmall}" to be rejected`);
+      assert.equal(res.errorCode, 'BELOW_FILS_COMPUTABLE_MINIMUM');
+      assert.equal(res.parsedWageJOD, null);
+    }
+  });
+
   it('handles 3,000 JOD advisory and 100,000,000 JOD range boundaries accurately', () => {
     const exactThreshold = validateMonthlyWageInput('3000');
     assert.equal(exactThreshold.isValid, true);
@@ -169,13 +185,19 @@ describe('calculateContributions', () => {
     );
   });
 
-  it('throws on zero, negative, or non-finite wages', () => {
+  it('throws on zero, negative, non-finite, sub-fils, or <0.01 JOD wages', () => {
     assert.throws(() => calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 0));
     assert.throws(() => calculateContributions(MembershipType.MANDATORY_EMPLOYEE, -100));
     assert.throws(() => calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, Number.NaN));
     assert.throws(() =>
       calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, Number.POSITIVE_INFINITY)
     );
+    assert.throws(() => calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 0.0004));
+    assert.throws(() => calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 0.0009));
+    assert.throws(() => calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 100.1234));
+    assert.throws(() => calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 0.001));
+    assert.throws(() => calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 0.001));
+    assert.throws(() => calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 0.007));
   });
 
   it('maintains exact monthly vs 12x annual and share-sum parity across varied wages', () => {
@@ -225,20 +247,50 @@ describe('calculateContributions', () => {
           res.monthlyTotalContributionJOD,
           decimals
         );
+        const dispAnnEmp = roundToDisplayDecimals(
+          res.annualEmployeeContributionJOD,
+          decimals
+        );
+        const dispAnnEr = roundToDisplayDecimals(
+          res.annualEmployerContributionJOD,
+          decimals
+        );
         const dispAnnTot = roundToDisplayDecimals(
           res.annualTotalContributionJOD,
           decimals
         );
 
+        assert.ok(
+          dispEmp > 0 && dispTot > 0 && dispAnnTot > 0,
+          `Accepted positive wage=${wage} must never display 0 contribution for ${membership}`
+        );
+        if (membership === MembershipType.MANDATORY_EMPLOYEE) {
+          assert.ok(dispEr > 0 && dispAnnEr > 0);
+        }
         assert.equal(
           roundToDisplayDecimals(dispEmp + dispEr, decimals),
           dispTot,
           `Displayed monthly shares must equal displayed total for wage=${wage}, membership=${membership}`
         );
         assert.equal(
+          roundToDisplayDecimals(dispAnnEmp + dispAnnEr, decimals),
+          dispAnnTot,
+          `Displayed annual shares must equal displayed annual total for wage=${wage}, membership=${membership}`
+        );
+        assert.equal(
           roundToDisplayDecimals(dispTot * 12, decimals),
           dispAnnTot,
           `Displayed 12x monthly total must equal displayed annual total for wage=${wage}, membership=${membership}`
+        );
+        assert.equal(
+          roundToDisplayDecimals(dispEmp * 12, decimals),
+          dispAnnEmp,
+          `Displayed 12x monthly employee/voluntary share must equal displayed annual share for wage=${wage}, membership=${membership}`
+        );
+        assert.equal(
+          roundToDisplayDecimals(dispEr * 12, decimals),
+          dispAnnEr,
+          `Displayed 12x monthly employer share must equal displayed annual share for wage=${wage}, membership=${membership}`
         );
       }
     }

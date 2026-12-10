@@ -155,6 +155,26 @@ export function validateMonthlyWageInput(
     };
   }
 
+  // Enforce 3-decimal Jordanian fils precision so entered wages are never silently rounded
+  if (!/^\d+(\.\d{1,3})?$/.test(trimmed)) {
+    return {
+      isValid: false,
+      errorCode: 'SUB_FILS_PRECISION',
+      parsedWageJOD: null,
+      largeWageAdvisory: false,
+    };
+  }
+
+  // At 3-decimal fils precision, wages below 0.01 JOD yield 0.000 JOD for positive branch rates (e.g., 6.5%)
+  if (parsed < 0.01) {
+    return {
+      isValid: false,
+      errorCode: 'BELOW_FILS_COMPUTABLE_MINIMUM',
+      parsedWageJOD: null,
+      largeWageAdvisory: false,
+    };
+  }
+
   return {
     isValid: true,
     errorCode: null,
@@ -202,6 +222,13 @@ export function calculateContributions(
     throw new Error('Monthly insured wage must be a positive finite number.');
   }
 
+  const roundedWage = roundToCurrency(monthlyWageJOD);
+  if (Math.abs(monthlyWageJOD - roundedWage) > 1e-9 || roundedWage < 0.01) {
+    throw new Error(
+      'Monthly insured wage must use at most 3 decimal places (fils precision) and be at least 0.01 JOD.'
+    );
+  }
+
   const isMandatory = membershipType === MembershipType.MANDATORY_EMPLOYEE;
 
   const employeeRate = isMandatory
@@ -214,11 +241,21 @@ export function calculateContributions(
 
   const totalRate = roundToCurrency(employeeRate + employerRate);
 
-  const monthlyEmployeeContributionJOD = roundToCurrency(monthlyWageJOD * employeeRate);
-  const monthlyEmployerContributionJOD = roundToCurrency(monthlyWageJOD * employerRate);
+  const monthlyEmployeeContributionJOD = roundToCurrency(roundedWage * employeeRate);
+  const monthlyEmployerContributionJOD = roundToCurrency(roundedWage * employerRate);
   const monthlyTotalContributionJOD = roundToCurrency(
     monthlyEmployeeContributionJOD + monthlyEmployerContributionJOD
   );
+
+  if (
+    (employeeRate > 0 && monthlyEmployeeContributionJOD <= 0) ||
+    (employerRate > 0 && monthlyEmployerContributionJOD <= 0) ||
+    monthlyTotalContributionJOD <= 0
+  ) {
+    throw new Error(
+      'Monthly insured wage is too small to yield non-zero contributions at 3-decimal fils precision.'
+    );
+  }
 
   const annualEmployeeContributionJOD = roundToCurrency(monthlyEmployeeContributionJOD * 12);
   const annualEmployerContributionJOD = roundToCurrency(monthlyEmployerContributionJOD * 12);
@@ -226,7 +263,7 @@ export function calculateContributions(
 
   return {
     membershipType,
-    monthlyInsuredWageJOD: roundToCurrency(monthlyWageJOD),
+    monthlyInsuredWageJOD: roundedWage,
     employeeRate,
     employerRate,
     totalRate,

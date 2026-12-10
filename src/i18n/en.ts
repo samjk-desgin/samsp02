@@ -157,6 +157,8 @@ export const enDictionary: TranslationDictionary = {
       INVALID_NUMBER: 'Invalid input. Please enter positive digits with an optional decimal point and no commas or text (e.g., 850 or 850.5).',
       ZERO_WAGE: 'Monthly insured wage cannot be zero (0 JOD). Please enter an amount greater than zero.',
       NEGATIVE_WAGE: 'Monthly insured wage cannot be negative. Please enter a positive amount.',
+      SUB_FILS_PRECISION: 'Jordanian Dinar (JOD) supports at most 3 decimal places (1 fils = 0.001 JOD). Please enter no more than three decimal digits.',
+      BELOW_FILS_COMPUTABLE_MINIMUM: 'Wages below 0.01 JOD round to 0.000 JOD contribution shares at 3-decimal fils precision. Please enter an amount of at least 0.01 JOD.',
       EXCEEDS_COMPUTABLE_RANGE: 'The entered value exceeds the safe calculation range supported by this tool.',
     },
     largeWageAdvisoryTitle: 'High-Wage & Statutory Ceiling Advisory',
@@ -213,7 +215,7 @@ export const enDictionary: TranslationDictionary = {
     ruleInspectorTitle: 'Sources & Calculation Methodology',
     methodologyNonOfficialNotice:
       'Illustrative Estimation Tool Only: This calculator does not represent an official Social Security total deduction and is not a substitute for official Social Security Corporation (SSC) records or formal determinations.',
-    methodologyVerifiedGroupTitle: '1. Active App Parameters (Isolated OADD Branch Model)',
+    methodologyVerifiedGroupTitle: 'Rates Used in the Illustrative Calculation — OADD Branch',
     methodologyPendingGroupTitle: '2. Items Pending Legal Verification (Not Applied or Assumed)',
     ruleInspectorFields: {
       ruleId: 'Reference Rule ID',

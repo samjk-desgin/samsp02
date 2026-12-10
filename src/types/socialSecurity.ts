@@ -72,6 +72,8 @@ export type WageValidationErrorCode =
   | 'INVALID_NUMBER'
   | 'ZERO_WAGE'
   | 'NEGATIVE_WAGE'
+  | 'SUB_FILS_PRECISION'
+  | 'BELOW_FILS_COMPUTABLE_MINIMUM'
   | 'EXCEEDS_COMPUTABLE_RANGE';
 
 export interface WageValidationResult {

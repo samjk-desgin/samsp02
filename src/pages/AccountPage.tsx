@@ -57,6 +57,7 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
         { title: isAr ? 'مراجعة المعلومات والأهلية الأولية' : 'Review information and preliminary eligibility', page: 'eligibility' as PageId, detail: isAr ? 'مراجعة بيانات العمر ومدة الاشتراك؛ النتيجة ليست قراراً رسمياً.' : 'Review age and contribution history; this is not an official decision.' },
         { title: isAr ? 'التخطيط والسيناريوهات' : 'Planning and scenarios', page: 'planner' as PageId, detail: isAr ? 'قارن مدد الاشتراك والأجور الافتراضية دون احتساب معاش رسمي.' : 'Compare contribution periods and assumed wages without calculating an official pension.' },
         { title: isAr ? 'دليل الضمان والإجراءات' : 'Social Security guide and procedures', page: 'guide' as PageId, detail: isAr ? 'اقرأ الإرشادات وتابع الروابط الرسمية للمؤسسة.' : 'Read guidance and follow official Corporation links.' },
+        { title: isAr ? 'مراجعة تقدير المعاش' : 'Pension estimate review', page: 'planner' as PageId, detail: isAr ? 'قيد التحقق القانوني — لا يتم عرض مبلغ معاش تقديري قبل توثيق المعادلة والشروط النافذة.' : 'Pending legal verification — no pension amount is shown until the applicable formula and conditions are verified.', disabled: true },
       ]
     : [
         { title: isAr ? 'حاسبة الاشتراكات' : 'Contribution calculator', page: 'calculator' as PageId, detail: isAr ? 'احسب الاشتراكات الشهرية والسنوية لفرع الشيخوخة والعجز والوفاة فقط.' : 'Calculate monthly and annual contributions for the Old-Age, Disability and Death branch only.' },
@@ -106,13 +107,14 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {services.map((service) => (
-              <button key={service.page} type="button" onClick={() => openService(service.page)}
-                className="flex items-start justify-between gap-4 rounded-lg border border-[#DCE4EC] bg-white p-5 text-start transition hover:border-[#176B87] hover:shadow-sm">
+              <button key={service.title} type="button" onClick={() => openService(service.page)} disabled={'disabled' in service && service.disabled}
+                className="flex items-start justify-between gap-4 rounded-lg border border-[#DCE4EC] bg-white p-5 text-start transition hover:border-[#176B87] hover:shadow-sm disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:opacity-80">
                 <span className="space-y-1">
                   <span className="block text-sm font-bold text-[#10243A]">{service.title}</span>
                   <span className="block text-xs leading-6 text-[#5A6F82]">{service.detail}</span>
+                  {'disabled' in service && service.disabled && <span className="mt-2 inline-block rounded bg-[#FFF6DF] px-2 py-1 text-[10px] font-semibold text-[#8A6500]">{isAr ? 'قيد التحقق القانوني' : 'Pending legal verification'}</span>}
                 </span>
-                <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-[#176B87]" />
+                {!('disabled' in service && service.disabled) && <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-[#176B87]" />}
               </button>
             ))}
           </div>

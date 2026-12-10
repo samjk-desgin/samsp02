@@ -5,11 +5,12 @@ import { MembershipType, PageId, UserRole } from '../types/socialSecurity';
 
 interface AccountPageProps {
   onNavigate: (page: PageId) => void;
+  onOpenCalculatorWith: (membership: MembershipType, wageInput: string) => void;
 }
 
 const ROLE_STORAGE_KEY = 'sociva_selected_role';
 
-export function AccountPage({ onNavigate }: AccountPageProps) {
+export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPageProps) {
   const { language } = useLanguage();
   const isAr = language === 'ar';
   const [role, setRole] = useState<UserRole | null>(() => {
@@ -64,8 +65,11 @@ export function AccountPage({ onNavigate }: AccountPageProps) {
       ];
 
   const openService = (page: PageId) => {
-    if (page === 'calculator' && role === 'voluntary_subscriber') {
-      onNavigate('calculator');
+    if (page === 'calculator') {
+      const membership = role === 'voluntary_subscriber'
+        ? MembershipType.VOLUNTARY_SUBSCRIBER
+        : MembershipType.MANDATORY_EMPLOYEE;
+      onOpenCalculatorWith(membership, '1000');
       return;
     }
     onNavigate(page);

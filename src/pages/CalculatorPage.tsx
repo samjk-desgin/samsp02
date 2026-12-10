@@ -22,6 +22,20 @@ import {
 } from '../engine/calculations';
 import { MembershipType, PageId } from '../types/socialSecurity';
 
+interface SavedContributionCalculation {
+  id: string;
+  membershipType: MembershipType;
+  wageJOD: number;
+  monthlyEmployeeJOD: number;
+  monthlyEmployerJOD: number;
+  monthlyTotalJOD: number;
+  annualTotalJOD: number;
+  savedAt: string;
+}
+
+const SAVED_CALCULATIONS_KEY = 'sociva_saved_contribution_calculations';
+const MAX_SAVED_CALCULATIONS = 5;
+
 interface CalculatorPageProps {
   onNavigate?: (page: PageId) => void;
   initialMembership?: MembershipType;
@@ -43,6 +57,61 @@ export function CalculatorPage({
   const [isDefaultWageUntouched, setIsDefaultWageUntouched] = useState<boolean>(
     () => initialWage === '1000'
   );
+
+  const [savedCalculations, setSavedCalculations] = useState<SavedContributionCalculation[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(SAVED_CALCULATIONS_KEY);
+      if (!raw) return [];
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((item): item is SavedContributionCalculation =>
+        item && typeof item === 'object' &&
+        typeof item.id === 'string' &&
+        (item.membershipType === MembershipType.MANDATORY_EMPLOYEE || item.membershipType === MembershipType.VOLUNTARY_SUBSCRIBER) &&
+        typeof item.wageJOD === 'number' &&
+        typeof item.monthlyEmployeeJOD === 'number' &&
+        typeof item.monthlyEmployerJOD === 'number' &&
+        typeof item.monthlyTotalJOD === 'number' &&
+        typeof item.annualTotalJOD === 'number' &&
+        typeof item.savedAt === 'string'
+      ).slice(0, MAX_SAVED_CALCULATIONS);
+    } catch {
+      return [];
+    }
+  });
+
+  const saveCurrentCalculation = () => {
+    if (!calculationResult) return;
+    const saved: SavedContributionCalculation = {
+      id: `${Date.now()}-${calculationResult.membershipType}-${calculationResult.monthlyInsuredWageJOD}`,
+      membershipType: calculationResult.membershipType,
+      wageJOD: calculationResult.monthlyInsuredWageJOD,
+      monthlyEmployeeJOD: calculationResult.monthlyEmployeeContributionJOD,
+      monthlyEmployerJOD: calculationResult.monthlyEmployerContributionJOD,
+      monthlyTotalJOD: calculationResult.monthlyTotalContributionJOD,
+      annualTotalJOD: calculationResult.annualTotalContributionJOD,
+      savedAt: new Date().toISOString(),
+    };
+    const next = [saved, ...savedCalculations.filter((item) =>
+      !(item.membershipType === saved.membershipType && item.wageJOD === saved.wageJOD)
+    )].slice(0, MAX_SAVED_CALCULATIONS);
+    setSavedCalculations(next);
+    try {
+      window.localStorage.setItem(SAVED_CALCULATIONS_KEY, JSON.stringify(next));
+    } catch {
+      // Keep the current session usable if browser storage is unavailable.
+    }
+  };
+
+  const removeSavedCalculation = (id: string) => {
+    const next = savedCalculations.filter((item) => item.id !== id);
+    setSavedCalculations(next);
+    try {
+      window.localStorage.setItem(SAVED_CALCULATIONS_KEY, JSON.stringify(next));
+    } catch {
+      // Keep the current session usable if browser storage is unavailable.
+    }
+  };
 
   const validation = useMemo(
     () => validateMonthlyWageInput(wageInput, ACTIVE_CONTRIBUTION_RULES),
@@ -325,6 +394,35 @@ export function CalculatorPage({
                   tone="warning"
                 />
               )}
+
+              <div className="space-y-3 rounded-2xl border border-[#DCE4EC] bg-white p-4 shadow-[0_3px_14px_rgba(16,36,58,0.03)]">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm font-bold text-[#10243A]">{t.calculator.savedResultsTitle}</h2>
+                    <p className="mt-1 text-[11px] leading-5 text-[#718294]">{t.calculator.savedOnDeviceNote}</p>
+                  </div>
+                  <button type="button" onClick={saveCurrentCalculation} className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[#10243A] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">
+                    {t.calculator.saveResultLabel}
+                  </button>
+                </div>
+                {savedCalculations.length > 0 && (
+                  <div className="space-y-2 border-t border-[#EEF2F6] pt-3">
+                    {savedCalculations.map((item) => {
+                      const savedMembershipLabel = t.calculator.membershipOptions[item.membershipType].label;
+                      return (
+                        <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F6F9FB] px-3 py-2.5">
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-[#10243A]">{savedMembershipLabel} · {formatAmount(item.wageJOD)}</p>
+                            <p className="mt-1 text-[11px] text-[#607286]">{t.calculator.monthlySummaryTitle}: <span className="font-numeric font-semibold">{formatAmount(item.monthlyTotalJOD)}</span> · {t.calculator.annualSummaryTitle}: <span className="font-numeric font-semibold">{formatAmount(item.annualTotalJOD)}</span></p>
+                            <p className="mt-1 text-[10px] text-[#8493A2]">{new Date(item.savedAt).toLocaleString(language === 'ar' ? 'ar-JO' : 'en-US')}</p>
+                          </div>
+                          <button type="button" onClick={() => removeSavedCalculation(item.id)} className="min-h-[36px] rounded-lg px-3 text-xs font-semibold text-[#9B3F3F] hover:bg-[#FCEEEE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">{t.calculator.removeSavedResultLabel}</button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
 
               {/* Monthly & Annual Highlight Strip */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

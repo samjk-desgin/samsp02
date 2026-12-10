@@ -6,7 +6,10 @@ export type PageId =
   | 'eligibility'
   | 'planner'
   | 'guide'
-  | 'about';
+  | 'about'
+  | 'account';
+
+export type UserRole = 'employee' | 'retiree' | 'voluntary_subscriber';
 
 export enum MembershipType {
   MANDATORY_EMPLOYEE = 'mandatory_employee',

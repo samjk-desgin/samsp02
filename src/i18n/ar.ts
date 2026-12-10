@@ -26,6 +26,7 @@ export const arDictionary: TranslationDictionary = {
     planner: 'التخطيط التقاعدي',
     guide: 'دليل الضمان',
     about: 'من نحن',
+    account: 'حسابي',
   },
   common: {
     openMenu: 'فتح القائمة',

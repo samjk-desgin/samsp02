@@ -144,7 +144,12 @@ function AppShell() {
         {currentPage === 'planner' && <PlannerPage />}
         {currentPage === 'guide' && <GuidePage />}
         {currentPage === 'about' && <AboutPage />}
-        {currentPage === 'account' && <AccountPage />}
+        {currentPage === 'account' && (
+          <AccountPage
+            onNavigate={handleNavigate}
+            onOpenCalculatorWith={handleOpenCalculatorWith}
+          />
+        )}
       </main>
 
       <Footer

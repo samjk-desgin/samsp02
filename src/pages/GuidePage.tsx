@@ -37,8 +37,8 @@ export function GuidePage() {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-[#176B87]">{t.guide.kicker}</p>
-        <h1 className="headline-balance text-2xl font-bold text-[#10243A] sm:text-3xl">
+        <p className="text-xs font-bold tracking-[0.08em] text-[#176B87]">{t.guide.kicker}</p>
+        <h1 className="headline-balance text-3xl font-extrabold tracking-tight text-[#10243A] sm:text-4xl">
           {t.guide.title}
         </h1>
         <p className="max-w-3xl text-sm leading-relaxed text-[#4B6073]">
@@ -47,7 +47,7 @@ export function GuidePage() {
       </div>
 
       {/* Filter & Search Toolbar */}
-      <div className="flex flex-col gap-4 rounded-lg border border-[#DCE4EC] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-4 sm:flex-row sm:items-center sm:justify-between">
         <div
           role="tablist"
           aria-label={t.guide.title}
@@ -100,7 +100,7 @@ export function GuidePage() {
           {filteredArticles.map((article, idx) => (
             <article
               key={article.id}
-              className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-5"
+              className="flex flex-col justify-between rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 space-y-5"
             >
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-xs font-medium text-[#5A6F82]">
@@ -158,7 +158,7 @@ export function GuidePage() {
           ))}
         </div>
       ) : (
-        <div className="rounded-lg border border-[#DCE4EC] bg-white p-10 text-center space-y-4">
+        <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-10 text-center space-y-4">
           <p className="text-sm text-[#4B6073]">{t.guide.emptySearch}</p>
           <button
             type="button"

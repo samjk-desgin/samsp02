@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowUpLeft, ArrowUpRight, BadgeCheck, BriefcaseBusiness, Calculator,
-  CalendarClock, ChartNoAxesCombined, ChevronLeft, ChevronRight, CircleHelp,
+  CalendarClock, ChartNoAxesCombined, CircleHelp,
   FileClock, HeartHandshake, RefreshCw, ShieldCheck, UserRound, Wallet,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -83,7 +83,6 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
   };
 
   const Arrow = isAr ? ArrowUpLeft : ArrowUpRight;
-  const Next = isAr ? ChevronLeft : ChevronRight;
   const activeRole = roles.find((item) => item.id === role);
 
   return (

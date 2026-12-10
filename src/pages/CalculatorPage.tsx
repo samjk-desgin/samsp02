@@ -405,7 +405,9 @@ export function CalculatorPage({
                     {t.calculator.saveResultLabel}
                   </button>
                 </div>
-                {savedCalculations.length > 0 && (
+                {savedCalculations.length === 0 ? (
+                  <p className="border-t border-[#EEF2F6] pt-3 text-xs text-[#8493A2]">{t.calculator.savedResultsEmpty}</p>
+                ) : (
                   <div className="space-y-2 border-t border-[#EEF2F6] pt-3">
                     {savedCalculations.map((item) => {
                       const savedMembershipLabel = t.calculator.membershipOptions[item.membershipType].label;

@@ -8,8 +8,8 @@ export function AboutPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-[#176B87]">{t.about.kicker}</p>
-        <h1 className="headline-balance text-2xl font-bold text-[#10243A] sm:text-3xl">
+        <p className="text-xs font-bold tracking-[0.08em] text-[#176B87]">{t.about.kicker}</p>
+        <h1 className="headline-balance text-3xl font-extrabold tracking-tight text-[#10243A] sm:text-4xl">
           {t.about.title}
         </h1>
         <p className="max-w-3xl text-sm leading-relaxed text-[#4B6073]">
@@ -19,7 +19,7 @@ export function AboutPage() {
 
       {/* Independence & Privacy Split */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-4 lg:col-span-6">
+        <section className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 space-y-4 lg:col-span-6">
           <h2 className="text-lg font-bold text-[#10243A]">
             {t.about.missionTitle}
           </h2>
@@ -30,7 +30,7 @@ export function AboutPage() {
           </div>
         </section>
 
-        <section className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-4 lg:col-span-6">
+        <section className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 space-y-4 lg:col-span-6">
           <h2 className="text-lg font-bold text-[#10243A]">
             {t.about.privacyTitle}
           </h2>
@@ -50,7 +50,7 @@ export function AboutPage() {
 
       {/* Scope & Pending Verification Split */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-4 lg:col-span-6">
+        <section className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 space-y-4 lg:col-span-6">
           <h2 className="text-lg font-bold text-[#10243A]">
             {t.about.scopeTitle}
           </h2>
@@ -86,7 +86,7 @@ export function AboutPage() {
       </div>
 
       {/* Official Sources */}
-      <section className="rounded-lg border border-[#DCE4EC] bg-white p-6 space-y-3">
+      <section className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 space-y-3">
         <h2 className="text-lg font-bold text-[#10243A]">
           {t.about.officialSourcesTitle}
         </h2>

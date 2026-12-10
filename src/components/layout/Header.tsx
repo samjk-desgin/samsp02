@@ -16,6 +16,7 @@ const NAV_ITEMS: PageId[] = [
   'planner',
   'guide',
   'about',
+  'account',
 ];
 
 export function Header({

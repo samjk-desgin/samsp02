@@ -1,0 +1,41 @@
+name: SOCIVA CI
+
+on:
+  push:
+    branches:
+      - feature/sociva-individual-services
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sociva-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Tests, TypeScript, and production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run automated tests
+        run: bun run test
+
+      - name: Check TypeScript
+        run: bun run lint
+
+      - name: Build production bundle
+        run: bun run build

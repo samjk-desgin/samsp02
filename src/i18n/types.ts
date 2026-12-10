@@ -103,6 +103,11 @@ export interface TranslationDictionary {
     largeWageAdvisoryBody: string;
     isolatedScopeWarningTitle: string;
     isolatedScopeWarningBody: string;
+    saveResultLabel: string;
+    savedResultsTitle: string;
+    savedResultsEmpty: string;
+    savedOnDeviceNote: string;
+    removeSavedResultLabel: string;
     resultsHeading: string;
     resultScopeNoticeTitle: string;
     resultScopeNoticeBody: string;

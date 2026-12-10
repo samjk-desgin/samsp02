@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, BriefcaseBusiness, HeartHandshake, UserRound, ShieldCheck } from 'lucide-react';
+import {
+  ArrowUpLeft, ArrowUpRight, BadgeCheck, BriefcaseBusiness, Calculator,
+  CalendarClock, ChartNoAxesCombined, ChevronLeft, ChevronRight, CircleHelp,
+  FileClock, HeartHandshake, RefreshCw, ShieldCheck, UserRound, Wallet,
+} from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { MembershipType, PageId, UserRole } from '../types/socialSecurity';
 
@@ -27,42 +31,44 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
     try {
       window.localStorage.setItem(ROLE_STORAGE_KEY, role);
     } catch {
-      // Role selection remains usable for this session if storage is unavailable.
+      // Keep the selected profile available for this session.
     }
   }, [role]);
 
-  const roles: { id: UserRole; title: string; description: string; icon: typeof UserRound }[] = [
+  const roles: { id: UserRole; title: string; short: string; description: string; icon: typeof UserRound }[] = [
     {
       id: 'employee',
-      title: isAr ? 'موظف مشمول إلزامياً' : 'Mandatory employee',
-      description: isAr ? 'تابع اشتراكاتك وحصتك وحصة صاحب العمل، واستكشف سيناريوهاتك المستقبلية.' : 'Review your contributions, employee and employer shares, and future scenarios.',
+      title: isAr ? 'موظف' : 'Employee',
+      short: isAr ? 'موظف مشمول إلزامياً' : 'Mandatory employee',
+      description: isAr ? 'تابع حصتك من الاشتراك وافهم أثر الأجر ومدة الشمول على تخطيطك.' : 'Understand your contribution share and how wages and coverage periods affect your planning.',
       icon: BriefcaseBusiness,
     },
     {
       id: 'retiree',
       title: isAr ? 'متقاعد' : 'Retiree',
-      description: isAr ? 'تعرّف على الخدمات والمعلومات التقاعدية، مع إبقاء أي تقدير معاش قيد التحقق القانوني.' : 'Explore retirement information and services; pension estimates remain subject to legal verification.',
+      short: isAr ? 'متقاعد' : 'Retiree',
+      description: isAr ? 'اعثر على المعلومات والإرشادات المتعلقة بالمنافع والخدمات التقاعدية.' : 'Find guidance and information about retirement benefits and services.',
       icon: HeartHandshake,
     },
     {
       id: 'voluntary_subscriber',
       title: isAr ? 'مشترك اختيارياً' : 'Voluntary subscriber',
-      description: isAr ? 'تابع اشتراكك الشهري والسنوي وقارن سيناريوهات الاستمرار.' : 'Review monthly and annual contributions and compare continuation scenarios.',
+      short: isAr ? 'مشترك اختيارياً' : 'Voluntary subscriber',
+      description: isAr ? 'استكشف قيمة الاشتراك والسيناريوهات الممكنة للاستمرار.' : 'Explore contribution amounts and possible continuation scenarios.',
       icon: UserRound,
     },
   ];
 
-  const services = role === 'retiree'
+  const serviceItems = role === 'retiree'
     ? [
-        { title: isAr ? 'مراجعة المعلومات والأهلية الأولية' : 'Review information and preliminary eligibility', page: 'eligibility' as PageId, detail: isAr ? 'مراجعة بيانات العمر ومدة الاشتراك؛ النتيجة ليست قراراً رسمياً.' : 'Review age and contribution history; this is not an official decision.' },
-        { title: isAr ? 'التخطيط والسيناريوهات' : 'Planning and scenarios', page: 'planner' as PageId, detail: isAr ? 'قارن مدد الاشتراك والأجور الافتراضية دون احتساب معاش رسمي.' : 'Compare contribution periods and assumed wages without calculating an official pension.' },
-        { title: isAr ? 'دليل الضمان والإجراءات' : 'Social Security guide and procedures', page: 'guide' as PageId, detail: isAr ? 'اقرأ الإرشادات وتابع الروابط الرسمية للمؤسسة.' : 'Read guidance and follow official Corporation links.' },
-        { title: isAr ? 'مراجعة تقدير المعاش' : 'Pension estimate review', page: 'planner' as PageId, detail: isAr ? 'قيد التحقق القانوني — لا يتم عرض مبلغ معاش تقديري قبل توثيق المعادلة والشروط النافذة.' : 'Pending legal verification — no pension amount is shown until the applicable formula and conditions are verified.', disabled: true },
+        { title: isAr ? 'معلومات الأهلية' : 'Eligibility information', detail: isAr ? 'راجع المعلومات الأولية والشروط المنشورة، دون اعتبارها قراراً رسمياً.' : 'Review preliminary information and published conditions; this is not an official decision.', page: 'eligibility' as PageId, icon: BadgeCheck, tag: isAr ? 'معلومات وإرشاد' : 'Guidance' },
+        { title: isAr ? 'التخطيط والسيناريوهات' : 'Planning and scenarios', detail: isAr ? 'قارن افتراضات مختلفة لمدة الاشتراك والأجر.' : 'Compare different assumed contribution periods and wages.', page: 'planner' as PageId, icon: ChartNoAxesCombined, tag: isAr ? 'أداة تفاعلية' : 'Interactive tool' },
+        { title: isAr ? 'دليل الخدمات والإجراءات' : 'Services and procedures guide', detail: isAr ? 'تعرّف على الخطوات والروابط الرسمية ذات الصلة.' : 'Explore steps and relevant official links.', page: 'guide' as PageId, icon: FileClock, tag: isAr ? 'دليل' : 'Guide' },
       ]
     : [
-        { title: isAr ? 'حاسبة الاشتراكات' : 'Contribution calculator', page: 'calculator' as PageId, detail: isAr ? 'احسب الاشتراكات الشهرية والسنوية لفرع الشيخوخة والعجز والوفاة فقط.' : 'Calculate monthly and annual contributions for the Old-Age, Disability and Death branch only.' },
-        { title: isAr ? 'فحص الأهلية المبدئي' : 'Preliminary eligibility check', page: 'eligibility' as PageId, detail: isAr ? 'راجع العمر ومدة الاشتراك والبيانات الأولية.' : 'Review age, contribution months, and preliminary information.' },
-        { title: isAr ? 'التخطيط التقاعدي' : 'Retirement planner', page: 'planner' as PageId, detail: isAr ? 'قارن سيناريوهات مستقبلية توضيحية.' : 'Compare illustrative future scenarios.' },
+        { title: isAr ? 'حاسبة الاشتراكات' : 'Contribution calculator', detail: isAr ? 'احسب الاشتراكات الشهرية والسنوية لفرع الشيخوخة والعجز والوفاة فقط.' : 'Estimate monthly and annual contributions for the Old-Age, Disability and Death branch only.', page: 'calculator' as PageId, icon: Calculator, tag: isAr ? 'حاسبة' : 'Calculator' },
+        { title: isAr ? 'فحص الأهلية المبدئي' : 'Preliminary eligibility check', detail: isAr ? 'راجع معلومات العمر ومدة الاشتراك وفق البيانات التي تدخلها.' : 'Review age and contribution-period information based on your inputs.', page: 'eligibility' as PageId, icon: BadgeCheck, tag: isAr ? 'فحص أولي' : 'Initial check' },
+        { title: isAr ? 'التخطيط التقاعدي' : 'Retirement planning', detail: isAr ? 'قارن سيناريوهات مستقبلية توضيحية دون إصدار تقدير معاش رسمي.' : 'Compare illustrative future scenarios without issuing an official pension estimate.', page: 'planner' as PageId, icon: ChartNoAxesCombined, tag: isAr ? 'تخطيط' : 'Planning' },
       ];
 
   const openService = (page: PageId) => {
@@ -76,57 +82,132 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
     onNavigate(page);
   };
 
-  return (
-    <div className="mx-auto max-w-4xl space-y-8">
-      <header className="space-y-2">
-        <p className="text-xs font-semibold text-[#176B87]">{isAr ? 'مساحة الأفراد' : 'Individual workspace'}</p>
-        <h1 className="text-2xl font-bold text-[#10243A] sm:text-3xl">{isAr ? 'اختر صفتك للاستفادة من خدمات SOCIVA' : 'Choose your profile for SOCIVA services'}</h1>
-        <p className="max-w-3xl text-sm leading-7 text-[#4B6073]">{isAr ? 'تُستخدم الصفة لتخصيص الخدمات الظاهرة لك. يمكنك تغييرها لاحقاً.' : 'Your profile helps tailor the services shown to you. You can change it at any time.'}</p>
-      </header>
+  const Arrow = isAr ? ArrowUpLeft : ArrowUpRight;
+  const Next = isAr ? ChevronLeft : ChevronRight;
+  const activeRole = roles.find((item) => item.id === role);
 
-      <section className="grid gap-4 md:grid-cols-3" aria-label={isAr ? 'أنواع المستخدمين' : 'User profiles'}>
-        {roles.map(({ id, title, description, icon: Icon }) => {
-          const selected = role === id;
-          return (
-            <button key={id} type="button" onClick={() => setRole(id)} aria-pressed={selected}
-              className={`flex h-full flex-col gap-3 rounded-xl border p-5 text-start transition hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${selected ? 'border-[#176B87] bg-[#F1F8FB] ring-1 ring-[#176B87]' : 'border-[#DCE4EC] bg-white'}`}>
-              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#EAF4F8] text-[#176B87]"><Icon className="h-5 w-5" /></span>
-              <span className="font-bold text-[#10243A]">{title}</span>
-              <span className="text-xs leading-6 text-[#52677A]">{description}</span>
-              <span className="mt-auto text-xs font-semibold text-[#176B87]">{selected ? (isAr ? 'تم الاختيار' : 'Selected') : (isAr ? 'اختيار هذه الصفة' : 'Choose this profile')}</span>
-            </button>
-          );
-        })}
+  return (
+    <div className="mx-auto max-w-6xl space-y-7 sm:space-y-9">
+      <section className="relative isolate overflow-hidden rounded-3xl bg-[#10243A] px-6 py-8 text-white shadow-[0_18px_50px_rgba(16,36,58,0.13)] sm:px-9 sm:py-10">
+        <div aria-hidden="true" className="pointer-events-none absolute -end-16 -top-28 h-72 w-72 rounded-full border-[42px] border-white/[0.045]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 start-[38%] h-64 w-64 rounded-full bg-[#168BC5]/20 blur-3xl" />
+        <div className="relative flex flex-col justify-between gap-7 md:flex-row md:items-end">
+          <div className="max-w-2xl space-y-3">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[11px] font-semibold tracking-wide text-[#B9E4FA]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#64C6A5]" />
+              {isAr ? 'مساحة الأفراد · الضمان الاجتماعي الأردني' : 'INDIVIDUAL SPACE · JORDAN SOCIAL SECURITY'}
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              {isAr ? 'خدماتك، بصورة أوضح.' : 'Your services, made clearer.'}
+            </h1>
+            <p className="max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
+              {isAr
+                ? 'مساحة منظمة تساعدك على الوصول إلى الحاسبات والإرشادات والتخطيط، بحسب صفتك.'
+                : 'A focused space for calculators, guidance, and planning tools based on your profile.'}
+            </p>
+          </div>
+          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.07] p-3 md:min-w-[230px]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#168BC5]/20 text-[#8CCDF5]">
+              <ShieldCheck className="h-5 w-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-xs font-semibold text-white">{isAr ? 'معلومات توعوية' : 'Informational tools'}</span>
+              <span className="mt-1 block text-[11px] leading-5 text-slate-300">{isAr ? 'ليست بديلاً عن خدمات المؤسسة الرسمية' : 'Not a replacement for official services'}</span>
+            </span>
+          </div>
+        </div>
       </section>
 
-      {role && (
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-[#176B87]" />
-            <h2 className="text-lg font-bold text-[#10243A]">{isAr ? 'الخدمات المناسبة لملفك' : 'Services for your profile'}</h2>
+      <section className="grid gap-6 lg:grid-cols-[0.85fr_1.4fr]">
+        <div className="space-y-4">
+          <div className="space-y-1">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'ملفك' : 'YOUR PROFILE'}</p>
+            <h2 className="text-xl font-bold text-[#10243A]">{isAr ? 'كيف تستفيد من SOCIVA؟' : 'How do you use SOCIVA?'}</h2>
+            <p className="text-sm leading-6 text-[#607286]">{isAr ? 'اختر صفتك لعرض الأدوات والإرشادات الأقرب لاحتياجك. يمكنك تغييرها متى شئت.' : 'Choose your profile to see the tools and guidance most relevant to you. You can change it at any time.'}</p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {services.map((service) => (
-              <button key={service.title} type="button" onClick={() => openService(service.page)} disabled={'disabled' in service && service.disabled}
-                className="flex items-start justify-between gap-4 rounded-lg border border-[#DCE4EC] bg-white p-5 text-start transition hover:border-[#176B87] hover:shadow-sm disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:opacity-80">
-                <span className="space-y-1">
-                  <span className="block text-sm font-bold text-[#10243A]">{service.title}</span>
-                  <span className="block text-xs leading-6 text-[#5A6F82]">{service.detail}</span>
-                  {'disabled' in service && service.disabled && <span className="mt-2 inline-block rounded bg-[#FFF6DF] px-2 py-1 text-[10px] font-semibold text-[#8A6500]">{isAr ? 'قيد التحقق القانوني' : 'Pending legal verification'}</span>}
-                </span>
-                {!('disabled' in service && service.disabled) && <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-[#176B87]" />}
-              </button>
-            ))}
+          <div className="space-y-2.5">
+            {roles.map(({ id, title, short, description, icon: Icon }) => {
+              const selected = role === id;
+              return (
+                <button key={id} type="button" onClick={() => setRole(id)} aria-pressed={selected}
+                  className={`group flex w-full items-start gap-3 rounded-2xl border p-4 text-start transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5] ${selected ? 'border-[#168BC5] bg-[#EFF8FC] shadow-[0_8px_24px_rgba(22,139,197,0.09)]' : 'border-[#E0E7EF] bg-white hover:border-[#A8C9DB] hover:bg-[#FBFDFF]'}`}>
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${selected ? 'bg-[#D9EFF9] text-[#0875A8]' : 'bg-[#F0F4F8] text-[#607286]'}`}><Icon className="h-5 w-5" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-bold text-[#10243A]">{title}</span>
+                      {selected && <span className="rounded-full bg-[#D8F1E8] px-2 py-0.5 text-[10px] font-bold text-[#167A5A]">{isAr ? 'ملفك الحالي' : 'Current profile'}</span>}
+                    </span>
+                    <span className="mt-1 block text-xs leading-5 text-[#607286]">{description}</span>
+                  </span>
+                  <span className={`mt-1 h-4 w-4 shrink-0 rounded-full border-2 ${selected ? 'border-[#168BC5] bg-[#168BC5] shadow-[inset_0_0_0_3px_white]' : 'border-[#C7D2DE]'}`} />
+                </button>
+              );
+            })}
           </div>
-        </section>
-      )}
+        </div>
 
-      <aside className="rounded-lg border border-[#E7DDBD] bg-[#FFFCF4] p-4 text-xs leading-6 text-[#69521E]">
-        <strong>{isAr ? 'ملاحظة حول الحساب:' : 'Account status:'}</strong>{' '}
-        {isAr
-          ? 'اختيار الصفة هنا يحفظ تفضيلك على هذا الجهاز فقط، ولا ينشئ حساب دخول أو يخزن بيانات شخصية. التسجيل الآمن وحفظ البيانات بين الأجهزة يحتاجان إلى إعداد خدمة مصادقة وقاعدة بيانات موثوقة قبل تفعيلهما.'
-          : 'This profile choice is saved only on this device. It does not create login credentials or store personal data. Secure sign-in and cross-device data storage require a trusted authentication and database service to be configured first.'}
-      </aside>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="space-y-1">
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'مركز الخدمات' : 'SERVICE CENTER'}</p>
+              <h2 className="text-xl font-bold text-[#10243A]">{isAr ? 'أدوات وخدمات متاحة' : 'Tools and services'}</h2>
+            </div>
+            {role && <span className="rounded-full bg-[#EAF4F8] px-3 py-1.5 text-xs font-semibold text-[#176B87]">{activeRole?.short}</span>}
+          </div>
+
+          {!role ? (
+            <div className="flex min-h-[310px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#C8D6E2] bg-white px-6 py-10 text-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFF6FA] text-[#168BC5]"><UserRound className="h-7 w-7" /></span>
+              <h3 className="mt-4 text-base font-bold text-[#10243A]">{isAr ? 'ابدأ باختيار صفتك' : 'Start by choosing your profile'}</h3>
+              <p className="mt-2 max-w-sm text-sm leading-6 text-[#607286]">{isAr ? 'ستظهر هنا الخدمات المناسبة لك بعد اختيار موظف أو متقاعد أو مشترك اختيارياً.' : 'Relevant services will appear here once you select employee, retiree, or voluntary subscriber.'}</p>
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {serviceItems.map(({ title, detail, page, icon: Icon, tag }) => (
+                <button key={page} type="button" onClick={() => openService(page)}
+                  className="group flex min-h-[176px] flex-col rounded-2xl border border-[#E0E7EF] bg-white p-5 text-start shadow-[0_2px_8px_rgba(16,36,58,0.025)] transition-all hover:-translate-y-0.5 hover:border-[#A8C9DB] hover:shadow-[0_12px_30px_rgba(16,36,58,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">
+                  <span className="flex w-full items-center justify-between">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF4F8] text-[#168BC5]"><Icon className="h-5 w-5" /></span>
+                    <Arrow className="h-4 w-4 text-[#91A4B5] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#168BC5]" />
+                  </span>
+                  <span className="mt-4 block text-sm font-bold text-[#10243A]">{title}</span>
+                  <span className="mt-1 block text-xs leading-6 text-[#607286]">{detail}</span>
+                  <span className="mt-auto pt-3 text-[10px] font-bold text-[#168BC5]">{tag}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {role === 'voluntary_subscriber' && (
+            <div className="flex items-start gap-3 rounded-2xl border border-[#D8E8F1] bg-[#F4FAFD] p-4">
+              <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-[#168BC5]" />
+              <p className="text-xs leading-6 text-[#496477]">{isAr ? 'يمكن تطوير مساحة مخصصة لمراجعة فجوات الاشتراك والسيناريوهات الاختيارية بعد توثيق قواعدها القانونية الأردنية.' : 'A dedicated contribution-gap and voluntary-scenario workspace can be added after its Jordanian legal rules are verified.'}</p>
+            </div>
+          )}
+          {role === 'retiree' && (
+            <div className="flex items-start gap-3 rounded-2xl border border-[#F0E4C5] bg-[#FFFCF4] p-4">
+              <CircleHelp className="mt-0.5 h-5 w-5 shrink-0 text-[#A47A22]" />
+              <p className="text-xs leading-6 text-[#715A2C]">{isAr ? 'أي تقدير لقيمة المعاش أو قرار الاستحقاق يبقى غير متاح حتى التحقق من المعادلات والشروط القانونية النافذة.' : 'Pension amounts and entitlement decisions remain unavailable until applicable legal formulas and conditions are verified.'}</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="grid gap-3 rounded-2xl border border-[#E0E7EF] bg-white p-5 sm:grid-cols-3 sm:p-6">
+        <div className="flex items-start gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0F4F8] text-[#607286]"><Wallet className="h-4 w-4" /></span>
+          <div><h3 className="text-xs font-bold text-[#10243A]">{isAr ? 'حساب توضيحي' : 'Informational account'}</h3><p className="mt-1 text-[11px] leading-5 text-[#718294]">{isAr ? 'اختيار الصفة محفوظ محلياً على هذا الجهاز.' : 'Profile selection is stored locally on this device.'}</p></div>
+        </div>
+        <div className="flex items-start gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0F4F8] text-[#607286]"><RefreshCw className="h-4 w-4" /></span>
+          <div><h3 className="text-xs font-bold text-[#10243A]">{isAr ? 'يمكنك التغيير' : 'Flexible profile'}</h3><p className="mt-1 text-[11px] leading-5 text-[#718294]">{isAr ? 'غيّر صفتك لعرض مجموعة خدمات مختلفة.' : 'Change your profile to see a different set of services.'}</p></div>
+        </div>
+        <div className="flex items-start gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0F4F8] text-[#607286]"><ShieldCheck className="h-4 w-4" /></span>
+          <div><h3 className="text-xs font-bold text-[#10243A]">{isAr ? 'خصوصيتك مهمة' : 'Privacy matters'}</h3><p className="mt-1 text-[11px] leading-5 text-[#718294]">{isAr ? 'لا تدخل الرقم الوطني أو بيانات الدخول الحكومية.' : 'Do not enter your national ID or government login credentials.'}</p></div>
+        </div>
+      </section>
+      <p className="text-center text-[11px] leading-5 text-[#8493A2]">{isAr ? 'SOCIVA منصة مساعدة مستقلة، وليست موقعاً رسمياً أو نظاماً متصلاً بقاعدة بيانات المؤسسة العامة للضمان الاجتماعي.' : 'SOCIVA is an independent assistance platform, not an official website or a system connected to the Social Security Corporation database.'}</p>
     </div>
   );
 }

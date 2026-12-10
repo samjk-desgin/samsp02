@@ -168,6 +168,11 @@ export const arDictionary: TranslationDictionary = {
     isolatedScopeWarningTitle: 'نطاق الحساب: فرع الشيخوخة والعجز والوفاة فقط (حساب توضيحي معزول)',
     isolatedScopeWarningBody:
       'النسب المستخدمة (6.5% للموظف، 11% للمنشأة، 17.5% للاختياري) تخص فرع تأمين الشيخوخة والعجز والوفاة بصورة معزولة ولا تمثل إجمالي اقتطاعات كافة فروع الضمان الاجتماعي (مثل إصابات العمل والأمومة والتعطل).',
+    saveResultLabel: 'حفظ النتيجة',
+    savedResultsTitle: 'نتائجك المحفوظة على هذا الجهاز',
+    savedResultsEmpty: 'لا توجد نتائج محفوظة بعد.',
+    savedOnDeviceNote: 'يمكنك حفظ آخر خمس نتائج للرجوع إليها لاحقاً. الحفظ محلي على هذا الجهاز وليس ضمن حساب شخصي.',
+    removeSavedResultLabel: 'حذف',
     resultsHeading: 'تفاصيل الاحتساب التوضيحي',
     resultScopeNoticeTitle: 'تنبيه بجانب النتيجة: فرع الشيخوخة والعجز والوفاة فقط',
     resultScopeNoticeBody:

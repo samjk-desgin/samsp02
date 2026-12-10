@@ -55,18 +55,18 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
   };
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-10 sm:space-y-14">
       {/* Focused Hero: Intro + Interactive Quick Calculator Preview */}
-      <section className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
-        <div className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6 sm:p-8 lg:col-span-7 lg:p-10">
-          <div className="space-y-5">
-            <p className="text-xs font-semibold text-[#176B87]">
+      <section className="relative grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
+        <div className="relative isolate flex min-h-[390px] flex-col justify-between overflow-hidden rounded-[28px] bg-gradient-to-br from-[#10243A] via-[#123B57] to-[#176B87] p-7 text-white shadow-[0_24px_60px_rgba(16,36,58,0.18)] sm:p-10 lg:col-span-7 lg:p-12">
+          <div className="relative z-10 space-y-6">
+            <p className="text-xs font-bold tracking-[0.12em] text-[#9DDAF5]">
               {t.meta.brandName} · {t.home.kicker} — {t.meta.productTagline}
             </p>
-            <h1 className="headline-balance text-2xl font-bold leading-snug text-[#10243A] sm:text-4xl lg:leading-tight">
+            <h1 className="headline-balance max-w-2xl text-3xl font-extrabold leading-[1.25] tracking-tight text-white sm:text-4xl lg:text-[3.25rem] lg:leading-[1.18]">
               {t.home.heroTitle}
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-[#3B4F62]">
+            <p className="max-w-xl text-base leading-8 text-slate-200 sm:text-lg">
               {t.home.heroSubtitle}
             </p>
           </div>
@@ -75,7 +75,7 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
             <button
               type="button"
               onClick={handleOpenCalculator}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md bg-[#10243A] px-6 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-[#10243A] shadow-lg shadow-black/10 whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#EAF6FC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
             >
               <span>{t.home.primaryCta}</span>
               <DirectionalArrow className="h-4 w-4" aria-hidden="true" />
@@ -83,7 +83,7 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
             <button
               type="button"
               onClick={() => onNavigate('eligibility')}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border border-[#CBD6E2] bg-[#F4F7FA] px-5 py-2.5 text-sm font-semibold text-[#10243A] whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-[#176B87] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-white/50 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
             >
               <span>{t.home.secondaryCta}</span>
             </button>
@@ -91,7 +91,7 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
         </div>
 
         {/* Interactive Quick Calculator Centerpiece */}
-        <div className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6 lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-[28px] border border-[#DCE8F0] bg-white p-6 shadow-[0_18px_48px_rgba(16,36,58,0.07)] sm:p-7 lg:col-span-5">
           <div className="space-y-4">
             <div className="flex items-start gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#F2F7FA] text-[#176B87]">
@@ -108,7 +108,7 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
             </div>
 
             {/* Membership Toggle */}
-            <div className="grid grid-cols-2 gap-1.5 rounded-md border border-[#DCE4EC] bg-[#F4F7FA] p-1">
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#E2EAF1] bg-[#F3F7FA] p-1">
               {[
                 MembershipType.MANDATORY_EMPLOYEE,
                 MembershipType.VOLUNTARY_SUBSCRIBER,
@@ -167,7 +167,7 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
             </div>
 
             {/* Live Isolated Output Summary */}
-            <div className="divide-y divide-[#EEF2F6] rounded-md border border-[#DCE4EC] bg-[#F8FAFC] px-4 py-1 text-xs">
+            <div className="divide-y divide-[#EEF2F6] rounded-xl border border-[#DCE4EC] bg-[#F7FAFC] px-4 py-1 text-xs">
               <div className="flex items-center justify-between gap-2 py-2.5">
                 <span className="text-[#4B6073]">
                   {membershipType === MembershipType.MANDATORY_EMPLOYEE
@@ -247,7 +247,7 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
       {/* Full-Width 4-Column Scope Strip */}
       <section
         aria-label="Service Scope"
-        className="grid grid-cols-1 divide-y divide-[#DCE4EC] rounded-lg border border-[#DCE4EC] bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:rtl:divide-x-reverse"
+        className="grid grid-cols-1 divide-y divide-[#DCE4EC] rounded-2xl border border-[#DCE4EC] bg-white shadow-sm sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:rtl:divide-x-reverse"
       >
         {t.home.methodologyStrip.map((item) => (
           <div key={item.label} className="p-5 sm:p-6">
@@ -274,7 +274,7 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
           {t.home.services.map((service) => (
             <div
               key={service.page}
-              className="flex flex-col justify-between rounded-lg border border-[#DCE4EC] bg-white p-6 transition-colors duration-150 hover:border-[#176B87]"
+              className="flex flex-col justify-between rounded-2xl border border-[#DCE4EC] bg-white p-6 shadow-[0_4px_18px_rgba(16,36,58,0.035)] transition-all duration-200 hover:-translate-y-1 hover:border-[#9CC8DC] hover:shadow-[0_16px_34px_rgba(16,36,58,0.08)]"
             >
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#176B87]">
@@ -306,7 +306,7 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
       </section>
 
       {/* Legal Clarity & Privacy Principles */}
-      <section className="rounded-lg border border-[#DCE4EC] bg-white p-6 sm:p-8">
+      <section className="rounded-[24px] border border-[#DCE4EC] bg-white p-6 shadow-sm sm:p-8">
         <h2 className="text-xl font-bold text-[#10243A]">
           {t.home.trustHeading}
         </h2>

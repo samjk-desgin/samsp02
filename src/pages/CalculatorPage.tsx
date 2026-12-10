@@ -102,10 +102,10 @@ export function CalculatorPage({
     <div className="space-y-8">
       {/* Page Header */}
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-[#176B87]">
+        <p className="text-xs font-bold tracking-[0.08em] text-[#176B87]">
           {t.calculator.kicker}
         </p>
-        <h1 className="headline-balance text-2xl font-bold text-[#10243A] sm:text-3xl">
+        <h1 className="headline-balance text-3xl font-extrabold tracking-tight text-[#10243A] sm:text-4xl">
           {t.calculator.title}
         </h1>
         <p className="max-w-3xl text-sm leading-relaxed text-[#4B6073]">
@@ -125,7 +125,7 @@ export function CalculatorPage({
         {/* Left / Start Column: Interactive Inputs */}
         <section
           aria-label={t.calculator.title}
-          className="space-y-6 rounded-lg border border-[#DCE4EC] bg-white p-5 sm:p-6 lg:col-span-5"
+          className="space-y-6 rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5 sm:p-6 lg:col-span-5"
         >
           {/* Membership Type Selector */}
           <div className="space-y-3">
@@ -167,7 +167,7 @@ export function CalculatorPage({
                         </span>
                         <span>{opt.label}</span>
                       </span>
-                      <span className="font-numeric shrink-0 text-xs font-semibold text-[#176B87]">
+                      <span className="font-numeric shrink-0 text-xs font-bold tracking-[0.08em] text-[#176B87]">
                         {type === MembershipType.MANDATORY_EMPLOYEE
                           ? mandatoryRateSummary
                           : voluntaryRateSummary}
@@ -328,7 +328,7 @@ export function CalculatorPage({
 
               {/* Monthly & Annual Highlight Strip */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-lg border border-[#DCE4EC] bg-white p-5">
+                <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5">
                   <p className="text-xs font-medium text-[#5A6F82]">
                     {t.calculator.monthlySummaryTitle}
                   </p>
@@ -343,7 +343,7 @@ export function CalculatorPage({
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#DCE4EC] bg-white p-5">
+                <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5">
                   <p className="text-xs font-medium text-[#5A6F82]">
                     {t.calculator.annualSummaryTitle}
                   </p>
@@ -362,7 +362,7 @@ export function CalculatorPage({
 
               {/* Entered Wage & Employee vs Employer Share Separation Strip */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-lg border border-[#DCE4EC] bg-white p-4">
+                <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-4">
                   <p className="text-xs font-medium text-[#5A6F82]">
                     {t.calculator.enteredWageCardTitle}
                   </p>
@@ -374,14 +374,14 @@ export function CalculatorPage({
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#DCE4EC] bg-white p-4">
+                <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-4">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-medium text-[#5A6F82]">
                       {isMandatory
                         ? t.calculator.employeeShareCardTitle
                         : t.calculator.voluntaryShareCardTitle}
                     </p>
-                    <span className="font-numeric text-xs font-semibold text-[#176B87]">
+                    <span className="font-numeric text-xs font-bold tracking-[0.08em] text-[#176B87]">
                       {formatPercent(calculationResult.employeeRate)}
                     </span>
                   </div>
@@ -398,12 +398,12 @@ export function CalculatorPage({
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#DCE4EC] bg-white p-4">
+                <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-4">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-medium text-[#5A6F82]">
                       {t.calculator.employerShareCardTitle}
                     </p>
-                    <span className="font-numeric text-xs font-semibold text-[#176B87]">
+                    <span className="font-numeric text-xs font-bold tracking-[0.08em] text-[#176B87]">
                       {formatPercent(calculationResult.employerRate)}
                     </span>
                   </div>
@@ -428,7 +428,7 @@ export function CalculatorPage({
               </div>
 
               {/* Detailed Table */}
-              <div className="overflow-hidden rounded-lg border border-[#DCE4EC] bg-white">
+              <div className="overflow-hidden rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)]">
                 <div className="border-b border-[#DCE4EC] px-5 py-4 sm:px-6">
                   <h2 className="text-base font-bold text-[#10243A]">
                     {t.calculator.resultsHeading}
@@ -557,7 +557,7 @@ export function CalculatorPage({
               </div>
 
               {/* Step-by-Step Calculation Explanations */}
-              <div className="space-y-4 rounded-lg border border-[#DCE4EC] bg-white p-5 sm:p-6">
+              <div className="space-y-4 rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5 sm:p-6">
                 <div className="space-y-1">
                   <h2 className="text-base font-bold text-[#10243A]">
                     {t.calculator.calculationStepsTitle}
@@ -666,7 +666,7 @@ export function CalculatorPage({
                     <button
                       type="button"
                       onClick={() => onNavigate('planner')}
-                      className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-semibold text-[#176B87] transition-colors hover:text-[#10243A]"
+                      className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-bold tracking-[0.08em] text-[#176B87] transition-colors hover:text-[#10243A]"
                     >
                       <span>{t.calculator.nextStepPlannerCta}</span>
                       <DirectionalArrow
@@ -694,7 +694,7 @@ export function CalculatorPage({
           )}
 
           {/* Sources & Calculation Methodology */}
-          <div className="space-y-5 rounded-lg border border-[#DCE4EC] bg-white p-5 sm:p-6">
+          <div className="space-y-5 rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5 sm:p-6">
             <div className="space-y-2 border-b border-[#EEF2F6] pb-4">
               <div className="flex items-center gap-2">
                 <BookOpenCheck

@@ -43,8 +43,8 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#DCE4EC] bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:gap-8 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-[#DCE4EC] bg-white/95 shadow-[0_4px_24px_rgba(16,36,58,0.045)] backdrop-blur-xl">
+      <div className="mx-auto flex h-[76px] max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:gap-8 lg:px-8">
         {/* Zone 1: Primary Product Identity (SOCIVA) with subtle KAVIQ endorsement */}
         <button
           type="button"
@@ -53,7 +53,7 @@ export function Header({
         >
           <span
             aria-hidden="true"
-            className="flex h-8 w-8 shrink-0 items-end justify-center gap-[2.5px] rounded-md bg-[#10243A] p-1.5"
+            className="flex h-10 w-10 shrink-0 items-end justify-center gap-[3px] rounded-xl bg-gradient-to-br from-[#10243A] to-[#176B87] p-2 shadow-md shadow-[#10243A]/15"
           >
             <span className="h-2.5 w-1 rounded-[1px] bg-[#8CCDF5]" />
             <span className="h-3.5 w-1 rounded-[1px] bg-white" />
@@ -62,7 +62,7 @@ export function Header({
 
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="flex items-baseline gap-1.5">
-              <span className="text-base font-bold tracking-tight text-[#10243A] whitespace-nowrap">
+              <span className="text-lg font-extrabold tracking-[0.04em] text-[#10243A] whitespace-nowrap">
                 {t.meta.brandName}
               </span>
               <span className="hidden text-[11px] font-medium text-[#168BC5] whitespace-nowrap sm:inline">
@@ -78,7 +78,7 @@ export function Header({
         {/* Zone 2: Clean single-line navigation links */}
         <nav
           aria-label="Primary"
-          className="hidden lg:flex items-center gap-4 xl:gap-6 text-sm font-medium"
+          className="hidden lg:flex items-center gap-1 rounded-2xl bg-[#F4F7FA] p-1 text-sm font-medium"
         >
           {NAV_ITEMS.map((pageId) => {
             const isActive = currentPage === pageId;
@@ -88,17 +88,17 @@ export function Header({
                 type="button"
                 onClick={() => handleSelectPage(pageId)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative cursor-pointer py-2 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#176B87] ${
+                className={`relative cursor-pointer rounded-xl px-3 py-2.5 whitespace-nowrap shrink-0 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#176B87] ${
                   isActive
-                    ? 'font-semibold text-[#10243A]'
-                    : 'text-[#4B6073] hover:text-[#10243A]'
+                    ? 'bg-white font-semibold text-[#10243A] shadow-sm'
+                    : 'text-[#607286] hover:bg-white/70 hover:text-[#10243A]'
                 }`}
               >
                 {t.nav[pageId]}
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-0.5 bg-[#176B87]"
+                    className="hidden"
                   />
                 )}
               </button>

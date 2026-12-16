@@ -53,7 +53,7 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
   const saveWageEntry = () => {
     const wage = Number(wageValue);
     const [yearPart, monthPart] = wageMonth.split('-').map(Number);
-    if (!/^\\d{4}-\\d{2}$/.test(wageMonth) || !Number.isInteger(yearPart) || !Number.isInteger(monthPart) || monthPart < 1 || monthPart > 12 || !Number.isFinite(wage) || wage <= 0) return;
+    if (!/^\d{4}-\d{2}$/.test(wageMonth) || !Number.isInteger(yearPart) || !Number.isInteger(monthPart) || monthPart < 1 || monthPart > 12 || !Number.isFinite(wage) || wage <= 0) return;
     const next = [{ month: wageMonth, wage, savedAt: new Date().toISOString() }, ...wageEntries.filter((entry) => entry.month !== wageMonth)].sort((a, b) => b.month.localeCompare(a.month)).slice(0, 12);
     setWageEntries(next);
     try { window.localStorage.setItem(WAGE_LOG_KEY, JSON.stringify(next)); } catch { /* Keep current session state. */ }

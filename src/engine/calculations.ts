@@ -62,6 +62,13 @@ export function formatSignedDisplayAmount(
   return `${prefix}${formatDisplayNumber(rounded, fractionDigits)} ${suffix}`;
 }
 
+export function isValidYearMonth(value: string): boolean {
+  if (!/^\d{4}-\d{2}$/.test(value)) return false;
+  const [yearPart, monthPart] = value.split('-').map(Number);
+  return Number.isInteger(yearPart) && yearPart >= 1900 && yearPart <= 2120 &&
+    Number.isInteger(monthPart) && monthPart >= 1 && monthPart <= 12;
+}
+
 export function getContributionDisplayDecimals(
   result: ContributionCalculationResult
 ): 2 | 3 {

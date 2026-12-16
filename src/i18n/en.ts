@@ -328,6 +328,12 @@ export const enDictionary: TranslationDictionary = {
     addScenarioButton: 'Add Scenario C',
     removeScenarioButton: 'Remove Scenario C',
     clearAllButton: 'Clear Values',
+    saveComparisonButton: 'Save Comparison',
+    savedComparisonsTitle: 'Saved Comparisons',
+    savedLocallyNotice: 'Comparisons are saved on this device only and are not linked to a personal account.',
+    emptySavedComparisons: 'No comparisons saved yet. Select “Save Comparison” to keep your current scenarios.',
+    loadSavedComparison: 'Load',
+    deleteSavedComparison: 'Delete comparison',
     scenarioDefaults: {
       nameA: 'Baseline Path',
       nameB: 'Extended Tenure & Wage Growth',

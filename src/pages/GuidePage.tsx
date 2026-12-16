@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
 import { useLanguage } from '../context/LanguageContext';
 import { GuideArticle } from '../i18n/types';
+import { PageId } from '../types/socialSecurity';
 
 type CategoryFilter = 'all' | GuideArticle['category'];
 
@@ -15,8 +16,8 @@ const CATEGORY_TABS: CategoryFilter[] = [
   'procedures',
 ];
 
-export function GuidePage() {
-  const { t } = useLanguage();
+export function GuidePage({ onNavigate }: { onNavigate: (page: PageId) => void }) {
+  const { t, language } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -46,7 +47,82 @@ export function GuidePage() {
         </p>
       </div>
 
-      {/* Filter & Search Toolbar */}
+
+      {/* Role-based service pathways */}
+      <section className="space-y-4" aria-labelledby="guide-pathways-title">
+        <div className="space-y-1">
+          <h2 id="guide-pathways-title" className="text-xl font-extrabold text-[#10243A]">
+            {language === 'ar' ? 'ابدأ من حالتك' : 'Start with your situation'}
+          </h2>
+          <p className="text-sm leading-relaxed text-[#4B6073]">
+            {language === 'ar'
+              ? 'مسارات إرشادية للموظف والمشترك اختيارياً والمتقاعد. اختر المسار الأقرب لوضعك للوصول إلى الخدمة المناسبة.'
+              : 'Guided pathways for employees, voluntary subscribers, and retirees. Choose the path closest to your situation.'}
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {([
+            {
+              id: 'employee',
+              title: language === 'ar' ? 'أنا موظف' : 'I am an employee',
+              description: language === 'ar'
+                ? 'راجع أجرَك المسجل، وافهم حصة الموظف وصاحب العمل ضمن فرع الشيخوخة والعجز والوفاة، ثم قارن سيناريوهاتك المستقبلية.'
+                : 'Review your recorded wage, understand the employee and employer shares within the OADD branch, and compare future scenarios.',
+              actions: [
+                { label: language === 'ar' ? 'حاسبة الاشتراكات' : 'Contribution calculator', page: 'calculator' as PageId },
+                { label: language === 'ar' ? 'التخطيط التقاعدي' : 'Retirement planner', page: 'planner' as PageId },
+              ],
+            },
+            {
+              id: 'voluntary',
+              title: language === 'ar' ? 'أنا مشترك اختيارياً' : 'I am a voluntary subscriber',
+              description: language === 'ar'
+                ? 'افهم الاشتراك التوضيحي الذي تتحمله، وراجع الأجر والمدة التي أدخلتها بنفسك، وتحقق من إجراءات الاستمرار عبر المؤسسة.'
+                : 'Understand the illustrative contribution you fund, review the wage and period you entered, and verify continuation procedures with the Corporation.',
+              actions: [
+                { label: language === 'ar' ? 'حاسبة الاشتراكات' : 'Contribution calculator', page: 'calculator' as PageId },
+                { label: language === 'ar' ? 'التخطيط التقاعدي' : 'Retirement planner', page: 'planner' as PageId },
+              ],
+            },
+            {
+              id: 'retiree',
+              title: language === 'ar' ? 'أنا متقاعد أو أستعد للتقاعد' : 'I am retired or preparing to retire',
+              description: language === 'ar'
+                ? 'استخدم الدليل الرسمي لمعرفة آلية تقديم الطلب، وجهّز أسئلتك ومستنداتك قبل مراجعة قنوات المؤسسة. لا تعرض SOCIVA قراراً أو راتباً تقاعدياً رسمياً.'
+                : 'Use the official guide to understand the application process and prepare questions and documents before contacting the Corporation. SOCIVA does not issue official pension decisions or amounts.',
+              actions: [
+                { label: language === 'ar' ? 'فحص مبدئي' : 'Preliminary check', page: 'eligibility' as PageId },
+                { label: language === 'ar' ? 'مصادر وإجراءات التقاعد' : 'Retirement sources & procedures', page: 'guide' as PageId },
+              ],
+            },
+          ]).map((pathway) => (
+            <article key={pathway.id} className="flex flex-col gap-4 rounded-2xl border border-[#DCE4EC] bg-white p-5 shadow-[0_5px_22px_rgba(16,36,58,0.045)]">
+              <div className="space-y-2">
+                <h3 className="text-base font-bold text-[#10243A]">{pathway.title}</h3>
+                <p className="text-sm leading-relaxed text-[#4B6073]">{pathway.description}</p>
+              </div>
+              <div className="mt-auto flex flex-wrap gap-2">
+                {pathway.actions.map((action) => (
+                  <button key={action.label} type="button" onClick={() => onNavigate(action.page)}
+                    className="min-h-[38px] rounded-md border border-[#CBD6E2] bg-[#F4F7FA] px-3 py-2 text-xs font-semibold text-[#176B87] transition-colors hover:border-[#176B87] hover:bg-white">
+                    {action.label}
+                  </button>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <div className="rounded-2xl border border-[#B9D9E8] bg-[#EFF8FC] p-4 text-sm leading-relaxed text-[#24485B]">
+        <p className="font-bold">{language === 'ar' ? 'قبل أن تبدأ' : 'Before you continue'}</p>
+        <p className="mt-1">
+          {language === 'ar'
+            ? 'SOCIVA منصة إرشادية مستقلة وليست بوابة المؤسسة. لا تدخل رقمك الوطني أو كلمة مرورك الحكومية هنا. تنفيذ المعاملات وتأكيد بيانات الاشتراك يكون حصراً عبر قنوات المؤسسة العامة للضمان الاجتماعي الرسمية.'
+            : 'SOCIVA is an independent guidance platform, not the Corporation portal. Do not enter your National ID or government password here. Transactions and confirmation of contribution records must be completed through official SSC channels.'}
+        </p>
+      </div>
+\n      {/* Filter & Search Toolbar */}
       <div className="flex flex-col gap-4 rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-4 sm:flex-row sm:items-center sm:justify-between">
         <div
           role="tablist"

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpLeft, ArrowUpRight, BadgeCheck, BriefcaseBusiness, Calculator,
-  CalendarClock, ChartNoAxesCombined, CircleHelp,
+  ChartNoAxesCombined, CircleHelp,
   ExternalLink, FileClock, HeartHandshake, RefreshCw, ShieldCheck, UserRound, Wallet,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';

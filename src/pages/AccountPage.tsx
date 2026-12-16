@@ -108,7 +108,8 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
       const validWages = Array.isArray(backup.wageHistory)
         ? backup.wageHistory.filter((item): item is WageEntry => Boolean(item && typeof item === 'object' && typeof (item as WageEntry).month === 'string' && isValidYearMonth((item as WageEntry).month) && typeof (item as WageEntry).wage === 'number' && Number.isFinite((item as WageEntry).wage) && (item as WageEntry).wage > 0 && typeof (item as WageEntry).savedAt === 'string')).slice(0, 12)
         : [];
-      const validReminders = Array.isArray(backup.reminders) ? [0, 1, 2].map((i) => backup.reminders?.[i] === true) : [false, false, false];
+      const reminderValues = backup.reminders;
+      const validReminders = Array.isArray(reminderValues) ? [0, 1, 2].map((i) => reminderValues[i] === true) : [false, false, false];
       const savedCalculations = Array.isArray(backup.savedContributionCalculations) ? backup.savedContributionCalculations : [];
       const savedPlans = Array.isArray(backup.savedPlannerComparisons) ? backup.savedPlannerComparisons : [];
       const confirmed = window.confirm(isAr

@@ -5,6 +5,7 @@ import {
   ExternalLink, FileClock, HeartHandshake, RefreshCw, ShieldCheck, UserRound, Wallet,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { isValidYearMonth } from '../engine/calculations';
 import { MembershipType, PageId, UserRole } from '../types/socialSecurity';
 
 interface AccountPageProps {

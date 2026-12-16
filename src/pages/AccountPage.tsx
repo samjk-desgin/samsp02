@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpLeft, ArrowUpRight, BadgeCheck, BriefcaseBusiness, Calculator,
   CalendarClock, ChartNoAxesCombined, CircleHelp,
@@ -41,6 +41,8 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
   const REMINDER_KEY = 'sociva_account_reminders_v1';
   const [wageMonth, setWageMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [wageValue, setWageValue] = useState('');
+  const backupInputRef = useRef<HTMLInputElement>(null);
+  const [backupMessage, setBackupMessage] = useState('');
   const [wageEntries, setWageEntries] = useState<WageEntry[]>(() => {
     try { const raw = window.localStorage.getItem(WAGE_LOG_KEY); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed.filter((x): x is WageEntry => x && typeof x.month === 'string' && typeof x.wage === 'number' && typeof x.savedAt === 'string').slice(0, 12) : []; } catch { return []; }
   });
@@ -77,6 +79,7 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
     };
     const backup = {
       product: 'SOCIVA',
+      schemaVersion: 1,
       exportedAt: new Date().toISOString(),
       notice: 'Personal data stored locally in this browser. This is not an official SSC record.',
       selectedProfile: role,
@@ -90,6 +93,48 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
     const link = document.createElement('a');
     link.href = url; link.download = 'SOCIVA-personal-data-backup.json';
     document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+  };
+  const importMySocivaData = async (file: File | undefined) => {
+    if (!file) return;
+    setBackupMessage('');
+    try {
+      if (file.size > 2_000_000) throw new Error('SIZE');
+      const parsed: unknown = JSON.parse(await file.text());
+      if (!parsed || typeof parsed !== 'object') throw new Error('FORMAT');
+      const backup = parsed as Record<string, unknown>;
+      if (backup.product !== 'SOCIVA' || backup.schemaVersion !== 1) throw new Error('VERSION');
+      const profile = backup.selectedProfile;
+      if (profile !== null && profile !== 'employee' && profile !== 'retiree' && profile !== 'voluntary_subscriber') throw new Error('PROFILE');
+      const validWages = Array.isArray(backup.wageHistory)
+        ? backup.wageHistory.filter((item): item is WageEntry => Boolean(item && typeof item === 'object' && typeof (item as WageEntry).month === 'string' && isValidYearMonth((item as WageEntry).month) && typeof (item as WageEntry).wage === 'number' && Number.isFinite((item as WageEntry).wage) && (item as WageEntry).wage > 0 && typeof (item as WageEntry).savedAt === 'string')).slice(0, 12)
+        : [];
+      const validReminders = Array.isArray(backup.reminders) ? [0, 1, 2].map((i) => backup.reminders?.[i] === true) : [false, false, false];
+      const savedCalculations = Array.isArray(backup.savedContributionCalculations) ? backup.savedContributionCalculations : [];
+      const savedPlans = Array.isArray(backup.savedPlannerComparisons) ? backup.savedPlannerComparisons : [];
+      const confirmed = window.confirm(isAr
+        ? 'سيتم استبدال البيانات المحلية الحالية بالبيانات الموجودة في النسخة الاحتياطية. هل تريد المتابعة؟'
+        : 'This will replace the current local data with the backup contents. Continue?');
+      if (!confirmed) return;
+      const values: [string, unknown][] = [
+        [WAGE_LOG_KEY, validWages],
+        [REMINDER_KEY, validReminders],
+        ['sociva_saved_contribution_calculations', savedCalculations],
+        ['sociva_saved_planner_comparisons', savedPlans],
+      ];
+      values.forEach(([key, value]) => window.localStorage.setItem(key, JSON.stringify(value)));
+      if (profile) window.localStorage.setItem(ROLE_STORAGE_KEY, profile);
+      else window.localStorage.removeItem(ROLE_STORAGE_KEY);
+      setRole(profile as UserRole | null);
+      setWageEntries(validWages);
+      setReminders(validReminders);
+      setBackupMessage(isAr ? 'تم استيراد النسخة الاحتياطية على هذا الجهاز.' : 'Backup restored on this device.');
+    } catch {
+      setBackupMessage(isAr
+        ? 'تعذّر استيراد الملف. تأكد أنه نسخة SOCIVA أصلية وغير تالفة.'
+        : 'Could not restore this file. Make sure it is a valid, unmodified SOCIVA backup.');
+    } finally {
+      if (backupInputRef.current) backupInputRef.current.value = '';
+    }
   };
   const clearWageHistory = () => {
     const confirmed = window.confirm(isAr ? 'هل تريد حذف سجل الأجور اليدوي بالكامل؟ لا يمكن التراجع عن هذا الإجراء.' : 'Delete the entire manual wage history? This action cannot be undone.');
@@ -347,7 +392,12 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
 
       <section className="space-y-3 rounded-2xl border border-[#DCE6EE] bg-white p-5 shadow-[0_4px_18px_rgba(16,36,58,0.035)] sm:p-6">
         <div className="space-y-1"><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'بياناتك وخصوصيتك' : 'YOUR DATA & PRIVACY'}</p><h2 className="text-lg font-bold text-[#10243A]">{isAr ? 'احتفظ بنسخة من بياناتك' : 'Keep a copy of your data'}</h2><p className="text-xs leading-6 text-[#607286]">{isAr ? 'نزّل نسخة من صفتك وسجل الأجور والتذكيرات والحسابات والمقارنات المحفوظة محلياً. لا يتم رفع الملف إلى أي خادم.' : 'Download a copy of your profile, wage history, reminders, saved calculations, and planning comparisons. The file is not uploaded to any server.'}</p></div>
-        <button type="button" onClick={exportMySocivaData} className="rounded-xl border border-[#C9DCE8] bg-[#F4FAFD] px-4 py-3 text-xs font-bold text-[#176B87] transition hover:bg-[#EAF4F8]">{isAr ? 'تنزيل نسخة بياناتي' : 'Download my data backup'}</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={exportMySocivaData} className="rounded-xl border border-[#C9DCE8] bg-[#F4FAFD] px-4 py-3 text-xs font-bold text-[#176B87] transition hover:bg-[#EAF4F8]">{isAr ? 'تنزيل نسخة بياناتي' : 'Download my data backup'}</button>
+          <button type="button" onClick={() => backupInputRef.current?.click()} className="rounded-xl border border-[#C9DCE8] bg-white px-4 py-3 text-xs font-bold text-[#176B87] transition hover:bg-[#F4FAFD]">{isAr ? 'استعادة نسخة احتياطية' : 'Restore a backup'}</button>
+          <input ref={backupInputRef} type="file" accept="application/json,.json" className="hidden" aria-label={isAr ? 'اختيار ملف النسخة الاحتياطية' : 'Choose backup file'} onChange={(event) => void importMySocivaData(event.target.files?.[0])} />
+        </div>
+        {backupMessage && <p role="status" className="rounded-xl bg-[#F4F8FB] p-3 text-xs text-[#496477]">{backupMessage}</p>}
       </section>
 
       <p className="text-center text-[11px] leading-5 text-[#8493A2]">{isAr ? 'SOCIVA منصة مساعدة مستقلة، وليست موقعاً رسمياً أو نظاماً متصلاً بقاعدة بيانات المؤسسة العامة للضمان الاجتماعي.' : 'SOCIVA is an independent assistance platform, not an official website or a system connected to the Social Security Corporation database.'}</p>

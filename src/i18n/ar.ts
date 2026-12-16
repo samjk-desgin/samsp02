@@ -328,6 +328,12 @@ export const arDictionary: TranslationDictionary = {
     addScenarioButton: 'إضافة سيناريو ثالث (ج)',
     removeScenarioButton: 'إزالة السيناريو (ج)',
     clearAllButton: 'مسح القيم',
+    saveComparisonButton: 'حفظ المقارنة',
+    savedComparisonsTitle: 'المقارنات المحفوظة',
+    savedLocallyNotice: 'تُحفظ هذه المقارنات على هذا الجهاز فقط، وليست مرتبطة بحساب شخصي.',
+    emptySavedComparisons: 'لم تحفظ أي مقارنة بعد. اضغط «حفظ المقارنة» للاحتفاظ بالسيناريوهات الحالية.',
+    loadSavedComparison: 'تحميل',
+    deleteSavedComparison: 'حذف المقارنة',
     scenarioDefaults: {
       nameA: 'المسار الأساسي الحالي',
       nameB: 'تمديد الخدمة مع نمو الأجر',

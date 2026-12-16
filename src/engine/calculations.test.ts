@@ -23,12 +23,26 @@ import {
   formatJodAmount,
   formatSignedDisplayAmount,
   getContributionDisplayDecimals,
+  isValidYearMonth,
   projectRetirementScenario,
   roundToCurrency,
   roundToDisplayDecimals,
   validateMonthlyWageInput,
   validateSubscribedMonthsInput,
 } from './calculations';
+
+describe('isValidYearMonth', () => {
+  it('accepts valid year-month values and rejects malformed or out-of-range months', () => {
+    assert.equal(isValidYearMonth('2026-12'), true);
+    assert.equal(isValidYearMonth('2000-02'), true);
+    assert.equal(isValidYearMonth('2026-00'), false);
+    assert.equal(isValidYearMonth('2026-13'), false);
+    assert.equal(isValidYearMonth('2026-2'), false);
+    assert.equal(isValidYearMonth('1899-12'), false);
+    assert.equal(isValidYearMonth('2121-01'), false);
+    assert.equal(isValidYearMonth('not-a-month'), false);
+  });
+});
 
 describe('Centralized legal rules & source integrity', () => {
   it('keeps OADD rates isolated and unverified limits null', () => {

@@ -311,10 +311,38 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
           )}
 
           {role === 'voluntary_subscriber' && (
-            <div className="flex items-start gap-3 rounded-2xl border border-[#D8E8F1] bg-[#F4FAFD] p-4">
-              <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-[#168BC5]" />
-              <p className="text-xs leading-6 text-[#496477]">{isAr ? 'يمكن تطوير مساحة مخصصة لمراجعة فجوات الاشتراك والسيناريوهات الاختيارية بعد توثيق قواعدها القانونية الأردنية.' : 'A dedicated contribution-gap and voluntary-scenario workspace can be added after its Jordanian legal rules are verified.'}</p>
-            </div>
+            <section className="space-y-4 rounded-2xl border border-[#D8E8F1] bg-[#F4FAFD] p-4 sm:p-5" aria-labelledby="voluntary-overview-title">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'مساحة المشترك اختيارياً' : 'VOLUNTARY SUBSCRIBER SPACE'}</p>
+                  <h3 id="voluntary-overview-title" className="text-base font-bold text-[#10243A]">{isAr ? 'ملخص اشتراكك وتخطيطك' : 'Your contribution snapshot'}</h3>
+                  <p className="text-xs leading-5 text-[#607286]">{isAr ? 'ملخص مبني على الأجور التي أدخلتها يدوياً، وليس على سجل رسمي.' : 'A snapshot based on wages you entered manually, not an official record.'}</p>
+                </div>
+                <span className="rounded-full border border-[#C9E2EF] bg-white px-3 py-1 text-[10px] font-semibold text-[#176B87]">{isAr ? 'بيانات محلية' : 'Local data'}</span>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-3">
+                <div className="rounded-xl border border-[#DCEAF1] bg-white p-3">
+                  <p className="text-[10px] font-semibold text-[#718294]">{isAr ? 'آخر أجر مسجل' : 'Latest logged wage'}</p>
+                  <p className="mt-1 text-lg font-bold tabular-nums text-[#10243A]">{wageEntries[0] ? wageEntries[0].wage.toFixed(2) : '—'} <span className="text-[10px] font-medium">{isAr ? 'د.أ' : 'JOD'}</span></p>
+                  <p className="mt-1 text-[10px] text-[#8493A2]">{wageEntries[0]?.month ?? (isAr ? 'لم يُسجل بعد' : 'Not added yet')}</p>
+                </div>
+                <div className="rounded-xl border border-[#DCEAF1] bg-white p-3">
+                  <p className="text-[10px] font-semibold text-[#718294]">{isAr ? 'متوسط أجورك المسجلة' : 'Average logged wage'}</p>
+                  <p className="mt-1 text-lg font-bold tabular-nums text-[#10243A]">{wageEntries.length ? averageLoggedWage.toFixed(2) : '—'} <span className="text-[10px] font-medium">{isAr ? 'د.أ' : 'JOD'}</span></p>
+                  <p className="mt-1 text-[10px] text-[#8493A2]">{wageEntries.length} {isAr ? 'شهر مسجل' : 'logged months'}</p>
+                </div>
+                <div className="rounded-xl border border-[#DCEAF1] bg-white p-3">
+                  <p className="text-[10px] font-semibold text-[#718294]">{isAr ? 'قيمة توضيحية على آخر أجر' : 'Illustrative amount on latest wage'}</p>
+                  <p className="mt-1 text-lg font-bold tabular-nums text-[#10243A]">{wageEntries[0] ? (wageEntries[0].wage * 0.175).toFixed(2) : '—'} <span className="text-[10px] font-medium">{isAr ? 'د.أ' : 'JOD'}</span></p>
+                  <p className="mt-1 text-[10px] text-[#8493A2]">{isAr ? 'باستخدام نسبة 17.5%' : 'Using the 17.5% rate'}</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => onOpenCalculatorWith(MembershipType.VOLUNTARY_SUBSCRIBER, wageEntries[0] ? String(wageEntries[0].wage) : '1000')} className="rounded-xl bg-[#10243A] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#183B59]">{isAr ? 'احسب اشتراكك' : 'Calculate contribution'}</button>
+                <button type="button" onClick={() => onNavigate('planner')} className="rounded-xl border border-[#C9DCE8] bg-white px-4 py-2.5 text-xs font-bold text-[#176B87] transition hover:bg-[#EAF4F8]">{isAr ? 'قارن سيناريوهاتك' : 'Compare scenarios'}</button>
+              </div>
+              <p className="text-[10px] leading-5 text-[#8A6B32]">{isAr ? 'تنبيه: نسبة 17.5% تخص فرع الشيخوخة والعجز والوفاة فقط، ولا تمثل إجمالي اشتراكات الضمان. جميع القيم توضيحية وقيد التحقق القانوني، ولا تثبت مدة اشتراك أو استحقاقاً.' : 'Note: 17.5% applies only to the Old-Age, Disability and Death branch, not total SSC contributions. All values are illustrative and pending legal verification; they do not establish coverage periods or entitlement.'}</p>
+            </section>
           )}
           {role === 'retiree' && (
             <div className="flex items-start gap-3 rounded-2xl border border-[#F0E4C5] bg-[#FFFCF4] p-4">

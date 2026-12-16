@@ -235,6 +235,12 @@ export interface TranslationDictionary {
     addScenarioButton: string;
     removeScenarioButton: string;
     clearAllButton: string;
+    saveComparisonButton: string;
+    savedComparisonsTitle: string;
+    savedLocallyNotice: string;
+    emptySavedComparisons: string;
+    loadSavedComparison: string;
+    deleteSavedComparison: string;
     scenarioDefaults: {
       nameA: string;
       nameB: string;

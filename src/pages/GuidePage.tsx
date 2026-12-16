@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
 import { useLanguage } from '../context/LanguageContext';
 import { GuideArticle } from '../i18n/types';
-import { PageId } from '../types/socialSecurity';
+import { MembershipType, PageId } from '../types/socialSecurity';
 
 type CategoryFilter = 'all' | GuideArticle['category'];
 
@@ -16,7 +16,7 @@ const CATEGORY_TABS: CategoryFilter[] = [
   'procedures',
 ];
 
-export function GuidePage({ onNavigate }: { onNavigate: (page: PageId) => void }) {
+export function GuidePage({\n  onNavigate,\n  onOpenCalculatorWith,\n}: {\n  onNavigate: (page: PageId) => void;\n  onOpenCalculatorWith: (membership: MembershipType, wageInput: string) => void;\n}) {
   const { t, language } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -69,7 +69,7 @@ export function GuidePage({ onNavigate }: { onNavigate: (page: PageId) => void }
                 ? 'راجع أجرَك المسجل، وافهم حصة الموظف وصاحب العمل ضمن فرع الشيخوخة والعجز والوفاة، ثم قارن سيناريوهاتك المستقبلية.'
                 : 'Review your recorded wage, understand the employee and employer shares within the OADD branch, and compare future scenarios.',
               actions: [
-                { label: language === 'ar' ? 'حاسبة الاشتراكات' : 'Contribution calculator', page: 'calculator' as PageId },
+                { label: language === 'ar' ? 'حاسبة الاشتراكات' : 'Contribution calculator', membership: MembershipType.MANDATORY_EMPLOYEE },
                 { label: language === 'ar' ? 'التخطيط التقاعدي' : 'Retirement planner', page: 'planner' as PageId },
               ],
             },
@@ -80,7 +80,7 @@ export function GuidePage({ onNavigate }: { onNavigate: (page: PageId) => void }
                 ? 'افهم الاشتراك التوضيحي الذي تتحمله، وراجع الأجر والمدة التي أدخلتها بنفسك، وتحقق من إجراءات الاستمرار عبر المؤسسة.'
                 : 'Understand the illustrative contribution you fund, review the wage and period you entered, and verify continuation procedures with the Corporation.',
               actions: [
-                { label: language === 'ar' ? 'حاسبة الاشتراكات' : 'Contribution calculator', page: 'calculator' as PageId },
+                { label: language === 'ar' ? 'حاسبة الاشتراكات' : 'Contribution calculator', membership: MembershipType.VOLUNTARY_SUBSCRIBER },
                 { label: language === 'ar' ? 'التخطيط التقاعدي' : 'Retirement planner', page: 'planner' as PageId },
               ],
             },
@@ -92,7 +92,7 @@ export function GuidePage({ onNavigate }: { onNavigate: (page: PageId) => void }
                 : 'Use the official guide to understand the application process and prepare questions and documents before contacting the Corporation. SOCIVA does not issue official pension decisions or amounts.',
               actions: [
                 { label: language === 'ar' ? 'فحص مبدئي' : 'Preliminary check', page: 'eligibility' as PageId },
-                { label: language === 'ar' ? 'مصادر وإجراءات التقاعد' : 'Retirement sources & procedures', page: 'guide' as PageId },
+                { label: language === 'ar' ? 'موقع الضمان الرسمي' : 'Official SSC website', href: 'https://www.ssc.gov.jo/' },
               ],
             },
           ]).map((pathway) => (
@@ -103,7 +103,7 @@ export function GuidePage({ onNavigate }: { onNavigate: (page: PageId) => void }
               </div>
               <div className="mt-auto flex flex-wrap gap-2">
                 {pathway.actions.map((action) => (
-                  <button key={action.label} type="button" onClick={() => onNavigate(action.page)}
+                  <button key={action.label} type="button" onClick={() => action.membership ? onOpenCalculatorWith(action.membership, '1000') : action.page ? onNavigate(action.page) : action.href ? window.open(action.href, '_blank', 'noopener,noreferrer') : undefined}
                     className="min-h-[38px] rounded-md border border-[#CBD6E2] bg-[#F4F7FA] px-3 py-2 text-xs font-semibold text-[#176B87] transition-colors hover:border-[#176B87] hover:bg-white">
                     {action.label}
                   </button>

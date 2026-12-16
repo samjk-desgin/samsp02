@@ -141,7 +141,7 @@ function AppShell() {
           <EligibilityPage onNavigate={handleNavigate} />
         )}
         {currentPage === 'planner' && <PlannerPage />}
-        {currentPage === 'guide' && <GuidePage />}
+        {currentPage === 'guide' && <GuidePage onNavigate={handleNavigate} />}
         {currentPage === 'about' && <AboutPage />}
         {currentPage === 'account' && (
           <AccountPage

@@ -192,6 +192,26 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
         </div>
       </section>
 
+      {role === 'retiree' && (
+        <section className="space-y-4 rounded-2xl border border-[#DCE6EE] bg-white p-5 shadow-[0_4px_18px_rgba(16,36,58,0.035)] sm:p-6">
+          <div className="space-y-1">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'مصادر مخصصة للمتقاعدين' : 'RETIREE RESOURCES'}</p>
+            <h2 className="text-lg font-bold text-[#10243A]">{isAr ? 'أدلة وخدمات من مؤسسة الضمان' : 'Guides and services from the SSC'}</h2>
+            <p className="text-xs leading-6 text-[#607286]">{isAr ? 'روابط إلى أدلة رسمية تساعدك على فهم الإجراءات. تقديم الطلبات والاطلاع على بياناتك يتم حصراً عبر بوابة المؤسسة.' : 'Official guides to help you understand the process. Applications and personal records remain available only through the SSC portal.'}</p>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <a href="https://www.ssc.gov.jo/wp-content/uploads/2024/05/%D8%A2%D9%84%D9%8A%D8%A9-%D8%AA%D9%82%D8%AF%D9%8A%D9%85-%D8%B7%D9%84%D8%A8-%D8%AA%D8%AE%D8%B5%D9%8A%D8%B5-%D8%B1%D8%A7%D8%AA%D8%A8-%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%D9%88%D8%AE%D8%A9-%D8%A3%D9%88-%D8%A7%D9%84%D9%85%D8%A8%D9%83%D8%B1-%D9%88%D8%AA%D8%A8%D9%84%D8%BA-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D8%B1-%D8%A7%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A7.pdf" target="_blank" rel="noreferrer" className="group flex min-h-[92px] items-center justify-between gap-3 rounded-xl border border-[#E0E7EF] bg-[#FBFDFF] p-4 transition-colors hover:border-[#A8C9DB] hover:bg-[#F4FAFD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">
+              <span><span className="block text-sm font-bold text-[#10243A]">{isAr ? 'دليل طلب راتب الشيخوخة أو المبكر' : 'Old-age or early-retirement pension guide'}</span><span className="mt-1 block text-[11px] leading-5 text-[#718294]">{isAr ? 'خطوات تقديم الطلب ومتابعة القرار' : 'Application steps and decision follow-up'}</span></span>
+              <ExternalLink className="h-4 w-4 shrink-0 text-[#168BC5]" aria-hidden="true" />
+            </a>
+            <a href="https://www.ssc.gov.jo/wp-content/uploads/2024/08/%D8%A7%D9%84%D8%A7%D8%AD%D8%AA%D8%B3%D8%A7%D8%A8-%D8%A7%D9%84%D8%A7%D9%81%D8%AA%D8%B1%D8%A7%D8%B6%D9%8A-%D9%84%D9%84%D8%B1%D8%A7%D8%AA%D8%A8-%D8%A7%D9%84%D8%AA%D9%82%D8%A7%D8%B9%D8%AF%D9%8A.pdf" target="_blank" rel="noreferrer" className="group flex min-h-[92px] items-center justify-between gap-3 rounded-xl border border-[#E0E7EF] bg-[#FBFDFF] p-4 transition-colors hover:border-[#A8C9DB] hover:bg-[#F4FAFD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">
+              <span><span className="block text-sm font-bold text-[#10243A]">{isAr ? 'دليل الاحتساب الافتراضي للراتب التقاعدي' : 'Virtual pension calculation guide'}</span><span className="mt-1 block text-[11px] leading-5 text-[#718294]">{isAr ? 'شرح خدمة الاحتساب الافتراضي لدى المؤسسة' : 'How the SSC virtual pension calculation service works'}</span></span>
+              <ExternalLink className="h-4 w-4 shrink-0 text-[#168BC5]" aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+      )}
+
       <section className="grid gap-3 rounded-2xl border border-[#E0E7EF] bg-white p-5 sm:grid-cols-3 sm:p-6">
         <div className="flex items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0F4F8] text-[#607286]"><Wallet className="h-4 w-4" /></span>

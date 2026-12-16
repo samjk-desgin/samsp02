@@ -47,7 +47,6 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
     try { const raw = window.localStorage.getItem(REMINDER_KEY); const parsed = raw ? JSON.parse(raw) : [false, false, false]; return Array.isArray(parsed) ? [0, 1, 2].map((i) => parsed[i] === true) : [false, false, false]; } catch { return [false, false, false]; }
   });
   const wageShareRate = role === 'voluntary_subscriber' ? 0.175 : 0.065;
-  const wageShareLabel = role === 'voluntary_subscriber' ? '17.5%' : '6.5%';
   const savedCalculationsCount = (() => { try { const raw = window.localStorage.getItem('sociva_saved_contribution_calculations'); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed.length : 0; } catch { return 0; } })();
   const savedPlansCount = (() => { try { const raw = window.localStorage.getItem('sociva_saved_planner_comparisons'); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed.length : 0; } catch { return 0; } })();
 

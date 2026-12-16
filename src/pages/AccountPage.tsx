@@ -136,6 +136,20 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
       if (backupInputRef.current) backupInputRef.current.value = '';
     }
   };
+  const clearAllLocalData = () => {
+    const confirmed = window.confirm(isAr
+      ? 'سيتم حذف ملفك المحلي وسجل الأجور والتذكيرات والحسابات والمقارنات المحفوظة من هذا المتصفح. هل تريد المتابعة؟'
+      : 'This will delete your local profile, wage history, reminders, saved calculations, and planning comparisons from this browser. Continue?');
+    if (!confirmed) return;
+    [ROLE_STORAGE_KEY, WAGE_LOG_KEY, REMINDER_KEY, 'sociva_saved_contribution_calculations', 'sociva_saved_planner_comparisons'].forEach((key) => {
+      try { window.localStorage.removeItem(key); } catch { /* Continue clearing the remaining SOCIVA data. */ }
+    });
+    setRole(null);
+    setWageEntries([]);
+    setReminders([false, false, false]);
+    setBackupMessage(isAr ? 'تم مسح بيانات SOCIVA المحلية من هذا المتصفح.' : 'SOCIVA local data was cleared from this browser.');
+  };
+
   const clearWageHistory = () => {
     const confirmed = window.confirm(isAr ? 'هل تريد حذف سجل الأجور اليدوي بالكامل؟ لا يمكن التراجع عن هذا الإجراء.' : 'Delete the entire manual wage history? This action cannot be undone.');
     if (!confirmed) return;
@@ -397,6 +411,7 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
           <button type="button" onClick={() => backupInputRef.current?.click()} className="rounded-xl border border-[#C9DCE8] bg-white px-4 py-3 text-xs font-bold text-[#176B87] transition hover:bg-[#F4FAFD]">{isAr ? 'استعادة نسخة احتياطية' : 'Restore a backup'}</button>
           <input ref={backupInputRef} type="file" accept="application/json,.json" className="hidden" aria-label={isAr ? 'اختيار ملف النسخة الاحتياطية' : 'Choose backup file'} onChange={(event) => void importMySocivaData(event.target.files?.[0])} />
         </div>
+        <button type="button" onClick={clearAllLocalData} className="rounded-xl border border-[#E8D6D6] bg-white px-4 py-3 text-xs font-bold text-[#A04444] transition hover:bg-[#FFF8F8]">{isAr ? 'حذف كل بيانات SOCIVA المحلية' : 'Delete all SOCIVA local data'}</button>
         {backupMessage && <p role="status" className="rounded-xl bg-[#F4F8FB] p-3 text-xs text-[#496477]">{backupMessage}</p>}
       </section>
 

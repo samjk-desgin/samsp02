@@ -99,7 +99,7 @@ function createEmptyScenario(id: ScenarioId, name: string): RetirementScenarioIn
 }
 
 export function PlannerPage() {
-  const { t, pickText, formatCurrency } = useLanguage();
+  const { t, pickText, formatCurrency, language } = useLanguage();
 
   const [scenarioA, setScenarioA] = useState<RetirementScenarioInput>(() =>
     createDefaultScenario('A', t.planner.scenarioDefaults.nameA)

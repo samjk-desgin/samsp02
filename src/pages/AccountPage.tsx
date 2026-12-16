@@ -35,6 +35,34 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
     }
   }, [role]);
 
+  interface WageEntry { month: string; wage: number; savedAt: string }
+  const WAGE_LOG_KEY = 'sociva_wage_log_v1';
+  const REMINDER_KEY = 'sociva_account_reminders_v1';
+  const [wageMonth, setWageMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [wageValue, setWageValue] = useState('');
+  const [wageEntries, setWageEntries] = useState<WageEntry[]>(() => {
+    try { const raw = window.localStorage.getItem(WAGE_LOG_KEY); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed.filter((x): x is WageEntry => x && typeof x.month === 'string' && typeof x.wage === 'number' && typeof x.savedAt === 'string').slice(0, 12) : []; } catch { return []; }
+  });
+  const [reminders, setReminders] = useState<boolean[]>(() => {
+    try { const raw = window.localStorage.getItem(REMINDER_KEY); const parsed = raw ? JSON.parse(raw) : [false, false, false]; return Array.isArray(parsed) ? [0, 1, 2].map((i) => parsed[i] === true) : [false, false, false]; } catch { return [false, false, false]; }
+  });
+  const savedCalculationsCount = (() => { try { const raw = window.localStorage.getItem('sociva_saved_contribution_calculations'); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed.length : 0; } catch { return 0; } })();
+  const savedPlansCount = (() => { try { const raw = window.localStorage.getItem('sociva_saved_planner_comparisons'); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed.length : 0; } catch { return 0; } })();
+
+  const saveWageEntry = () => {
+    const wage = Number(wageValue);
+    if (!/^\\d{4}-\\d{2}$/.test(wageMonth) || !Number.isFinite(wage) || wage <= 0) return;
+    const next = [{ month: wageMonth, wage, savedAt: new Date().toISOString() }, ...wageEntries.filter((entry) => entry.month !== wageMonth)].sort((a, b) => b.month.localeCompare(a.month)).slice(0, 12);
+    setWageEntries(next);
+    try { window.localStorage.setItem(WAGE_LOG_KEY, JSON.stringify(next)); } catch { /* Keep current session state. */ }
+    setWageValue('');
+  };
+  const toggleReminder = (index: number) => {
+    const next = reminders.map((value, i) => i === index ? !value : value);
+    setReminders(next);
+    try { window.localStorage.setItem(REMINDER_KEY, JSON.stringify(next)); } catch { /* Keep current session state. */ }
+  };
+
   const roles: { id: UserRole; title: string; short: string; description: string; icon: typeof UserRound }[] = [
     {
       id: 'employee',
@@ -243,6 +271,29 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
           </a>
         </div>
       </section>
+      <section className="space-y-4 rounded-2xl border border-[#DCE6EE] bg-white p-5 shadow-[0_4px_18px_rgba(16,36,58,0.035)] sm:p-6">
+        <div className="space-y-1"><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'ملخص مساحتك' : 'YOUR OVERVIEW'}</p><h2 className="text-lg font-bold text-[#10243A]">{isAr ? 'نظرة سريعة على نشاطك' : 'A quick view of your activity'}</h2><p className="text-xs leading-6 text-[#607286]">{isAr ? 'ملخص محلي للبيانات المحفوظة على هذا الجهاز، وليس سجلاً رسمياً لدى المؤسسة.' : 'A local summary of information saved on this device, not an official SSC record.'}</p></div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[{ label: isAr ? 'نتائج اشتراكات محفوظة' : 'Saved contribution results', value: savedCalculationsCount }, { label: isAr ? 'مقارنات تخطيط محفوظة' : 'Saved planning comparisons', value: savedPlansCount }, { label: isAr ? 'أشهر أجور مسجلة يدوياً' : 'Manually logged wage months', value: wageEntries.length }].map((item) => <div key={item.label} className="rounded-xl bg-[#F4F8FB] p-4"><p className="text-2xl font-bold tabular-nums text-[#10243A]">{item.value}</p><p className="mt-1 text-xs text-[#607286]">{item.label}</p></div>)}
+        </div>
+      </section>
+
+      {(role === 'employee' || role === 'voluntary_subscriber') && <section className="space-y-4 rounded-2xl border border-[#DCE6EE] bg-white p-5 shadow-[0_4px_18px_rgba(16,36,58,0.035)] sm:p-6">
+        <div className="space-y-1"><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'سجل الأجر الشخصي' : 'PERSONAL WAGE LOG'}</p><h2 className="text-lg font-bold text-[#10243A]">{isAr ? 'تابع الأجور التي تدخلها بنفسك' : 'Track wages you enter'}</h2><p className="text-xs leading-6 text-[#607286]">{isAr ? 'أدخل أجرك الشهري لأغراض التنظيم والمقارنة فقط. هذه البيانات يدوية وليست مستخرجة من سجلات الضمان.' : 'Enter monthly wages for personal organization only. These are manual entries, not retrieved from SSC records.'}</p></div>
+        <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <label className="space-y-1 text-xs font-semibold text-[#496477]"><span>{isAr ? 'الشهر' : 'Month'}</span><input type="month" value={wageMonth} onChange={(e) => setWageMonth(e.target.value)} className="w-full rounded-xl border border-[#D5E0E9] bg-white px-3 py-2.5 text-sm text-[#10243A]"/></label>
+          <label className="space-y-1 text-xs font-semibold text-[#496477]"><span>{isAr ? 'الأجر الشهري (د.أ)' : 'Monthly wage (JOD)'}</span><input type="number" min="0.01" step="0.01" value={wageValue} onChange={(e) => setWageValue(e.target.value)} placeholder="1000" className="w-full rounded-xl border border-[#D5E0E9] bg-white px-3 py-2.5 text-sm text-[#10243A]"/></label>
+          <button type="button" onClick={saveWageEntry} disabled={!wageValue || Number(wageValue) <= 0} className="rounded-xl bg-[#10243A] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#183B59] disabled:cursor-not-allowed disabled:opacity-40">{isAr ? 'حفظ الشهر' : 'Save month'}</button>
+        </div>
+        {wageEntries.length > 0 ? <div className="overflow-x-auto rounded-xl border border-[#E0E7EF]"><table className="w-full min-w-[420px] text-start text-xs"><thead className="bg-[#F4F8FB] text-[#496477]"><tr><th className="p-3 text-start">{isAr ? 'الشهر' : 'Month'}</th><th className="p-3 text-start">{isAr ? 'الأجر (د.أ)' : 'Wage (JOD)'}</th><th className="p-3 text-start">{isAr ? 'حصة الموظف التوضيحية 6.5%' : 'Illustrative employee share 6.5%'}</th><th className="p-3 text-start">{isAr ? 'إجراء' : 'Action'}</th></tr></thead><tbody>{wageEntries.map((entry) => <tr key={entry.month} className="border-t border-[#E8EEF3]"><td className="p-3 font-semibold text-[#10243A]">{entry.month}</td><td className="p-3 tabular-nums">{entry.wage.toFixed(2)}</td><td className="p-3 tabular-nums">{(entry.wage * 0.065).toFixed(2)}</td><td className="p-3"><button type="button" onClick={() => { const next = wageEntries.filter((item) => item.month !== entry.month); setWageEntries(next); try { window.localStorage.setItem(WAGE_LOG_KEY, JSON.stringify(next)); } catch { /* Keep current session state. */ } }} className="font-semibold text-[#B04444] hover:underline">{isAr ? 'حذف' : 'Delete'}</button></td></tr>)}</tbody></table></div> : <p className="rounded-xl bg-[#F7FAFC] p-4 text-xs text-[#718294]">{isAr ? 'لم تضف أي أشهر بعد. ابدأ بإدخال شهر وأجر.' : 'No months added yet. Start by entering a month and wage.'}</p>}
+        <p className="text-[11px] leading-5 text-[#8A6B32]">{isAr ? 'النسبة 6.5% تخص حصة الموظف في فرع الشيخوخة والعجز والوفاة فقط، ولا تمثل إجمالي اقتطاعات الضمان.' : 'The 6.5% rate is the employee share for the Old-Age, Disability and Death branch only; it is not the total SSC deduction.'}</p>
+      </section>}
+
+      <section className="space-y-4 rounded-2xl border border-[#DCE6EE] bg-white p-5 shadow-[0_4px_18px_rgba(16,36,58,0.035)] sm:p-6">
+        <div className="space-y-1"><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'تذكيراتك الشخصية' : 'PERSONAL REMINDERS'}</p><h2 className="text-lg font-bold text-[#10243A]">{isAr ? 'قائمة متابعة بسيطة' : 'A simple follow-up checklist'}</h2><p className="text-xs leading-6 text-[#607286]">{isAr ? 'علّم ما أنجزته؛ تُحفظ العلامات على هذا الجهاز فقط.' : 'Check off what you have reviewed; selections are saved on this device only.'}</p></div>
+        <div className="grid gap-2 sm:grid-cols-3">{[isAr ? 'مراجعة الأجر المسجل' : 'Review entered wage', isAr ? 'مراجعة مدة الاشتراك' : 'Review contribution period', isAr ? 'الرجوع إلى المصادر الرسمية عند الحاجة' : 'Check official sources when needed'].map((label, index) => <label key={label} className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#E0E7EF] p-3 text-xs leading-5 text-[#496477]"><input type="checkbox" checked={reminders[index]} onChange={() => toggleReminder(index)} className="mt-0.5 h-4 w-4 accent-[#168BC5]"/><span className={reminders[index] ? 'line-through opacity-60' : ''}>{label}</span></label>)}</div>
+      </section>
+
       <p className="text-center text-[11px] leading-5 text-[#8493A2]">{isAr ? 'SOCIVA منصة مساعدة مستقلة، وليست موقعاً رسمياً أو نظاماً متصلاً بقاعدة بيانات المؤسسة العامة للضمان الاجتماعي.' : 'SOCIVA is an independent assistance platform, not an official website or a system connected to the Social Security Corporation database.'}</p>
     </div>
   );

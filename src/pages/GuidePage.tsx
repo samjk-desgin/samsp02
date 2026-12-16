@@ -109,7 +109,15 @@ export function GuidePage({
               </div>
               <div className="mt-auto flex flex-wrap gap-2">
                 {pathway.actions.map((action) => (
-                  <button key={action.label} type="button" onClick={() => {\n                      if ('membership' in action) {\n                        onOpenCalculatorWith(action.membership, '1000');\n                      } else if ('page' in action) {\n                        onNavigate(action.page);\n                      } else if ('href' in action) {\n                        window.open(action.href, '_blank', 'noopener,noreferrer');\n                      }\n                    }}
+                  <button key={action.label} type="button" onClick={() => {
+                      if ('membership' in action) {
+                        onOpenCalculatorWith(action.membership, '1000');
+                      } else if ('page' in action) {
+                        onNavigate(action.page);
+                      } else if ('href' in action) {
+                        window.open(action.href, '_blank', 'noopener,noreferrer');
+                      }
+                    }}
                     className="min-h-[38px] rounded-md border border-[#CBD6E2] bg-[#F4F7FA] px-3 py-2 text-xs font-semibold text-[#176B87] transition-colors hover:border-[#176B87] hover:bg-white">
                     {action.label}
                   </button>
@@ -128,7 +136,8 @@ export function GuidePage({
             : 'SOCIVA is an independent guidance platform, not the Corporation portal. Do not enter your National ID or government password here. Transactions and confirmation of contribution records must be completed through official SSC channels.'}
         </p>
       </div>
-\n      {/* Filter & Search Toolbar */}
+
+      {/* Filter & Search Toolbar */}
       <div className="flex flex-col gap-4 rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-4 sm:flex-row sm:items-center sm:justify-between">
         <div
           role="tablist"

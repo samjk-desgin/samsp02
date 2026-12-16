@@ -1,4 +1,4 @@
-import { AlertCircle, Eraser, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { AlertCircle, Eraser, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
 import { ACTIVE_CONTRIBUTION_RULES } from '../config/socialSecurityRules';
@@ -17,6 +17,37 @@ import {
   ScenarioId,
   ScenarioValidationErrorCode,
 } from '../types/socialSecurity';
+
+interface SavedPlannerComparison {
+  id: string;
+  savedAt: string;
+  scenarioA: RetirementScenarioInput;
+  scenarioB: RetirementScenarioInput;
+  scenarioC: RetirementScenarioInput | null;
+}
+
+const SAVED_PLANNER_COMPARISONS_KEY = 'sociva_saved_planner_comparisons';
+const MAX_SAVED_PLANNER_COMPARISONS = 5;
+
+function isScenarioInput(value: unknown): value is RetirementScenarioInput {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Partial<RetirementScenarioInput>;
+  return (item.id === 'A' || item.id === 'B' || item.id === 'C') &&
+    typeof item.name === 'string' &&
+    (item.membershipType === MembershipType.MANDATORY_EMPLOYEE || item.membershipType === MembershipType.VOLUNTARY_SUBSCRIBER) &&
+    typeof item.currentSubscribedMonthsInput === 'string' &&
+    typeof item.targetRetirementDate === 'string' &&
+    typeof item.assumedMonthlyWageInput === 'string' &&
+    typeof item.annualWageGrowthPercentInput === 'string';
+}
+
+function isSavedPlannerComparison(value: unknown): value is SavedPlannerComparison {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Partial<SavedPlannerComparison>;
+  return typeof item.id === 'string' && typeof item.savedAt === 'string' &&
+    isScenarioInput(item.scenarioA) && isScenarioInput(item.scenarioB) &&
+    (item.scenarioC === null || isScenarioInput(item.scenarioC));
+}
 
 function createDefaultScenario(
   id: ScenarioId,
@@ -77,6 +108,18 @@ export function PlannerPage() {
     createDefaultScenario('B', t.planner.scenarioDefaults.nameB)
   );
   const [scenarioC, setScenarioC] = useState<RetirementScenarioInput | null>(null);
+  const [savedComparisons, setSavedComparisons] = useState<SavedPlannerComparison[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(SAVED_PLANNER_COMPARISONS_KEY);
+      if (!raw) return [];
+      const parsed: unknown = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? parsed.filter(isSavedPlannerComparison).slice(0, MAX_SAVED_PLANNER_COMPARISONS)
+        : [];
+    } catch {
+      return [];
+    }
+  });
 
   // Sync untouched default scenario names cleanly when toggling Arabic <-> English
   useEffect(() => {
@@ -137,6 +180,36 @@ export function PlannerPage() {
 
   const handleAddScenarioC = () => {
     setScenarioC(createDefaultScenario('C', t.planner.scenarioDefaults.nameC));
+  };
+
+  const persistSavedComparisons = (next: SavedPlannerComparison[]) => {
+    setSavedComparisons(next);
+    try {
+      window.localStorage.setItem(SAVED_PLANNER_COMPARISONS_KEY, JSON.stringify(next));
+    } catch {
+      // Keep the current session usable if browser storage is unavailable.
+    }
+  };
+
+  const handleSaveComparison = () => {
+    const saved: SavedPlannerComparison = {
+      id: `${Date.now()}`,
+      savedAt: new Date().toISOString(),
+      scenarioA: { ...scenarioA },
+      scenarioB: { ...scenarioB },
+      scenarioC: scenarioC ? { ...scenarioC } : null,
+    };
+    persistSavedComparisons([saved, ...savedComparisons].slice(0, MAX_SAVED_PLANNER_COMPARISONS));
+  };
+
+  const handleLoadComparison = (saved: SavedPlannerComparison) => {
+    setScenarioA({ ...saved.scenarioA });
+    setScenarioB({ ...saved.scenarioB });
+    setScenarioC(saved.scenarioC ? { ...saved.scenarioC } : null);
+  };
+
+  const handleDeleteComparison = (id: string) => {
+    persistSavedComparisons(savedComparisons.filter((item) => item.id !== id));
   };
 
   const renderScenarioCard = (
@@ -392,6 +465,14 @@ export function PlannerPage() {
           )}
           <button
             type="button"
+            onClick={handleSaveComparison}
+            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md border border-[#176B87] bg-[#10243A] px-3.5 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#176B87]"
+          >
+            <Save className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t.planner.saveComparisonButton}</span>
+          </button>
+          <button
+            type="button"
             onClick={handleClearAll}
             className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-xs font-semibold text-[#4B6073] whitespace-nowrap shrink-0 transition-colors hover:bg-[#F4F7FA] hover:text-[#10243A]"
           >
@@ -418,6 +499,34 @@ export function PlannerPage() {
       <p className="rounded-md border border-[#DCE4EC] bg-white px-4 py-3 text-xs leading-relaxed text-[#4B6073]">
         {t.planner.sampleAssumptionsNotice}
       </p>
+
+      <section className="space-y-3 rounded-2xl border border-[#DCE4EC] bg-white p-5 shadow-[0_5px_22px_rgba(16,36,58,0.035)]" aria-label={t.planner.savedComparisonsTitle}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-[#10243A]">{t.planner.savedComparisonsTitle}</h2>
+            <p className="mt-1 text-xs text-[#718294]">{t.planner.savedLocallyNotice}</p>
+          </div>
+          <span className="rounded-full bg-[#EFF6FA] px-3 py-1 text-xs font-semibold text-[#176B87]">{savedComparisons.length}/{MAX_SAVED_PLANNER_COMPARISONS}</span>
+        </div>
+        {savedComparisons.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-[#C8D6E2] bg-[#FBFDFF] px-4 py-5 text-center text-sm text-[#718294]">{t.planner.emptySavedComparisons}</p>
+        ) : (
+          <div className="grid gap-2 md:grid-cols-2">
+            {savedComparisons.map((saved) => (
+              <div key={saved.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E0E7EF] bg-[#FBFDFF] p-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-[#10243A]">{saved.scenarioA.name || t.planner.scenarioALabel} · {saved.scenarioB.name || t.planner.scenarioBLabel}</p>
+                  <p className="mt-1 text-[11px] text-[#718294]">{new Date(saved.savedAt).toLocaleString(language === 'ar' ? 'ar-JO' : 'en-US')}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => handleLoadComparison(saved)} className="min-h-[36px] rounded-lg bg-[#EAF4F8] px-3 text-xs font-bold text-[#176B87] hover:bg-[#DCEFF7]">{t.planner.loadSavedComparison}</button>
+                  <button type="button" onClick={() => handleDeleteComparison(saved.id)} aria-label={t.planner.deleteSavedComparison} title={t.planner.deleteSavedComparison} className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#F0D6D6] text-[#A33B3B] hover:bg-[#FFF5F5]"><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Side-by-Side Scenario Editors */}
       <section

@@ -109,7 +109,7 @@ export function GuidePage({
               </div>
               <div className="mt-auto flex flex-wrap gap-2">
                 {pathway.actions.map((action) => (
-                  <button key={action.label} type="button" onClick={() => action.membership ? onOpenCalculatorWith(action.membership, '1000') : action.page ? onNavigate(action.page) : action.href ? window.open(action.href, '_blank', 'noopener,noreferrer') : undefined}
+                  <button key={action.label} type="button" onClick={() => {\n                      if ('membership' in action) {\n                        onOpenCalculatorWith(action.membership, '1000');\n                      } else if ('page' in action) {\n                        onNavigate(action.page);\n                      } else if ('href' in action) {\n                        window.open(action.href, '_blank', 'noopener,noreferrer');\n                      }\n                    }}
                     className="min-h-[38px] rounded-md border border-[#CBD6E2] bg-[#F4F7FA] px-3 py-2 text-xs font-semibold text-[#176B87] transition-colors hover:border-[#176B87] hover:bg-white">
                     {action.label}
                   </button>

@@ -16,7 +16,13 @@ const CATEGORY_TABS: CategoryFilter[] = [
   'procedures',
 ];
 
-export function GuidePage({\n  onNavigate,\n  onOpenCalculatorWith,\n}: {\n  onNavigate: (page: PageId) => void;\n  onOpenCalculatorWith: (membership: MembershipType, wageInput: string) => void;\n}) {
+export function GuidePage({
+  onNavigate,
+  onOpenCalculatorWith,
+}: {
+  onNavigate: (page: PageId) => void;
+  onOpenCalculatorWith: (membership: MembershipType, wageInput: string) => void;
+}) {
   const { t, language } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');

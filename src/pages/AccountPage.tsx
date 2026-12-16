@@ -53,12 +53,29 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
 
   const saveWageEntry = () => {
     const wage = Number(wageValue);
-    const [yearPart, monthPart] = wageMonth.split('-').map(Number);
-    if (!/^\d{4}-\d{2}$/.test(wageMonth) || !Number.isInteger(yearPart) || !Number.isInteger(monthPart) || monthPart < 1 || monthPart > 12 || !Number.isFinite(wage) || wage <= 0) return;
+    if (!isValidYearMonth(wageMonth) || !Number.isFinite(wage) || wage <= 0) return;
     const next = [{ month: wageMonth, wage, savedAt: new Date().toISOString() }, ...wageEntries.filter((entry) => entry.month !== wageMonth)].sort((a, b) => b.month.localeCompare(a.month)).slice(0, 12);
     setWageEntries(next);
     try { window.localStorage.setItem(WAGE_LOG_KEY, JSON.stringify(next)); } catch { /* Keep current session state. */ }
     setWageValue('');
+  };
+  const averageLoggedWage = wageEntries.length ? wageEntries.reduce((sum, entry) => sum + entry.wage, 0) / wageEntries.length : 0;
+  const highestLoggedWage = wageEntries.length ? Math.max(...wageEntries.map((entry) => entry.wage)) : 0;
+  const exportWageHistory = () => {
+    if (wageEntries.length === 0) return;
+    const rows = [[isAr ? 'الشهر' : 'Month', isAr ? 'الأجر بالدينار' : 'Wage JOD', isAr ? 'النسبة التوضيحية' : 'Illustrative rate', isAr ? 'القيمة التوضيحية' : 'Illustrative amount'], ...wageEntries.map((entry) => [entry.month, entry.wage.toFixed(2), role === 'voluntary_subscriber' ? '17.5%' : '6.5%', (entry.wage * wageShareRate).toFixed(2)])];
+    const csv = '\uFEFF' + rows.map((row) => row.map((cell) => '"' + String(cell).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'SOCIVA-wage-history.csv';
+    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+  };
+  const clearWageHistory = () => {
+    const confirmed = window.confirm(isAr ? 'هل تريد حذف سجل الأجور اليدوي بالكامل؟ لا يمكن التراجع عن هذا الإجراء.' : 'Delete the entire manual wage history? This action cannot be undone.');
+    if (!confirmed) return;
+    setWageEntries([]);
+    try { window.localStorage.removeItem(WAGE_LOG_KEY); } catch { /* Keep the current session usable. */ }
   };
   const openCalculatorForWage = (wage: number) => {
     const membership = role === 'voluntary_subscriber' ? MembershipType.VOLUNTARY_SUBSCRIBER : MembershipType.MANDATORY_EMPLOYEE;
@@ -288,6 +305,11 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
 
       {(role === 'employee' || role === 'voluntary_subscriber') && <section className="space-y-4 rounded-2xl border border-[#DCE6EE] bg-white p-5 shadow-[0_4px_18px_rgba(16,36,58,0.035)] sm:p-6">
         <div className="space-y-1"><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'سجل الأجر الشخصي' : 'PERSONAL WAGE LOG'}</p><h2 className="text-lg font-bold text-[#10243A]">{isAr ? 'تابع الأجور التي تدخلها بنفسك' : 'Track wages you enter'}</h2><p className="text-xs leading-6 text-[#607286]">{isAr ? 'أدخل أجرك الشهري لأغراض التنظيم والمقارنة فقط. هذه البيانات يدوية وليست مستخرجة من سجلات الضمان.' : 'Enter monthly wages for personal organization only. These are manual entries, not retrieved from SSC records.'}</p></div>
+        {wageEntries.length > 0 && <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl bg-[#F4F8FB] p-3"><p className="text-[10px] font-semibold text-[#718294]">{isAr ? 'متوسط الأجر المسجل' : 'Average logged wage'}</p><p className="mt-1 text-lg font-bold tabular-nums text-[#10243A]">{averageLoggedWage.toFixed(2)} <span className="text-xs font-medium">د.أ</span></p></div>
+          <div className="rounded-xl bg-[#F4F8FB] p-3"><p className="text-[10px] font-semibold text-[#718294]">{isAr ? 'أعلى أجر مسجل' : 'Highest logged wage'}</p><p className="mt-1 text-lg font-bold tabular-nums text-[#10243A]">{highestLoggedWage.toFixed(2)} <span className="text-xs font-medium">د.أ</span></p></div>
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end"><button type="button" onClick={exportWageHistory} className="rounded-xl border border-[#C9DCE8] bg-white px-3 py-2.5 text-xs font-bold text-[#176B87] hover:bg-[#F4FAFD]">{isAr ? 'تصدير CSV' : 'Export CSV'}</button><button type="button" onClick={clearWageHistory} className="rounded-xl border border-[#E8D6D6] bg-white px-3 py-2.5 text-xs font-bold text-[#A04444] hover:bg-[#FFF8F8]">{isAr ? 'حذف السجل' : 'Clear history'}</button></div>
+        </div>}
         <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <label className="space-y-1 text-xs font-semibold text-[#496477]"><span>{isAr ? 'الشهر' : 'Month'}</span><input type="month" value={wageMonth} onChange={(e) => setWageMonth(e.target.value)} className="w-full rounded-xl border border-[#D5E0E9] bg-white px-3 py-2.5 text-sm text-[#10243A]"/></label>
           <label className="space-y-1 text-xs font-semibold text-[#496477]"><span>{isAr ? 'الأجر الشهري (د.أ)' : 'Monthly wage (JOD)'}</span><input type="number" min="0.01" step="0.01" value={wageValue} onChange={(e) => setWageValue(e.target.value)} placeholder="1000" className="w-full rounded-xl border border-[#D5E0E9] bg-white px-3 py-2.5 text-sm text-[#10243A]"/></label>

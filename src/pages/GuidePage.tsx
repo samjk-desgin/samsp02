@@ -110,11 +110,11 @@ export function GuidePage({
               <div className="mt-auto flex flex-wrap gap-2">
                 {pathway.actions.map((action) => (
                   <button key={action.label} type="button" onClick={() => {
-                      if ('membership' in action) {
+                      if ('membership' in action && action.membership) {
                         onOpenCalculatorWith(action.membership, '1000');
-                      } else if ('page' in action) {
+                      } else if ('page' in action && action.page) {
                         onNavigate(action.page);
-                      } else if ('href' in action) {
+                      } else if ('href' in action && action.href) {
                         window.open(action.href, '_blank', 'noopener,noreferrer');
                       }
                     }}

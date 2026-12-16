@@ -71,6 +71,26 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
     link.href = url; link.download = 'SOCIVA-wage-history.csv';
     document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   };
+  const exportMySocivaData = () => {
+    const readLocalValue = (key: string): unknown => {
+      try { const raw = window.localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch { return null; }
+    };
+    const backup = {
+      product: 'SOCIVA',
+      exportedAt: new Date().toISOString(),
+      notice: 'Personal data stored locally in this browser. This is not an official SSC record.',
+      selectedProfile: role,
+      wageHistory: readLocalValue(WAGE_LOG_KEY),
+      reminders: readLocalValue(REMINDER_KEY),
+      savedContributionCalculations: readLocalValue('sociva_saved_contribution_calculations'),
+      savedPlannerComparisons: readLocalValue('sociva_saved_planner_comparisons'),
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'SOCIVA-personal-data-backup.json';
+    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+  };
   const clearWageHistory = () => {
     const confirmed = window.confirm(isAr ? 'هل تريد حذف سجل الأجور اليدوي بالكامل؟ لا يمكن التراجع عن هذا الإجراء.' : 'Delete the entire manual wage history? This action cannot be undone.');
     if (!confirmed) return;
@@ -322,6 +342,12 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
       <section className="space-y-4 rounded-2xl border border-[#DCE6EE] bg-white p-5 shadow-[0_4px_18px_rgba(16,36,58,0.035)] sm:p-6">
         <div className="space-y-1"><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'تذكيراتك الشخصية' : 'PERSONAL REMINDERS'}</p><h2 className="text-lg font-bold text-[#10243A]">{isAr ? 'قائمة متابعة بسيطة' : 'A simple follow-up checklist'}</h2><p className="text-xs leading-6 text-[#607286]">{isAr ? 'علّم ما أنجزته؛ تُحفظ العلامات على هذا الجهاز فقط.' : 'Check off what you have reviewed; selections are saved on this device only.'}</p></div>
         <div className="grid gap-2 sm:grid-cols-3">{[isAr ? 'مراجعة الأجر المسجل' : 'Review entered wage', isAr ? 'مراجعة مدة الاشتراك' : 'Review contribution period', isAr ? 'الرجوع إلى المصادر الرسمية عند الحاجة' : 'Check official sources when needed'].map((label, index) => <label key={label} className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#E0E7EF] p-3 text-xs leading-5 text-[#496477]"><input type="checkbox" checked={reminders[index]} onChange={() => toggleReminder(index)} className="mt-0.5 h-4 w-4 accent-[#168BC5]"/><span className={reminders[index] ? 'line-through opacity-60' : ''}>{label}</span></label>)}</div>
+      </section>
+
+
+      <section className="space-y-3 rounded-2xl border border-[#DCE6EE] bg-white p-5 shadow-[0_4px_18px_rgba(16,36,58,0.035)] sm:p-6">
+        <div className="space-y-1"><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'بياناتك وخصوصيتك' : 'YOUR DATA & PRIVACY'}</p><h2 className="text-lg font-bold text-[#10243A]">{isAr ? 'احتفظ بنسخة من بياناتك' : 'Keep a copy of your data'}</h2><p className="text-xs leading-6 text-[#607286]">{isAr ? 'نزّل نسخة من صفتك وسجل الأجور والتذكيرات والحسابات والمقارنات المحفوظة محلياً. لا يتم رفع الملف إلى أي خادم.' : 'Download a copy of your profile, wage history, reminders, saved calculations, and planning comparisons. The file is not uploaded to any server.'}</p></div>
+        <button type="button" onClick={exportMySocivaData} className="rounded-xl border border-[#C9DCE8] bg-[#F4FAFD] px-4 py-3 text-xs font-bold text-[#176B87] transition hover:bg-[#EAF4F8]">{isAr ? 'تنزيل نسخة بياناتي' : 'Download my data backup'}</button>
       </section>
 
       <p className="text-center text-[11px] leading-5 text-[#8493A2]">{isAr ? 'SOCIVA منصة مساعدة مستقلة، وليست موقعاً رسمياً أو نظاماً متصلاً بقاعدة بيانات المؤسسة العامة للضمان الاجتماعي.' : 'SOCIVA is an independent assistance platform, not an official website or a system connected to the Social Security Corporation database.'}</p>

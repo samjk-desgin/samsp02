@@ -139,8 +139,8 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
   };
   const clearAllLocalData = () => {
     const confirmed = window.confirm(isAr
-      ? 'سيتم حذف ملفك المحلي وسجل الأجور والتذكيرات والحسابات والمقارنات المحفوظة من هذا المتصفح. هل تريد المتابعة؟'
-      : 'This will delete your local profile, wage history, reminders, saved calculations, and planning comparisons from this browser. Continue?');
+      ? 'سيتم حذف بياناتك التجريبية المحفوظة في هذا المتصفح فقط، بما فيها الصفة وسجل الأجور والتذكيرات والحسابات والمقارنات. لن يؤثر ذلك على موقع SOCIVA أو ملفات المشروع. هل تريد المتابعة؟'
+      : 'This will delete only your demo data saved in this browser, including your profile, wage history, reminders, saved calculations, and planning comparisons. It will not affect the SOCIVA website or project files. Continue?');
     if (!confirmed) return;
     [ROLE_STORAGE_KEY, WAGE_LOG_KEY, REMINDER_KEY, 'sociva_saved_contribution_calculations', 'sociva_saved_planner_comparisons'].forEach((key) => {
       try { window.localStorage.removeItem(key); } catch { /* Continue clearing the remaining SOCIVA data. */ }
@@ -412,7 +412,13 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
           <button type="button" onClick={() => backupInputRef.current?.click()} className="rounded-xl border border-[#C9DCE8] bg-white px-4 py-3 text-xs font-bold text-[#176B87] transition hover:bg-[#F4FAFD]">{isAr ? 'استعادة نسخة احتياطية' : 'Restore a backup'}</button>
           <input ref={backupInputRef} type="file" accept="application/json,.json" className="hidden" aria-label={isAr ? 'اختيار ملف النسخة الاحتياطية' : 'Choose backup file'} onChange={(event) => void importMySocivaData(event.target.files?.[0])} />
         </div>
-        <button type="button" onClick={clearAllLocalData} className="rounded-xl border border-[#E8D6D6] bg-white px-4 py-3 text-xs font-bold text-[#A04444] transition hover:bg-[#FFF8F8]">{isAr ? 'حذف كل بيانات SOCIVA المحلية' : 'Delete all SOCIVA local data'}</button>
+        <details className="rounded-xl border border-[#F0DEDE] bg-[#FFFCFC] p-4">
+          <summary className="cursor-pointer text-xs font-bold text-[#A04444] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A04444]">{isAr ? 'إعادة ضبط بياناتي التجريبية' : 'Reset my demo data'}</summary>
+          <div className="mt-3 space-y-3">
+            <p className="text-xs leading-6 text-[#7D6262]">{isAr ? 'هذا الإجراء يحذف البيانات المحفوظة محلياً في هذا المتصفح فقط. لا يحذف الموقع أو ملفات المشروع، ولا يؤثر على بيانات أي مستخدم آخر.' : 'This removes data saved locally in this browser only. It does not delete the website or project files, and it does not affect any other user.'}</p>
+            <button type="button" onClick={clearAllLocalData} className="rounded-lg border border-[#E8D6D6] bg-white px-3 py-2 text-xs font-bold text-[#A04444] transition hover:bg-[#FFF3F3]">{isAr ? 'تأكيد إعادة ضبط بياناتي' : 'Confirm data reset'}</button>
+          </div>
+        </details>
         {backupMessage && <p role="status" className="rounded-xl bg-[#F4F8FB] p-3 text-xs text-[#496477]">{backupMessage}</p>}
       </section>
 

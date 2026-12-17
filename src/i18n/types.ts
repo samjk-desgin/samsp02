@@ -156,6 +156,7 @@ export interface TranslationDictionary {
     ruleInspectorFields: {
       ruleId: string;
       effectiveDate: string;
+      effectiveDateValue: string;
       scope: string;
       appliedRates: string;
       otherBranches: string;
@@ -165,8 +166,11 @@ export interface TranslationDictionary {
       internalAdvisoryThreshold: string;
       internalAdvisoryThresholdValue: string;
       minimumWage: string;
+      minimumWageValue: string;
       wageCeiling: string;
+      wageCeilingValue: string;
       otherBranchesRates: string;
+      otherBranchesRatesValue: string;
       source: string;
     };
   };

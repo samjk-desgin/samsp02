@@ -29,7 +29,7 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       ar: 'المادة 59 — قانون الضمان الاجتماعي رقم (1) لسنة 2014 وتعديلاته؛ النسب تخص فرع الشيخوخة والعجز والوفاة فقط.',
       en: 'Article 59 — Social Security Law No. (1) of 2014 and its amendments; rates apply only to the Old-Age, Disability & Death branch.',
     },
-    effectiveDate: '2014-01-29',
+    effectiveDate: null, // Article 59 is identified; effective date of the currently amended text is not asserted.
     url: 'https://www.ssc.gov.jo/wp-content/uploads/2025/02/law-26.1.2025-compressed.pdf',
     verificationStatus: 'illustrative_isolated_branch',
   },

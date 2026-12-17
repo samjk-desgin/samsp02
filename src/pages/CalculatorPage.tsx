@@ -242,14 +242,14 @@ export function CalculatorPage({
                     type="button"
                     onClick={() => setMembershipType(type)}
                     aria-pressed={isSelected}
-                    className={`min-h-[44px] cursor-pointer rounded-md border p-4 text-start transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${
+                    className={`min-h-[44px] w-full min-w-0 cursor-pointer rounded-md border p-4 text-start transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${
                       isSelected
                         ? 'border-[#176B87] bg-[#F2F7FA]'
                         : 'border-[#DCE4EC] bg-white hover:border-[#9BB0C4]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-2 text-sm font-bold text-[#10243A]">
+                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                      <span className="flex min-w-0 items-center gap-2 text-sm font-bold text-[#10243A]">
                         <span
                           aria-hidden="true"
                           className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
@@ -262,7 +262,7 @@ export function CalculatorPage({
                             <span className="h-1.5 w-1.5 rounded-full bg-white" />
                           )}
                         </span>
-                        <span>{opt.label}</span>
+                        <span className="min-w-0 break-words">{opt.label}</span>
                       </span>
                       <span className="font-numeric shrink-0 text-xs font-bold tracking-[0.08em] text-[#176B87]">
                         {type === MembershipType.MANDATORY_EMPLOYEE

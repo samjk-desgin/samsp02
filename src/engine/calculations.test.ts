@@ -45,17 +45,17 @@ describe('isValidYearMonth', () => {
 });
 
 describe('Centralized legal rules & source integrity', () => {
-  it('keeps OADD rates isolated and unverified limits null', () => {
+  it('keeps OADD rates isolated and displays sourced wage reference values', () => {
     assert.equal(ACTIVE_CONTRIBUTION_RULES.mandatoryEmployeeOldAgeDisabilityDeathRate, 0.065);
     assert.equal(ACTIVE_CONTRIBUTION_RULES.mandatoryEmployerOldAgeDisabilityDeathRate, 0.11);
     assert.equal(ACTIVE_CONTRIBUTION_RULES.voluntarySubscriberOldAgeDisabilityDeathRate, 0.175);
     assert.equal(ACTIVE_CONTRIBUTION_RULES.otherBranchesIncluded, false);
-    assert.equal(ACTIVE_CONTRIBUTION_RULES.statutoryMinimumWageJOD, null);
-    assert.equal(ACTIVE_CONTRIBUTION_RULES.statutoryWageCeilingJOD, null);
-    assert.equal(ACTIVE_CONTRIBUTION_RULES.largeWageNoticeThresholdJOD, 3000);
+    assert.equal(ACTIVE_CONTRIBUTION_RULES.statutoryMinimumWageJOD, 290);
+    assert.equal(ACTIVE_CONTRIBUTION_RULES.statutoryWageCeilingJOD, 3733);
+    assert.equal(ACTIVE_CONTRIBUTION_RULES.largeWageNoticeThresholdJOD, 3733);
     assert.equal(ACTIVE_CONTRIBUTION_RULES.largeWageNoticeIsStatutoryLimit, false);
     assert.equal(ACTIVE_CONTRIBUTION_RULES.effectiveDate, null);
-    assert.equal(ACTIVE_CONTRIBUTION_RULES.sourceReference.url, null);
+    assert.ok(ACTIVE_CONTRIBUTION_RULES.sourceReference.url?.startsWith('https://www.ssc.gov.jo/'));
     assert.equal(
       ACTIVE_CONTRIBUTION_RULES.sourceReference.verificationStatus,
       'illustrative_isolated_branch'
@@ -65,8 +65,8 @@ describe('Centralized legal rules & source integrity', () => {
   it('marks unverified eligibility thresholds and wage schedules as pending_legal_verification', () => {
     for (const src of Object.values(OFFICIAL_LEGAL_SOURCES)) {
       assert.equal(src.effectiveDate, null);
-      assert.equal(src.url, null);
     }
+    assert.ok(OFFICIAL_LEGAL_SOURCES.lawNo1Of2014Branches.url?.startsWith('https://www.ssc.gov.jo/'));
     assert.equal(
       OFFICIAL_LEGAL_SOURCES.sscPortal.verificationStatus,
       'pending_legal_verification'
@@ -138,12 +138,12 @@ describe('validateMonthlyWageInput', () => {
     }
   });
 
-  it('handles 3,000 JOD advisory and 100,000,000 JOD range boundaries accurately', () => {
-    const exactThreshold = validateMonthlyWageInput('3000');
+  it('handles 3,733 JOD advisory and 100,000,000 JOD range boundaries accurately', () => {
+    const exactThreshold = validateMonthlyWageInput('3733');
     assert.equal(exactThreshold.isValid, true);
     assert.equal(exactThreshold.largeWageAdvisory, false);
 
-    const aboveThreshold = validateMonthlyWageInput('3000.01');
+    const aboveThreshold = validateMonthlyWageInput('3733.01');
     assert.equal(aboveThreshold.isValid, true);
     assert.equal(aboveThreshold.largeWageAdvisory, true);
 
@@ -335,15 +335,15 @@ describe('calculateContributions', () => {
     );
   });
 
-  it('flags > 3,000 JOD with largeWageAdvisory without capping calculation', () => {
-    const atThreshold = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 3000);
+  it('flags wages above 3,733 JOD with largeWageAdvisory without capping calculation', () => {
+    const atThreshold = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 3733);
     assert.equal(atThreshold.largeWageAdvisory, false);
-    assert.equal(atThreshold.monthlyTotalContributionJOD, 525);
+    assert.equal(atThreshold.monthlyTotalContributionJOD, 653.275);
 
-    const aboveThreshold = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 4500);
+    const aboveThreshold = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 4000);
     assert.equal(aboveThreshold.largeWageAdvisory, true);
-    assert.equal(aboveThreshold.monthlyTotalContributionJOD, 787.5);
-    assert.equal(aboveThreshold.annualTotalContributionJOD, 9450);
+    assert.equal(aboveThreshold.monthlyTotalContributionJOD, 700);
+    assert.equal(aboveThreshold.annualTotalContributionJOD, 8400);
   });
 });
 

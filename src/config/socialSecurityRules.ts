@@ -67,13 +67,13 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
  * Centralized, configurable contribution rules module.
  * - Rates (6.5%, 11.0%, 17.5%) apply strictly to the isolated Old-Age, Disability & Death branch.
  * - They do NOT represent full multi-branch Social Security deductions.
- * - Unverified statutory limits, exact effective dates, and exact article URLs remain null.
- * - largeWageNoticeThresholdJOD (3,000 JOD) is a UI advisory trigger ONLY, NOT a statutory ceiling.
+ * - General wage figures are displayed for reference; applicability depends on insured category.
+ * - The 3,733 JOD 2026 general ceiling is an advisory trigger, not an input cap.
  */
 export const ACTIVE_CONTRIBUTION_RULES: ContributionRuleSet = {
   ruleId: 'JO-SSC-OADD-ILLUSTRATIVE-2014',
   versionLabel: 'OADD-Branch-Isolated-v1',
-  effectiveDate: '2014-01-29', // Social Security Law No. 1 of 2014; Article 59, as amended
+  effectiveDate: null, // Article reference is known; commencement date for the currently amended text is not asserted here
   currency: 'JOD',
   branchScope: {
     ar: 'تأمين الشيخوخة والعجز والوفاة فقط (حساب توضيحي معزول — لا يمثل مجموع كافة فروع الضمان)',
@@ -84,7 +84,7 @@ export const ACTIVE_CONTRIBUTION_RULES: ContributionRuleSet = {
   voluntarySubscriberOldAgeDisabilityDeathRate: 0.175, // 17.5% (OADD branch only)
   statutoryMinimumWageJOD: 290, // General Labor Law minimum wage through 2027-12-31; applicability depends on coverage category
   statutoryWageCeilingJOD: 3733, // General 2026 SSC ceiling; statutory grandfathered exceptions may apply
-  largeWageNoticeThresholdJOD: 3733, // Notice threshold matches the general 2026 ceiling; input is not capped because exceptions may apply
+  largeWageNoticeThresholdJOD: 3733, // General 2026 ceiling notice; exceptions may apply
   largeWageNoticeIsStatutoryLimit: false,
   otherBranchesIncluded: false,
   excludedBranchesNote: {

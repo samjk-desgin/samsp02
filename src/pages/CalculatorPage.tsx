@@ -943,43 +943,50 @@ export function CalculatorPage({
               </dl>
             </div>
 
-            {/* Group 2: Items Pending Legal Verification */}
-            <div className="space-y-2 rounded-md border border-[#EFE2BE] bg-[#FFFDF7] p-4">
-              <h3 className="text-xs font-bold text-[#9A6700]">
+            {/* Additional statutory parameters */}
+            <div className="space-y-2 rounded-md border border-[#DCE4EC] bg-[#F8FAFC] p-4">
+              <h3 className="text-xs font-bold text-[#176B87]">
                 {t.calculator.methodologyPendingGroupTitle}
               </h3>
-              <dl className="divide-y divide-[#F5ECD2] text-xs sm:text-sm">
+              <dl className="divide-y divide-[#E7EDF3] text-xs sm:text-sm">
                 <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3">
                   <dt className="font-medium text-[#5A6F82]">
                     {t.calculator.ruleInspectorFields.effectiveDate}
                   </dt>
-                  <dd className="font-medium text-[#9A6700] sm:col-span-2">
-                    {ACTIVE_CONTRIBUTION_RULES.effectiveDate ??
-                      t.common.pendingVerificationLabel}
+                  <dd className="text-[#172B3A] sm:col-span-2">
+                    {t.calculator.ruleInspectorFields.effectiveDateValue}
                   </dd>
                 </div>
                 <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3">
                   <dt className="font-medium text-[#5A6F82]">
                     {t.calculator.ruleInspectorFields.minimumWage}
                   </dt>
-                  <dd className="font-medium text-[#9A6700] sm:col-span-2">
-                    {t.common.pendingVerificationLabel}
+                  <dd className="text-[#172B3A] sm:col-span-2">
+                    {t.calculator.ruleInspectorFields.minimumWageValue}
+                    {' '}
+                    <a href="https://www.mol.gov.jo/AR/NewsDetails/قرار_رفع_الحد_الأدنى_للأجور_دخل_حيز_التنفيذ" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#176B87] underline underline-offset-2">
+                      {language === 'ar' ? 'وزارة العمل' : 'Ministry of Labour'}
+                    </a>
                   </dd>
                 </div>
                 <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3">
                   <dt className="font-medium text-[#5A6F82]">
                     {t.calculator.ruleInspectorFields.wageCeiling}
                   </dt>
-                  <dd className="font-medium text-[#9A6700] sm:col-span-2">
-                    {t.common.pendingVerificationLabel}
+                  <dd className="text-[#172B3A] sm:col-span-2">
+                    {t.calculator.ruleInspectorFields.wageCeilingValue}
+                    {' '}
+                    <a href="https://petra.gov.jo/wp-content/uploads/index.php/ar/news/الضمان-3733-ديناراً-الحد-الأعلى-للأجر-المشمول-بأحكام-القانون" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#176B87] underline underline-offset-2">
+                      {language === 'ar' ? 'وكالة الأنباء الأردنية' : 'Petra News Agency'}
+                    </a>
                   </dd>
                 </div>
                 <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3">
                   <dt className="font-medium text-[#5A6F82]">
                     {t.calculator.ruleInspectorFields.otherBranchesRates}
                   </dt>
-                  <dd className="font-medium text-[#9A6700] sm:col-span-2">
-                    {t.common.pendingVerificationLabel}
+                  <dd className="text-[#172B3A] sm:col-span-2">
+                    {t.calculator.ruleInspectorFields.otherBranchesRatesValue}
                   </dd>
                 </div>
               </dl>

@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  Copy,
   ArrowLeft,
   ArrowRight,
   BookOpenCheck,
@@ -57,6 +58,7 @@ export function CalculatorPage({
   const [isDefaultWageUntouched, setIsDefaultWageUntouched] = useState<boolean>(
     () => initialWage === '1000'
   );
+  const [copyStatus, setCopyStatus] = useState<string>('');
 
   const [savedCalculations, setSavedCalculations] = useState<SavedContributionCalculation[]>(() => {
     try {
@@ -153,6 +155,32 @@ export function CalculatorPage({
     setMembershipType(MembershipType.MANDATORY_EMPLOYEE);
     setWageInput('1000');
     setIsDefaultWageUntouched(true);
+  };
+
+  const copyCalculationSummary = async () => {
+    if (!calculationResult) return;
+    const isArabic = language === 'ar';
+    const membershipLabel = t.calculator.membershipOptions[calculationResult.membershipType].label;
+    const summary = [
+      `SOCIVA — ${isArabic ? 'ملخص احتساب توضيحي' : 'Illustrative calculation summary'}`,
+      `${isArabic ? 'نوع الاشتراك' : 'Membership type'}: ${membershipLabel}`,
+      `${isArabic ? 'الأجر الشهري المدخل' : 'Entered monthly wage'}: ${formatAmount(calculationResult.monthlyInsuredWageJOD)} ${t.meta.currencyCode}`,
+      `${isArabic ? 'نسبة حصة المشترك' : 'Insured person rate'}: ${formatPercent(calculationResult.employeeRate)}`,
+      `${isArabic ? 'قيمة حصة المشترك شهرياً' : 'Insured person monthly share'}: ${formatAmount(calculationResult.monthlyEmployeeContributionJOD)} ${t.meta.currencyCode}`,
+      `${isArabic ? 'حصة صاحب العمل شهرياً' : 'Employer monthly share'}: ${formatAmount(calculationResult.monthlyEmployerContributionJOD)} ${t.meta.currencyCode}`,
+      `${isArabic ? 'الإجمالي الشهري' : 'Monthly total'}: ${formatAmount(calculationResult.monthlyTotalContributionJOD)} ${t.meta.currencyCode}`,
+      `${isArabic ? 'الإجمالي السنوي' : 'Annual total'}: ${formatAmount(calculationResult.annualTotalContributionJOD)} ${t.meta.currencyCode}`,
+      isArabic
+        ? 'تنبيه: هذا احتساب توضيحي لفرع الشيخوخة والعجز والوفاة فقط، ولا يمثل إجمالي اقتطاعات الضمان أو بياناً رسمياً.'
+        : 'Notice: This is an illustrative calculation for the Old-Age, Disability and Death branch only. It is not total SSC deductions or an official statement.',
+      'SOCIVA — Independent guidance platform',
+    ].join('\\n');
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopyStatus(isArabic ? 'تم نسخ ملخص الاحتساب.' : 'Calculation summary copied.');
+    } catch {
+      setCopyStatus(isArabic ? 'تعذر النسخ من هذا المتصفح.' : 'Copy is unavailable in this browser.');
+    }
   };
 
   const mandatoryRateSummary = `${formatPercent(
@@ -401,10 +429,17 @@ export function CalculatorPage({
                     <h2 className="text-sm font-bold text-[#10243A]">{t.calculator.savedResultsTitle}</h2>
                     <p className="mt-1 text-[11px] leading-5 text-[#718294]">{t.calculator.savedOnDeviceNote}</p>
                   </div>
-                  <button type="button" onClick={saveCurrentCalculation} className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[#10243A] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">
-                    {t.calculator.saveResultLabel}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" onClick={copyCalculationSummary} className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border border-[#CBD6E2] bg-white px-4 py-2 text-xs font-bold text-[#176B87] transition-colors hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      {language === 'ar' ? 'نسخ الملخص' : 'Copy summary'}
+                    </button>
+                    <button type="button" onClick={saveCurrentCalculation} className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[#10243A] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">
+                      {t.calculator.saveResultLabel}
+                    </button>
+                  </div>
                 </div>
+                {copyStatus && <p role="status" className="text-xs text-[#176B87]">{copyStatus}</p>}
                 {savedCalculations.length === 0 ? (
                   <p className="border-t border-[#EEF2F6] pt-3 text-xs text-[#8493A2]">{t.calculator.savedResultsEmpty}</p>
                 ) : (

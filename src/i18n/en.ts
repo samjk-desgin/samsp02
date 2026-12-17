@@ -164,7 +164,7 @@ export const enDictionary: TranslationDictionary = {
     },
     largeWageAdvisoryTitle: 'High-Wage & Statutory Ceiling Advisory',
     largeWageAdvisoryBody:
-      'Your entered wage exceeds the 3,000 JOD UI advisory cue—an informational notice only, NOT a statutory wage limit. Under Jordanian Social Security Law, insurable wages are subject to periodic inflation-indexed ceilings; because the exact current ceiling is marked as Pending legal verification in this tool, no artificial cap has been applied.',
+      'Your entered wage exceeds the general 2026 insurable wage ceiling of JOD 3,733. Statutory exceptions may apply to some insured categories, so this calculator displays a notice but does not block the entered wage.',
     isolatedScopeWarningTitle: 'Scope Notice: Old-Age, Disability & Death (OADD) Branch Only (Isolated Illustrative Calculation)',
     isolatedScopeWarningBody:
       'These rates (6.5% employee, 11% employer, 17.5% voluntary) represent the isolated Old-Age, Disability, and Death branch only. They must not be interpreted as the total social security contribution across all branches (such as Work Injuries, Maternity, or Unemployment).',

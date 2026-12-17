@@ -287,14 +287,9 @@ export function calculateContributions(
       branchScope: rules.branchScope,
       otherBranchesIncluded: rules.otherBranchesIncluded,
       sourceReference: rules.sourceReference,
-      wageCeilingStatus:
-        rules.statutoryWageCeilingJOD === null
-          ? 'pending_legal_verification'
-          : 'illustrative_isolated_branch',
-      minimumWageStatus:
-        rules.statutoryMinimumWageJOD === null
-          ? 'pending_legal_verification'
-          : 'illustrative_isolated_branch',
+      // Figures are informational; category-specific applicability still needs official confirmation.
+      wageCeilingStatus: 'pending_legal_verification',
+      minimumWageStatus: 'pending_legal_verification',
     },
   };
 }

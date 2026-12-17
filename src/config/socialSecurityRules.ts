@@ -84,8 +84,8 @@ export const ACTIVE_CONTRIBUTION_RULES: ContributionRuleSet = {
   voluntarySubscriberOldAgeDisabilityDeathRate: 0.175, // 17.5% (OADD branch only)
   statutoryMinimumWageJOD: 290, // General Labor Law minimum wage through 2027-12-31; applicability depends on coverage category
   statutoryWageCeilingJOD: 3733, // General 2026 SSC ceiling; statutory grandfathered exceptions may apply
-  largeWageNoticeThresholdJOD: 3733, // Advisory at the general 2026 ceiling; does not cap input because exceptions may apply
-  largeWageNoticeIsStatutoryLimit: true,
+  largeWageNoticeThresholdJOD: 3733, // Notice threshold matches the general 2026 ceiling; input is not capped because exceptions may apply
+  largeWageNoticeIsStatutoryLimit: false,
   otherBranchesIncluded: false,
   excludedBranchesNote: {
     ar: 'الحساب هنا يقتصر على فرع الشيخوخة والعجز والوفاة. في الاشتراك الإلزامي بالقطاع الخاص تضاف عادةً: إصابات العمل 2% على المنشأة (وقد ترتفع وفق درجة مخاطر المنشأة)، والأمومة 0.75% على المنشأة، والتعطل 0.5% على المنشأة و1% على المؤمن عليه. توجد استثناءات لبعض الفئات والقطاعات.',

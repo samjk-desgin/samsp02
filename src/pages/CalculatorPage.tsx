@@ -174,7 +174,7 @@ export function CalculatorPage({
         ? 'تنبيه: هذا احتساب توضيحي لفرع الشيخوخة والعجز والوفاة فقط، ولا يمثل إجمالي اقتطاعات الضمان أو بياناً رسمياً.'
         : 'Notice: This is an illustrative calculation for the Old-Age, Disability and Death branch only. It is not total SSC deductions or an official statement.',
       'SOCIVA — Independent guidance platform',
-    ].join('\\n');
+    ].join('\n');
     try {
       await navigator.clipboard.writeText(summary);
       setCopyStatus(isArabic ? 'تم نسخ ملخص الاحتساب.' : 'Calculation summary copied.');

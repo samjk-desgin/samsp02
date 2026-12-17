@@ -26,11 +26,11 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'Jordanian Social Security Law No. (1) of 2014 & Amendments',
     },
     articleOrSection: {
-      ar: 'فرع تأمين الشيخوخة والعجز والوفاة فقط (نسب توضيحية معزولة: 6.5% / 11% / 17.5% — لا تمثل مجموع الفروع؛ رقم المادة وتاريخ النفاذ الساري قيد التحقق)',
-      en: 'Old-Age, Disability & Death Insurance Branch ONLY (Isolated Illustrative Rates: 6.5% / 11% / 17.5% — Not Full Multi-Branch Total; exact article & effective date pending verification)',
+      ar: 'المادة 59 — قانون الضمان الاجتماعي رقم (1) لسنة 2014 وتعديلاته؛ النسب تخص فرع الشيخوخة والعجز والوفاة فقط.',
+      en: 'Article 59 — Social Security Law No. (1) of 2014 and its amendments; rates apply only to the Old-Age, Disability & Death branch.',
     },
-    effectiveDate: null,
-    url: null,
+    effectiveDate: '2014-01-29',
+    url: 'https://www.ssc.gov.jo/wp-content/uploads/2025/02/law-26.1.2025-compressed.pdf',
     verificationStatus: 'illustrative_isolated_branch',
   },
   lawNo1Of2014RetirementEligibility: {
@@ -73,7 +73,7 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
 export const ACTIVE_CONTRIBUTION_RULES: ContributionRuleSet = {
   ruleId: 'JO-SSC-OADD-ILLUSTRATIVE-2014',
   versionLabel: 'OADD-Branch-Isolated-v1',
-  effectiveDate: null, // Exact active schedule effective date pending official gazette verification
+  effectiveDate: '2014-01-29', // Social Security Law No. 1 of 2014; Article 59, as amended
   currency: 'JOD',
   branchScope: {
     ar: 'تأمين الشيخوخة والعجز والوفاة فقط (حساب توضيحي معزول — لا يمثل مجموع كافة فروع الضمان)',
@@ -82,14 +82,14 @@ export const ACTIVE_CONTRIBUTION_RULES: ContributionRuleSet = {
   mandatoryEmployeeOldAgeDisabilityDeathRate: 0.065, // 6.5% (OADD branch only)
   mandatoryEmployerOldAgeDisabilityDeathRate: 0.11, // 11.0% (OADD branch only)
   voluntarySubscriberOldAgeDisabilityDeathRate: 0.175, // 17.5% (OADD branch only)
-  statutoryMinimumWageJOD: null, // Explicitly unverified — never fabricate
-  statutoryWageCeilingJOD: null, // Explicitly unverified — never fabricate
-  largeWageNoticeThresholdJOD: 3000, // Non-statutory UI advisory trigger only (NOT a legal limit)
-  largeWageNoticeIsStatutoryLimit: false,
+  statutoryMinimumWageJOD: 290, // General Labor Law minimum wage through 2027-12-31; applicability depends on coverage category
+  statutoryWageCeilingJOD: 3733, // General 2026 SSC ceiling; statutory grandfathered exceptions may apply
+  largeWageNoticeThresholdJOD: 3733, // Advisory at the general 2026 ceiling; does not cap input because exceptions may apply
+  largeWageNoticeIsStatutoryLimit: true,
   otherBranchesIncluded: false,
   excludedBranchesNote: {
-    ar: 'ملاحظة قانونية: لا تشمل هذه النسب فروع التأمين الأخرى (مثل إصابات العمل، الأمومة، أو التعطل عن العمل) التي تخضع لنسب إضافية وأحكام منفصلة حسب التشريعات النافذة.',
-    en: 'Legal Scope Note: These rates exclude other social security branches (such as Work Injuries, Maternity, and Unemployment Insurance), which carry separate statutory rates and rules.',
+    ar: 'الحساب هنا يقتصر على فرع الشيخوخة والعجز والوفاة. في الاشتراك الإلزامي بالقطاع الخاص تضاف عادةً: إصابات العمل 2% على المنشأة (وقد ترتفع وفق درجة مخاطر المنشأة)، والأمومة 0.75% على المنشأة، والتعطل 0.5% على المنشأة و1% على المؤمن عليه. توجد استثناءات لبعض الفئات والقطاعات.',
+    en: 'This calculation covers only Old-Age, Disability & Death. For typical mandatory private-sector coverage, additional rates generally include Work Injury 2% paid by the firm (may increase based on risk), Maternity 0.75% paid by the firm, and Unemployment 0.5% paid by the firm plus 1% by the insured. Category and sector exceptions apply.',
   },
   sourceReference: OFFICIAL_LEGAL_SOURCES.lawNo1Of2014Branches,
 };

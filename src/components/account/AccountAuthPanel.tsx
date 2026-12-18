@@ -1,0 +1,181 @@
+import { FormEvent, useEffect, useState } from 'react';
+import { Session } from '@supabase/supabase-js';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { useLanguage } from '../context/LanguageContext';
+
+type AuthMode = 'signin' | 'signup';
+
+export function AccountAuthPanel() {
+  const { language } = useLanguage();
+  const isAr = language === 'ar';
+  const [mode, setMode] = useState<AuthMode>('signin');
+  const [session, setSession] = useState<Session | null>(null);
+  const [displayName, setDisplayName] = useState('');
+  const [role, setRole] = useState<'employee' | 'retiree' | 'voluntary_subscriber'>('employee');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  const saveProfile = async (userId: string, name?: string | null, userRole?: string | null) => {
+    if (!supabase) return;
+    const validRole = userRole === 'employee' || userRole === 'retiree' || userRole === 'voluntary_subscriber'
+      ? userRole : role;
+    await supabase.from('profiles').upsert({
+      id: userId,
+      display_name: name || displayName || null,
+      user_role: validRole,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'id' });
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError('');
+    setMessage('');
+    if (!supabase) return;
+    if (password.length < 8) {
+      setError(isAr ? 'كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.' : 'Password must be at least 8 characters.');
+      return;
+    }
+    setBusy(true);
+    try {
+      if (mode === 'signup') {
+        const { data, error: authError } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { data: { display_name: displayName.trim(), user_role: role } },
+        });
+        if (authError) throw authError;
+        if (data.user && data.session) await saveProfile(data.user.id, displayName.trim(), role);
+        setMessage(isAr
+          ? 'تم إنشاء الطلب. افحص بريدك الإلكتروني واضغط رابط التأكيد، ثم ارجع لتسجيل الدخول.'
+          : 'Sign-up started. Check your email and confirm the address, then return to sign in.');
+      } else {
+        const { data, error: authError } = await supabase.auth.signInWithPassword({
+          email: email.trim(), password,
+        });
+        if (authError) throw authError;
+        if (data.user) await saveProfile(data.user.id, data.user.user_metadata?.display_name, data.user.user_metadata?.user_role);
+        setMessage(isAr ? 'تم تسجيل الدخول بنجاح.' : 'You are signed in.');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : (isAr ? 'تعذّر إكمال العملية.' : 'Could not complete the request.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleGoogle = async () => {
+    if (!supabase) return;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    const { error: authError } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin },
+    });
+    if (authError) {
+      setError(authError.message);
+      setBusy(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    if (!supabase) return;
+    setBusy(true);
+    const { error: authError } = await supabase.auth.signOut();
+    setBusy(false);
+    if (authError) setError(authError.message);
+    else setMessage(isAr ? 'تم تسجيل الخروج.' : 'You have signed out.');
+  };
+
+  const fieldClass = 'mt-1 w-full rounded-xl border border-[#CBD6E2] bg-white px-3 py-2.5 text-sm text-[#172B3A] outline-none focus:border-[#168BC5] focus:ring-2 focus:ring-[#168BC5]/15';
+
+  return (
+    <section className="mb-8 rounded-2xl border border-[#DCE4EC] bg-white p-5 shadow-sm sm:p-7" aria-labelledby="account-auth-title">
+      <div className="max-w-2xl">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">SOCIVA · Secure account</p>
+        <h2 id="account-auth-title" className="mt-2 text-xl font-bold text-[#10243A]">
+          {isAr ? 'حسابك في SOCIVA' : 'Your SOCIVA account'}
+        </h2>
+        {!isSupabaseConfigured ? (
+          <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+            {isAr
+              ? 'إعداد الاتصال لم يكتمل بعد. أضيفي VITE_SUPABASE_URL وVITE_SUPABASE_ANON_KEY إلى متغيرات البيئة في بيئة تشغيل الموقع.'
+              : 'Connection is not configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to the app environment.'}
+          </p>
+        ) : session ? (
+          <div className="mt-4">
+            <p className="text-sm text-[#40566A]">{isAr ? 'تم تسجيل الدخول باستخدام:' : 'Signed in as:'} <strong>{session.user.email}</strong></p>
+            <button type="button" onClick={handleSignOut} disabled={busy} className="mt-4 rounded-xl border border-[#CBD6E2] px-4 py-2 text-sm font-semibold text-[#10243A] hover:bg-[#F4F7FA] disabled:opacity-50">
+              {busy ? (isAr ? 'جارٍ التنفيذ...' : 'Working...') : (isAr ? 'تسجيل الخروج' : 'Sign out')}
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label={isAr ? 'نوع العملية' : 'Account action'}>
+              <button type="button" onClick={() => { setMode('signin'); setError(''); setMessage(''); }} className={`rounded-xl px-4 py-2 text-sm font-semibold ${mode === 'signin' ? 'bg-[#10243A] text-white' : 'bg-[#F1F5F8] text-[#40566A]'}`}>
+                {isAr ? 'تسجيل الدخول' : 'Sign in'}
+              </button>
+              <button type="button" onClick={() => { setMode('signup'); setError(''); setMessage(''); }} className={`rounded-xl px-4 py-2 text-sm font-semibold ${mode === 'signup' ? 'bg-[#10243A] text-white' : 'bg-[#F1F5F8] text-[#40566A]'}`}>
+                {isAr ? 'إنشاء حساب' : 'Create account'}
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} className="mt-4 grid gap-3 sm:grid-cols-2">
+              {mode === 'signup' && (
+                <>
+                  <label className="text-sm font-medium text-[#40566A] sm:col-span-2">
+                    {isAr ? 'الاسم' : 'Name'}
+                    <input className={fieldClass} value={displayName} onChange={(e) => setDisplayName(e.target.value)} autoComplete="name" required />
+                  </label>
+                  <label className="text-sm font-medium text-[#40566A] sm:col-span-2">
+                    {isAr ? 'صفة الاشتراك' : 'Membership type'}
+                    <select className={fieldClass} value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
+                      <option value="employee">{isAr ? 'موظف' : 'Employee'}</option>
+                      <option value="voluntary_subscriber">{isAr ? 'مشترك اختيارياً' : 'Voluntary subscriber'}</option>
+                      <option value="retiree">{isAr ? 'متقاعد' : 'Retiree'}</option>
+                    </select>
+                  </label>
+                </>
+              )}
+              <label className="text-sm font-medium text-[#40566A] sm:col-span-2">
+                {isAr ? 'البريد الإلكتروني' : 'Email'}
+                <input className={fieldClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+              </label>
+              <label className="text-sm font-medium text-[#40566A] sm:col-span-2">
+                {isAr ? 'كلمة المرور (8 أحرف على الأقل)' : 'Password (at least 8 characters)'}
+                <input className={fieldClass} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={8} required />
+              </label>
+              <button type="submit" disabled={busy} className="rounded-xl bg-[#168BC5] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#1176A8] disabled:opacity-50 sm:col-span-2">
+                {busy ? (isAr ? 'جارٍ التنفيذ...' : 'Working...') : mode === 'signup' ? (isAr ? 'إنشاء الحساب بالبريد' : 'Create account with email') : (isAr ? 'دخول بالبريد' : 'Sign in with email')}
+              </button>
+            </form>
+            <div className="my-4 flex items-center gap-3 text-xs text-[#718296]"><span className="h-px flex-1 bg-[#E2E8F0]" />{isAr ? 'أو' : 'OR'}<span className="h-px flex-1 bg-[#E2E8F0]" /></div>
+            <button type="button" onClick={handleGoogle} disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#CBD6E2] bg-white px-4 py-3 text-sm font-semibold text-[#172B3A] hover:bg-[#F7FAFC] disabled:opacity-50">
+              <span aria-hidden="true" className="font-bold text-base">G</span>
+              {isAr ? 'المتابعة باستخدام Google' : 'Continue with Google'}
+            </button>
+          </>
+        )}
+        {message && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
+        {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        <p className="mt-4 text-xs leading-6 text-[#718296]">
+          {isAr
+            ? 'لا تدخلي الرقم الوطني أو كلمة مرور الضمان الاجتماعي. SOCIVA مشروع مستقل ولا يتصل بسجلات المؤسسة الرسمية.'
+            : 'Do not enter your national ID or Social Security portal password. SOCIVA is independent and does not connect to official SSC records.'}
+        </p>
+      </div>
+    </section>
+  );
+}

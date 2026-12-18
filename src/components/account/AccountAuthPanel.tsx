@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { Session } from '@supabase/supabase-js';
-import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import type { Session } from '@supabase/supabase-js';
+import { initializeSupabase } from '../../lib/supabase';
 import { useLanguage } from '../../context/LanguageContext';
 
 type AuthMode = 'signin' | 'signup';
@@ -10,6 +10,8 @@ export function AccountAuthPanel() {
   const isAr = language === 'ar';
   const [mode, setMode] = useState<AuthMode>('signin');
   const [session, setSession] = useState<Session | null>(null);
+  const [client, setClient] = useState<Awaited<ReturnType<typeof initializeSupabase>>>(null);
+  const [configLoaded, setConfigLoaded] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [role, setRole] = useState<'employee' | 'retiree' | 'voluntary_subscriber'>('employee');
   const [email, setEmail] = useState('');
@@ -19,19 +21,35 @@ export function AccountAuthPanel() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+
+    initializeSupabase().then((configuredClient) => {
+      if (!active) return;
+      setClient(configuredClient);
+      setConfigLoaded(true);
+      if (!configuredClient) return;
+
+      configuredClient.auth.getSession().then(({ data }) => {
+        if (active) setSession(data.session);
+      });
+      const { data: listener } = configuredClient.auth.onAuthStateChange((_event, nextSession) => {
+        if (active) setSession(nextSession);
+      });
+      unsubscribe = () => listener.subscription.unsubscribe();
     });
-    return () => listener.subscription.unsubscribe();
+
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, []);
 
   const saveProfile = async (userId: string, name?: string | null, userRole?: string | null) => {
-    if (!supabase) return;
+    if (!client) return;
     const validRole = userRole === 'employee' || userRole === 'retiree' || userRole === 'voluntary_subscriber'
       ? userRole : role;
-    await supabase.from('profiles').upsert({
+    await client.from('profiles').upsert({
       id: userId,
       display_name: name || displayName || null,
       user_role: validRole,
@@ -109,7 +127,9 @@ export function AccountAuthPanel() {
         <h2 id="account-auth-title" className="mt-2 text-xl font-bold text-[#10243A]">
           {isAr ? 'حسابك في SOCIVA' : 'Your SOCIVA account'}
         </h2>
-        {!isSupabaseConfigured ? (
+        {!configLoaded ? (
+          <p className="mt-3 text-sm text-[#718296]">{isAr ? 'جارٍ تجهيز الاتصال...' : 'Loading secure connection...'}</p>
+        ) : !client ? (
           <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
             {isAr
               ? 'إعداد الاتصال لم يكتمل بعد. أضيفي VITE_SUPABASE_URL وVITE_SUPABASE_ANON_KEY إلى متغيرات البيئة في بيئة تشغيل الموقع.'

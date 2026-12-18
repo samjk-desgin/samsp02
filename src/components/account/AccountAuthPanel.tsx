@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Session } from '@supabase/supabase-js';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { useLanguage } from '../context/LanguageContext';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { useLanguage } from '../../context/LanguageContext';
 
 type AuthMode = 'signin' | 'signup';
 

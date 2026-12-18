@@ -10,6 +10,7 @@ import { HomePage } from './pages/HomePage';
 import { KaviqBrandPage } from './pages/KaviqBrandPage';
 import { PlannerPage } from './pages/PlannerPage';
 import { AccountPage } from './pages/AccountPage';
+import { AccountAuthPanel } from './components/account/AccountAuthPanel';
 import { MembershipType, PageId } from './types/socialSecurity';
 
 const VALID_PAGES: PageId[] = [
@@ -149,10 +150,13 @@ function AppShell() {
         )}
         {currentPage === 'about' && <AboutPage />}
         {currentPage === 'account' && (
+          <>
+          <AccountAuthPanel />
           <AccountPage
             onNavigate={handleNavigate}
             onOpenCalculatorWith={handleOpenCalculatorWith}
           />
+          </>
         )}
       </main>
 

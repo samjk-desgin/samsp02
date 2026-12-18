@@ -61,7 +61,7 @@ export function AccountAuthPanel() {
     event.preventDefault();
     setError('');
     setMessage('');
-    if (!supabase) return;
+    if (!client) return;
     if (password.length < 8) {
       setError(isAr ? 'كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.' : 'Password must be at least 8 characters.');
       return;
@@ -69,7 +69,7 @@ export function AccountAuthPanel() {
     setBusy(true);
     try {
       if (mode === 'signup') {
-        const { data, error: authError } = await supabase.auth.signUp({
+        const { data, error: authError } = await client.auth.signUp({
           email: email.trim(),
           password,
           options: { data: { display_name: displayName.trim(), user_role: role } },
@@ -80,7 +80,7 @@ export function AccountAuthPanel() {
           ? 'تم إنشاء الطلب. افحص بريدك الإلكتروني واضغط رابط التأكيد، ثم ارجع لتسجيل الدخول.'
           : 'Sign-up started. Check your email and confirm the address, then return to sign in.');
       } else {
-        const { data, error: authError } = await supabase.auth.signInWithPassword({
+        const { data, error: authError } = await client.auth.signInWithPassword({
           email: email.trim(), password,
         });
         if (authError) throw authError;
@@ -95,11 +95,11 @@ export function AccountAuthPanel() {
   };
 
   const handleGoogle = async () => {
-    if (!supabase) return;
+    if (!client) return;
     setBusy(true);
     setError('');
     setMessage('');
-    const { error: authError } = await supabase.auth.signInWithOAuth({
+    const { error: authError } = await client.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: window.location.origin },
     });
@@ -110,9 +110,9 @@ export function AccountAuthPanel() {
   };
 
   const handleSignOut = async () => {
-    if (!supabase) return;
+    if (!client) return;
     setBusy(true);
-    const { error: authError } = await supabase.auth.signOut();
+    const { error: authError } = await client.auth.signOut();
     setBusy(false);
     if (authError) setError(authError.message);
     else setMessage(isAr ? 'تم تسجيل الخروج.' : 'You have signed out.');

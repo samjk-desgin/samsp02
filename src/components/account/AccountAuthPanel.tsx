@@ -122,21 +122,16 @@ export function AccountAuthPanel() {
     if (forgotPassword) {
       setBusy(true);
       try {
-        try { window.localStorage.setItem('sociva_password_recovery_pending', '1'); } catch { /* URL recovery markers remain available if storage is blocked. */ }
-        const { error: resetError } = await client.auth.resetPasswordForEmail(email.trim(), {
-          // Use the exact app origin already accepted by Supabase's redirect allow list.
-          // The pending marker preserves the recovery route without adding query parameters.
-          redirectTo: window.location.origin,
-        });
-        if (resetError) {
-          try { window.localStorage.removeItem('sociva_password_recovery_pending'); } catch { /* Ignore storage cleanup errors. */ }
-          throw resetError;
-        }
-        setMessage(isAr
-          ? 'أرسلنا رابط استعادة إلى بريدك الإلكتروني. افتحيه للعودة إلى SOCIVA ثم عيّني كلمة مرور جديدة.'
-          : 'A password reset link has been sent. Open it to return to SOCIVA and set a new password.');
+        const { error: resetError } = await client.auth.resetPasswordForEmail(email.trim());
+        if (resetError) throw resetError;
+        setRecoveryToken('');
+        setNewPassword('');
+        setRecoveryMode(false);
+        setRecoveryOtpMode(true);
         setForgotPassword(false);
-        setRecoveryOtpMode(false);
+        setMessage(isAr
+          ? 'أرسلنا رمز استعادة إلى بريدك الإلكتروني. أدخلي الرمز هنا مع كلمة المرور الجديدة. إذا لم يظهر الرمز، افحصي الرسائل غير المرغوب فيها.'
+          : 'A recovery code has been sent to your email. Enter it here with your new password. Check spam if you do not see it.');
       } catch (err) {
         setError(err instanceof Error ? err.message : (isAr ? 'تعذّر إرسال رابط الاستعادة.' : 'Could not send the reset link.'));
       } finally {
@@ -340,7 +335,7 @@ export function AccountAuthPanel() {
                 <input className={fieldClass} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={8} required />
               </label>}
               <button type="submit" disabled={busy} className="rounded-xl bg-[#168BC5] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#1176A8] disabled:opacity-50 sm:col-span-2">
-                {busy ? (isAr ? 'جارٍ التنفيذ...' : 'Working...') : forgotPassword ? (isAr ? 'إرسال رابط الاستعادة' : 'Send reset link') : mode === 'signup' ? (isAr ? 'إنشاء الحساب بالبريد' : 'Create account with email') : (isAr ? 'دخول بالبريد' : 'Sign in with email')}
+                {busy ? (isAr ? 'جارٍ التنفيذ...' : 'Working...') : forgotPassword ? (isAr ? 'إرسال رمز الاستعادة' : 'Send recovery code') : mode === 'signup' ? (isAr ? 'إنشاء الحساب بالبريد' : 'Create account with email') : (isAr ? 'دخول بالبريد' : 'Sign in with email')}
               </button>
             </form>
             {mode === 'signin' && !forgotPassword && <button type="button" onClick={() => { setForgotPassword(true); setError(''); setMessage(''); }} className="mt-3 text-sm font-semibold text-[#168BC5] hover:underline">{isAr ? 'نسيت كلمة المرور؟' : 'Forgot password?'}</button>}

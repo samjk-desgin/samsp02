@@ -135,8 +135,12 @@ export function PlannerPage() {
           scenarioB: item.payload.scenarioB,
           scenarioC: item.payload.scenarioC ?? null,
         })).filter(isSavedPlannerComparison).slice(0, MAX_SAVED_PLANNER_COMPARISONS);
-        setSavedComparisons(cloudItems);
-        setSavedNotice(language === 'ar' ? 'تُحفظ المقارنات في حسابك ويمكن الوصول إليها من أجهزتك.' : 'Comparisons are saved to your account and available across your devices.');
+        if (cloudItems.length > 0) {
+          setSavedComparisons((current) => [...cloudItems, ...current.filter((local) => !cloudItems.some((cloud) => cloud.id === local.id))].slice(0, MAX_SAVED_PLANNER_COMPARISONS));
+          setSavedNotice(language === 'ar' ? 'تُحفظ المقارنات الجديدة في حسابك؛ وأي مقارنات قديمة محلية تبقى على هذا الجهاز.' : 'New comparisons save to your account; older local comparisons remain on this device.');
+        } else {
+          setSavedNotice(language === 'ar' ? 'لا توجد مقارنات في الحساب بعد؛ لم نحذف أي مقارنات محلية.' : 'No account comparisons yet; existing local comparisons were kept.');
+        }
       })
       .catch(() => {
         if (active) setSavedNotice(language === 'ar' ? 'تعذّر تحميل المقارنات السحابية؛ تُعرض النسخة المحلية على هذا الجهاز.' : 'Cloud comparisons could not be loaded; showing this device’s local copy.');

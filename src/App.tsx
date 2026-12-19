@@ -32,10 +32,19 @@ function getNormalizedHash(): string {
     .toLowerCase();
 }
 
+function hasPendingPasswordRecovery(): boolean {
+  try {
+    return window.localStorage.getItem('sociva_password_recovery_pending') === '1';
+  } catch {
+    return false;
+  }
+}
+
 function isPasswordRecoveryRedirect(): boolean {
   const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
   const searchParams = new URLSearchParams(window.location.search);
-  return searchParams.get('sociva_recovery') === '1'
+  return hasPendingPasswordRecovery()
+    || searchParams.get('sociva_recovery') === '1'
     || hashParams.get('type') === 'recovery'
     || searchParams.get('type') === 'recovery'
     // Supabase PKCE redirects can return a one-time code instead of type=recovery.

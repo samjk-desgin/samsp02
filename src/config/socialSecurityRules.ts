@@ -40,11 +40,11 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'Jordanian Social Security Law No. (1) of 2014 & Amendments — Retirement Provisions',
     },
     articleOrSection: {
-      ar: 'شروط استحقاق تقاعد الشيخوخة والتقاعد المبكر والمواد الانتقالية (قيد التحقق القانوني)',
-      en: 'Old-Age, Early Retirement & Transitional Entitlement Provisions (Pending legal verification)',
+      ar: 'المادة 62: تقاعد الشيخوخة الاعتيادي عند إكمال 60 سنة للذكر و55 سنة للأنثى، مع 180 اشتراكاً مدفوعاً منها 84 اشتراكاً عن خدمة فعلية. تبقى شروط التقاعد المبكر والمهن الخطرة والأحكام الانتقالية بحاجة إلى تحقق منفصل.',
+      en: 'Article 62: standard old-age pension at age 60 for men and 55 for women, with 180 paid contributions including 84 actual-service contributions. Early-retirement, hazardous-work and transitional provisions require separate verification.',
     },
     effectiveDate: null,
-    url: null,
+    url: 'https://www.ssc.gov.jo/wp-content/uploads/2025/02/law-26.1.2025-compressed.pdf',
     verificationStatus: 'pending_legal_verification',
   },
   wageLimitsSchedule: {
@@ -119,8 +119,8 @@ export const ELIGIBILITY_RULE_DEFINITIONS: EligibilityRuleDefinition[] = [
       en: 'Statutory Age Threshold & Gender-Specific Track',
     },
     description: {
-      ar: 'يعتمد تقييم استحقاق التقاعد على العمر الفعلي عند التقديم مع فوارق تشريعية في السن القانوني بين الذكور والإناث، وتخضع العتبات الدقيقة وتاريخ بدء الاشتراك للتحقق القانوني من النصوص السارية.',
-      en: 'Retirement eligibility evaluates actual age with gender-specific statutory tracks; exact applicable age thresholds and minimum insurable age limits are pending legal verification against active legislation.',
+      ar: 'لتقاعد الشيخوخة الاعتيادي، تحدد المادة 62 السن بـ60 سنة للذكر و55 سنة للأنثى. قد تختلف شروط التقاعد المبكر والمهن الخطرة والأحكام الانتقالية، لذلك يبقى التقييم الفردي بحاجة إلى مطابقة السجل والنصوص المنطبقة.',
+      en: 'For standard old-age pension, Article 62 sets age 60 for men and 55 for women. Early-retirement, hazardous-work and transitional routes may differ, so individual assessment still requires matching the applicable record and provisions.',
     },
     verificationStatus: 'pending_legal_verification',
     sourceReference: OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,
@@ -132,8 +132,8 @@ export const ELIGIBILITY_RULE_DEFINITIONS: EligibilityRuleDefinition[] = [
       en: 'Minimum Required Monthly Contributions',
     },
     description: {
-      ar: 'يتطلب استحقاق الراتب التقاعدي استيفاء الحد الأدنى من الاشتراكات الشهرية، وتختلف المدة المطلوبة بين تقاعد الشيخوخة والتقاعد المبكر والمهن الخطرة أو العجز، وهي قيد التحقق القانوني.',
-      en: 'Pension entitlement requires accumulating a statutory minimum number of monthly contributions, varying across old-age, early retirement, hazardous work, and disability (pending legal verification).',
+      ar: 'تشترط المادة 62 لتقاعد الشيخوخة الاعتيادي 180 اشتراكاً مدفوعاً على الأقل، منها 84 اشتراكاً عن خدمة فعلية. تختلف مسارات التقاعد الأخرى وتحتاج إلى تحقق مستقل.',
+      en: 'Article 62 requires at least 180 paid contributions for standard old-age pension, including 84 actual-service contributions. Other retirement routes require separate verification.',
     },
     verificationStatus: 'pending_legal_verification',
     sourceReference: OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,

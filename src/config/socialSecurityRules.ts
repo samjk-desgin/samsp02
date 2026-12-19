@@ -57,7 +57,7 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       ar: 'الحد الأدنى العام للأجور 290 ديناراً من 1/1/2025 إلى 31/12/2027 وفق قرار وزارة العمل؛ وسقف الأجر الخاضع لاشتراكات الضمان لعام 2026 هو 3,733 ديناراً وفق إعلان المؤسسة المنشور عبر بترا. قد تنطبق استثناءات على فئات محددة، ومنها بعض حالات الشمول قبل 1/5/2010؛ لا يُعامل الرقمان كحدين شاملين لكل حالة.',
       en: 'General minimum wage: JOD 290 from 2025-01-01 through 2027-12-31 under the Ministry of Labour decision; 2026 insurable-wage ceiling: JOD 3,733 per the Corporation announcement carried by Petra. Category-specific exceptions may apply, including certain pre-2010 coverage cases; neither figure should be treated as universal for every insured person.',
     },
-    effectiveDate: '2026-01-01',
+    effectiveDate: null,
     url: 'https://petra.gov.jo/ar/news/الضمان-3733-ديناراً-الحد-الأعلى-للأجر-المشمول-بأحكام-القانون',
     verificationStatus: 'pending_legal_verification',
   },

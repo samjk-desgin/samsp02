@@ -143,7 +143,7 @@ export const enDictionary: TranslationDictionary = {
     wageInputLabel: 'Monthly Insured Wage (JOD)',
     wageInputPlaceholder: 'e.g., 850',
     wageInputHelp:
-      'Enter the monthly salary subject to social security deductions (statutory minimum and ceiling schedules are pending verification). Results update automatically.',
+      'Enter the monthly wage subject to deductions. The general minimum wage is JOD 290 through 2027 and the general 2026 ceiling is JOD 3,733, subject to category exceptions. The calculator does not automatically enforce these limits; review the legal notices.',
     defaultWageNotice:
       'The displayed amount is a sample value for demonstration. Enter your monthly wage to calculate illustrative contributions.',
     samplePresetsLabel: 'Sample test values:',

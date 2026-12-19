@@ -215,10 +215,15 @@ export function CalculatorPage({
       `${isArabic ? 'قيمة حصة المشترك شهرياً' : 'Insured person monthly share'}: ${formatAmount(calculationResult.monthlyEmployeeContributionJOD)} ${t.meta.currencyCode}`,
       `${isArabic ? 'حصة صاحب العمل شهرياً' : 'Employer monthly share'}: ${formatAmount(calculationResult.monthlyEmployerContributionJOD)} ${t.meta.currencyCode}`,
       `${isArabic ? 'الإجمالي الشهري' : 'Monthly total'}: ${formatAmount(calculationResult.monthlyTotalContributionJOD)} ${t.meta.currencyCode}`,
-      `${isArabic ? 'الإجمالي السنوي' : 'Annual total'}: ${formatAmount(calculationResult.annualTotalContributionJOD)} ${t.meta.currencyCode}`,
-      isArabic
-        ? 'تنبيه: هذا احتساب توضيحي لفرع الشيخوخة والعجز والوفاة فقط، ولا يمثل إجمالي اقتطاعات الضمان أو بياناً رسمياً.'
-        : 'Notice: This is an illustrative calculation for the Old-Age, Disability and Death branch only. It is not total SSC deductions or an official statement.',
+      `${isArabic ? 'إجمالي فرع الشيخوخة والعجز والوفاة سنوياً' : 'Annual OADD branch total'}: ${formatAmount(calculationResult.annualTotalContributionJOD)} ${t.meta.currencyCode}`,
+      ...(isMandatory ? [
+        `${isArabic ? 'إجمالي حصة الموظف لجميع الفروع شهرياً' : 'All-branch employee monthly share'}: ${formatAmount(fullEmployeeMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployeeRate)})`,
+        `${isArabic ? 'إجمالي حصة صاحب العمل لجميع الفروع شهرياً' : 'All-branch employer monthly share'}: ${formatAmount(fullEmployerMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployerRate)})`,
+        `${isArabic ? 'إجمالي الاشتراك لجميع الفروع شهرياً' : 'All-branch monthly contribution total'}: ${formatAmount(fullTotalMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployeeRate + fullEmployerRate)})`,
+        isArabic ? 'تنبيه: إجمالي الفروع اعتيادي للقطاع الخاص، وتطبق استثناءات بحسب الفئة ودرجة مخاطر المنشأة.' : 'Notice: This is the standard private-sector branch total; category and establishment-risk exceptions apply.',
+      ] : [
+        isArabic ? 'تنبيه: الاشتراك الاختياري هنا لفرع الشيخوخة والعجز والوفاة فقط بنسبة 17.5%.' : 'Notice: Voluntary coverage here is OADD-only at 17.5%.',
+      ]),
       'SOCIVA — Independent guidance platform',
     ].join('\n');
     try {

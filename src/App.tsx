@@ -32,6 +32,12 @@ function getNormalizedHash(): string {
     .toLowerCase();
 }
 
+function isPasswordRecoveryRedirect(): boolean {
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const searchParams = new URLSearchParams(window.location.search);
+  return hashParams.get('type') === 'recovery' || searchParams.get('type') === 'recovery';
+}
+
 function isKaviqBrandRoute(): boolean {
   const hash = getNormalizedHash();
   const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
@@ -39,6 +45,7 @@ function isKaviqBrandRoute(): boolean {
 }
 
 function getInitialPage(): PageId {
+  if (isPasswordRecoveryRedirect()) return 'account';
   const hash = getNormalizedHash() as PageId;
   return VALID_PAGES.includes(hash) ? hash : 'home';
 }
@@ -59,6 +66,10 @@ function AppShell() {
         return;
       }
       setShowKaviqBrand(false);
+      if (isPasswordRecoveryRedirect()) {
+        setCurrentPage('account');
+        return;
+      }
       const hash = getNormalizedHash() as PageId;
       if (VALID_PAGES.includes(hash)) {
         setCurrentPage(hash);

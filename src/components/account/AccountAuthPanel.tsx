@@ -31,8 +31,13 @@ export function AccountAuthPanel() {
 
     // Supabase recovery links return to the app with type=recovery in the URL hash.
     // Capture it before Supabase consumes/clears the hash during session detection.
-    const isRecoveryRedirect = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery'
-      || new URLSearchParams(window.location.search).get('type') === 'recovery';
+    const recoveryHashParams = new URLSearchParams(window.location.hash.slice(1));
+    const recoverySearchParams = new URLSearchParams(window.location.search);
+    const isRecoveryRedirect = recoveryHashParams.get('type') === 'recovery'
+      || recoverySearchParams.get('type') === 'recovery'
+      // PKCE recovery links may carry a one-time code instead of type=recovery.
+      || recoveryHashParams.has('code')
+      || recoverySearchParams.has('code');
 
     initializeSupabase().then((configuredClient) => {
       if (!active) return;

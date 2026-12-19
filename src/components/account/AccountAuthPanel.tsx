@@ -16,6 +16,9 @@ export function AccountAuthPanel() {
   const [role, setRole] = useState<'employee' | 'retiree' | 'voluntary_subscriber'>('employee');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [forgotPassword, setForgotPassword] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -33,8 +36,11 @@ export function AccountAuthPanel() {
       configuredClient.auth.getSession().then(({ data }) => {
         if (active) setSession(data.session);
       });
-      const { data: listener } = configuredClient.auth.onAuthStateChange((_event, nextSession) => {
-        if (active) setSession(nextSession);
+      const { data: listener } = configuredClient.auth.onAuthStateChange((event, nextSession) => {
+        if (active) {
+          setSession(nextSession);
+          if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
+        }
       });
       unsubscribe = () => listener.subscription.unsubscribe();
     });
@@ -62,6 +68,42 @@ export function AccountAuthPanel() {
     setError('');
     setMessage('');
     if (!client) return;
+    if (forgotPassword) {
+      setBusy(true);
+      try {
+        const { error: resetError } = await client.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: window.location.origin,
+        });
+        if (resetError) throw resetError;
+        setMessage(isAr ? 'أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.' : 'A password reset link has been sent to your email.');
+        setForgotPassword(false);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : (isAr ? 'تعذّر إرسال رابط الاستعادة.' : 'Could not send the reset link.'));
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    if (recoveryMode) {
+      if (newPassword.length < 8) {
+        setError(isAr ? 'كلمة المرور الجديدة يجب أن تتكون من 8 أحرف على الأقل.' : 'New password must be at least 8 characters.');
+        return;
+      }
+      setBusy(true);
+      try {
+        const { error: updateError } = await client.auth.updateUser({ password: newPassword });
+        if (updateError) throw updateError;
+        setRecoveryMode(false);
+        setNewPassword('');
+        setPassword('');
+        setMessage(isAr ? 'تم تغيير كلمة المرور بنجاح.' : 'Your password has been updated successfully.');
+      } catch (err) {
+        setError(err instanceof Error ? err.message : (isAr ? 'تعذّر تحديث كلمة المرور.' : 'Could not update the password.'));
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (password.length < 8) {
       setError(isAr ? 'كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.' : 'Password must be at least 8 characters.');
       return;
@@ -138,6 +180,16 @@ export function AccountAuthPanel() {
               ? 'إعداد الاتصال لم يكتمل بعد. أضيفي VITE_SUPABASE_URL وVITE_SUPABASE_ANON_KEY إلى متغيرات البيئة في بيئة تشغيل الموقع.'
               : 'Connection is not configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to the app environment.'}
           </p>
+        ) : recoveryMode ? (
+          <form onSubmit={handleSubmit} className="mt-4 grid gap-3">
+            <label className="text-sm font-medium text-[#40566A]">
+              {isAr ? 'كلمة المرور الجديدة (8 أحرف على الأقل)' : 'New password (at least 8 characters)'}
+              <input className={fieldClass} type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" minLength={8} required />
+            </label>
+            <button type="submit" disabled={busy} className="rounded-xl bg-[#168BC5] px-4 py-3 text-sm font-bold text-white disabled:opacity-50">
+              {busy ? (isAr ? 'جارٍ التنفيذ...' : 'Working...') : (isAr ? 'حفظ كلمة المرور الجديدة' : 'Save new password')}
+            </button>
+          </form>
         ) : session ? (
           <div className="mt-4">
             <p className="text-sm text-[#40566A]">{isAr ? 'تم تسجيل الدخول باستخدام:' : 'Signed in as:'} <strong>{session.user.email}</strong></p>
@@ -147,16 +199,16 @@ export function AccountAuthPanel() {
           </div>
         ) : (
           <>
-            <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label={isAr ? 'نوع العملية' : 'Account action'}>
+            {!forgotPassword && <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label={isAr ? 'نوع العملية' : 'Account action'}>
               <button type="button" onClick={() => { setMode('signin'); setError(''); setMessage(''); }} className={`rounded-xl px-4 py-2 text-sm font-semibold ${mode === 'signin' ? 'bg-[#10243A] text-white' : 'bg-[#F1F5F8] text-[#40566A]'}`}>
                 {isAr ? 'تسجيل الدخول' : 'Sign in'}
               </button>
               <button type="button" onClick={() => { setMode('signup'); setError(''); setMessage(''); }} className={`rounded-xl px-4 py-2 text-sm font-semibold ${mode === 'signup' ? 'bg-[#10243A] text-white' : 'bg-[#F1F5F8] text-[#40566A]'}`}>
                 {isAr ? 'إنشاء حساب' : 'Create account'}
               </button>
-            </div>
+            </div>}
             <form onSubmit={handleSubmit} className="mt-4 grid gap-3 sm:grid-cols-2">
-              {mode === 'signup' && (
+              {mode === 'signup' && !forgotPassword && (
                 <>
                   <label className="text-sm font-medium text-[#40566A] sm:col-span-2">
                     {isAr ? 'الاسم' : 'Name'}
@@ -176,19 +228,21 @@ export function AccountAuthPanel() {
                 {isAr ? 'البريد الإلكتروني' : 'Email'}
                 <input className={fieldClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
               </label>
-              <label className="text-sm font-medium text-[#40566A] sm:col-span-2">
+              {!forgotPassword && <label className="text-sm font-medium text-[#40566A] sm:col-span-2">
                 {isAr ? 'كلمة المرور (8 أحرف على الأقل)' : 'Password (at least 8 characters)'}
                 <input className={fieldClass} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={8} required />
-              </label>
+              </label>}
               <button type="submit" disabled={busy} className="rounded-xl bg-[#168BC5] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#1176A8] disabled:opacity-50 sm:col-span-2">
-                {busy ? (isAr ? 'جارٍ التنفيذ...' : 'Working...') : mode === 'signup' ? (isAr ? 'إنشاء الحساب بالبريد' : 'Create account with email') : (isAr ? 'دخول بالبريد' : 'Sign in with email')}
+                {busy ? (isAr ? 'جارٍ التنفيذ...' : 'Working...') : forgotPassword ? (isAr ? 'إرسال رابط الاستعادة' : 'Send reset link') : mode === 'signup' ? (isAr ? 'إنشاء الحساب بالبريد' : 'Create account with email') : (isAr ? 'دخول بالبريد' : 'Sign in with email')}
               </button>
             </form>
-            <div className="my-4 flex items-center gap-3 text-xs text-[#718296]"><span className="h-px flex-1 bg-[#E2E8F0]" />{isAr ? 'أو' : 'OR'}<span className="h-px flex-1 bg-[#E2E8F0]" /></div>
+            {mode === 'signin' && !forgotPassword && <button type="button" onClick={() => { setForgotPassword(true); setError(''); setMessage(''); }} className="mt-3 text-sm font-semibold text-[#168BC5] hover:underline">{isAr ? 'نسيت كلمة المرور؟' : 'Forgot password?'}</button>}
+            {forgotPassword && <button type="button" onClick={() => { setForgotPassword(false); setError(''); setMessage(''); }} className="mt-3 text-sm font-semibold text-[#168BC5] hover:underline">{isAr ? 'العودة لتسجيل الدخول' : 'Back to sign in'}</button>}
+            {!forgotPassword && <><div className="my-4 flex items-center gap-3 text-xs text-[#718296]"><span className="h-px flex-1 bg-[#E2E8F0]" />{isAr ? 'أو' : 'OR'}<span className="h-px flex-1 bg-[#E2E8F0]" /></div>
             <button type="button" onClick={handleGoogle} disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#CBD6E2] bg-white px-4 py-3 text-sm font-semibold text-[#172B3A] hover:bg-[#F7FAFC] disabled:opacity-50">
               <span aria-hidden="true" className="font-bold text-base">G</span>
               {isAr ? 'المتابعة باستخدام Google' : 'Continue with Google'}
-            </button>
+            </button></>}
           </>
         )}
         {message && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}

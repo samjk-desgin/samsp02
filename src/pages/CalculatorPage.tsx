@@ -118,10 +118,10 @@ export function CalculatorPage({
       monthlyTotalJOD: calculationResult.monthlyTotalContributionJOD,
       annualTotalJOD: calculationResult.annualTotalContributionJOD,
       ...(calculationResult.membershipType === MembershipType.MANDATORY_EMPLOYEE ? {
-        fullBranchEmployeeMonthlyJOD: roundToCurrency(calculationResult.monthlyInsuredWageJOD * 0.075),
-        fullBranchEmployerMonthlyJOD: roundToCurrency(calculationResult.monthlyInsuredWageJOD * 0.1425),
-        fullBranchTotalMonthlyJOD: roundToCurrency(calculationResult.monthlyInsuredWageJOD * 0.2175),
-        fullBranchTotalAnnualJOD: roundToCurrency(calculationResult.monthlyInsuredWageJOD * 0.2175 * 12),
+        fullBranchEmployeeMonthlyJOD: fullEmployeeMonthly,
+        fullBranchEmployerMonthlyJOD: fullEmployerMonthly,
+        fullBranchTotalMonthlyJOD: fullTotalMonthly,
+        fullBranchTotalAnnualJOD: roundToCurrency(fullTotalMonthly * 12),
       } : {}),
       savedAt: new Date().toISOString(),
     };

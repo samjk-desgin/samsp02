@@ -57,12 +57,13 @@ export function AccountAuthPanel() {
     if (!client) return;
     const validRole = userRole === 'employee' || userRole === 'retiree' || userRole === 'voluntary_subscriber'
       ? userRole : role;
-    await client.from('profiles').upsert({
+    const { error: profileError } = await client.from('profiles').upsert({
       id: userId,
       display_name: name || displayName || null,
       user_role: validRole,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'id' });
+    if (profileError) throw profileError;
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {

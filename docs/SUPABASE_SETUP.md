@@ -1,21 +1,31 @@
 # Supabase setup for SOCIVA
 
-This branch currently includes a local profile-role selector only. It is **not** a login system and does not create user accounts.
+SOCIVA uses Supabase Auth for account sessions and the database for selected account-saved workspace items. The site is an independent educational/planning tool, not an official SSC portal and does not access official member records or process official transactions.
 
-## Planned secure account architecture
+## Current account architecture
 
-1. Create a Supabase project owned by the project maintainer.
-2. Enable email/password authentication and email confirmation.
-3. Add the project URL and public anon/publishable key as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the deployment environment.
-4. Run `supabase/profiles.sql` in the Supabase SQL Editor. It creates the private profile table and the owner-scoped saved-items table.
-5. Integrate Supabase Auth and profile reads/writes using the authenticated client.
-6. Keep Row Level Security enabled. Never put a service-role key in browser code.
-7. Test signup, confirmation, login, logout, password reset, and cross-user data isolation before calling authentication complete.
+1. Enable email/password authentication and email confirmation in the Supabase project.
+2. Configure `VITE_SUPABASE_URL` and the public publishable/anon key as environment variables. Never expose a service-role key in browser code.
+3. Run `supabase/profiles.sql` in the Supabase SQL Editor. It creates the owner-scoped `profiles` and `saved_items` tables and their Row Level Security policies.
+4. The app uses Supabase Auth and the authenticated client. The saved-item helper obtains the current authenticated user and scopes reads, inserts, and deletes to that user. RLS independently enforces ownership.
+5. Test signup, email confirmation, login, logout, password recovery, and cross-user isolation before treating the account system as fully verified.
 
-## Profile data
+## What syncs to an account
 
-The profile schema stores only a display name and one of three service roles: employee, retiree, or voluntary subscriber. The `saved_items` table is prepared for contribution calculations, preliminary eligibility checks, and retirement scenarios. Every saved row is tied to `auth.users.id`; Row Level Security restricts select, insert, update, and delete to its owner. Payloads must be JSON objects no larger than 64 KiB. These tables are database groundwork only: the current app does not yet read or write cloud records. Do not save National IDs, government credentials, or official SSC account data.
+When a user is signed in:
+- Saved contribution-calculator results are written to `saved_items` as `contribution_calculation`.
+- Saved retirement-planner comparisons are written as `retirement_scenario`.
+- These tools load account-saved items and allow their owner to delete them.
+- If the user is signed out or cloud saving fails, the app clearly falls back to local browser storage and reports that status.
 
-## Current UI behavior
+The app does not currently sync wage history, checklist/reminder selections, or the selected service profile. Those remain local to the current browser/device. The account overview explicitly labels these as local data. The backup export covers local browser data; it does not include cloud-saved records.
 
-The Account page stores the selected role locally on the current device to tailor service links. This is a preference only, not identity verification, authentication, or cloud persistence.
+## Database and privacy
+
+The profile schema stores a display name and one of three service roles: employee, retiree, or voluntary subscriber. The `saved_items` table supports contribution calculations, preliminary eligibility checks, and retirement scenarios. Each saved row is tied to `auth.users.id`; Row Level Security restricts select, insert, update, and delete to its owner. Payloads must be JSON objects no larger than 64 KiB.
+
+Do not store National IDs, government credentials, authentication secrets, or official SSC account data. Never put a service-role key in frontend code.
+
+## Verification status
+
+GitHub Actions validates automated tests, TypeScript, and the production build. This does not prove that OAuth redirects, email recovery, live Supabase persistence, or cross-user isolation work in a deployed browser. Those require real signed-in end-to-end tests. Password recovery configuration and final legal verification remain separate outstanding tasks.

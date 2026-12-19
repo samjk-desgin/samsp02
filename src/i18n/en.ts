@@ -128,7 +128,7 @@ export const enDictionary: TranslationDictionary = {
     kicker: 'Service 01 · Contribution Calculator',
     title: 'Contribution Calculator',
     subtitle:
-      'Calculate monthly and annual contributions strictly for the Old-Age, Disability & Death (OADD) insurance branch based on monthly insured wage in Jordanian Dinars (JOD).',
+      'Calculate the standard mandatory private-sector contribution branches with separate employee and employer shares, or calculate voluntary coverage separately.',
     membershipLabel: 'Coverage Membership Type',
     membershipOptions: {
       [MembershipType.MANDATORY_EMPLOYEE]: {
@@ -165,18 +165,18 @@ export const enDictionary: TranslationDictionary = {
     largeWageAdvisoryTitle: 'High-Wage & Statutory Ceiling Advisory',
     largeWageAdvisoryBody:
       'Your entered wage exceeds the general 2026 insurable wage ceiling of JOD 3,733. Statutory exceptions may apply to some insured categories, so this calculator displays a notice but does not block the entered wage.',
-    isolatedScopeWarningTitle: 'Scope Notice: Old-Age, Disability & Death (OADD) Branch Only (Isolated Illustrative Calculation)',
+    isolatedScopeWarningTitle: 'OADD branch detail below; mandatory employees also see the full standard branch total',
     isolatedScopeWarningBody:
-      'These rates (6.5% employee, 11% employer, 17.5% voluntary) represent the isolated Old-Age, Disability, and Death branch only. They must not be interpreted as the total social security contribution across all branches (such as Work Injuries, Maternity, or Unemployment).',
+      'The first breakdown table shows the Old-Age, Disability & Death branch only. Mandatory employees also see the standard all-branch calculation below, including Work Injury, Maternity and Unemployment. Voluntary coverage remains a separate 17.5% OADD-only calculation.',
     saveResultLabel: 'Save result',
     savedResultsTitle: 'Your saved results on this device',
     savedResultsEmpty: 'No saved results yet.',
     savedOnDeviceNote: 'Save up to five recent results for later reference. They stay in this browser on this device, not in a personal account.',
     removeSavedResultLabel: 'Remove',
     resultsHeading: 'Illustrative Contribution Breakdown',
-    resultScopeNoticeTitle: 'Result Scope Reminder: Old-Age, Disability & Death (OADD) Branch Only',
+    resultScopeNoticeTitle: 'The following table shows the OADD branch only',
     resultScopeNoticeBody:
-      'These figures reflect the isolated OADD branch rates (6.5% / 11% / 17.5%) only. They do NOT represent total official Social Security deductions and exclude Work Injuries, Maternity, and Unemployment branches.',
+      'This table shows the OADD branch only. See the comprehensive calculator section below for the standard all-branch total for mandatory employees.',
     emptyStateTitle: 'Enter a monthly wage to view results',
     emptyStateBody: 'Select a membership type and enter a positive JOD wage amount to compute monthly and annual summaries.',
     enteredWageCardTitle: 'Entered Insured Wage',
@@ -221,7 +221,7 @@ export const enDictionary: TranslationDictionary = {
     ruleInspectorTitle: 'Sources & Calculation Methodology',
     methodologyNonOfficialNotice:
       'Illustrative Estimation Tool Only: This calculator does not represent an official Social Security total deduction and is not a substitute for official Social Security Corporation (SSC) records or formal determinations.',
-    methodologyVerifiedGroupTitle: 'Rates Used in the Illustrative Calculation — OADD Branch',
+    methodologyVerifiedGroupTitle: 'Reference contribution rates and insurance-branch breakdown',
     methodologyPendingGroupTitle: 'Additional Legal Information',
     ruleInspectorFields: {
       ruleId: 'Reference Rule ID',

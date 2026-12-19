@@ -10,7 +10,7 @@ import {
   Info,
   RotateCcw,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
 import { ACTIVE_CONTRIBUTION_RULES } from '../config/socialSecurityRules';
 import { useLanguage } from '../context/LanguageContext';
@@ -22,6 +22,7 @@ import {
   validateMonthlyWageInput,
 } from '../engine/calculations';
 import { MembershipType, PageId } from '../types/socialSecurity';
+import { createUserSavedItem, deleteUserSavedItem, loadUserSavedItems } from '../lib/savedItems';
 
 interface SavedContributionCalculation {
   id: string;
@@ -59,6 +60,7 @@ export function CalculatorPage({
     () => initialWage === '1000'
   );
   const [copyStatus, setCopyStatus] = useState<string>('');
+  const [savedNotice, setSavedNotice] = useState<string>('');
 
   const [savedCalculations, setSavedCalculations] = useState<SavedContributionCalculation[]>(() => {
     try {
@@ -82,7 +84,22 @@ export function CalculatorPage({
     }
   });
 
-  const saveCurrentCalculation = () => {
+  useEffect(() => {
+    let active = true;
+    loadUserSavedItems<Omit<SavedContributionCalculation, 'id'>>('contribution_calculation')
+      .then((items) => {
+        if (!active || items === null) return;
+        const cloudItems = items.map((item) => ({ id: item.id, ...item.payload, savedAt: item.payload.savedAt || item.created_at }));
+        setSavedCalculations(cloudItems.slice(0, MAX_SAVED_CALCULATIONS));
+        setSavedNotice(language === 'ar' ? 'نتائجك محفوظة في حسابك.' : 'Your results are saved to your account.');
+      })
+      .catch(() => {
+        if (active) setSavedNotice(language === 'ar' ? 'تعذّر تحميل النتائج السحابية؛ نعرض النسخة المحلية.' : 'Cloud results could not be loaded; showing the local copy.');
+      });
+    return () => { active = false; };
+  }, [language]);
+
+  const saveCurrentCalculation = async () => {
     if (!calculationResult) return;
     const saved: SavedContributionCalculation = {
       id: `${Date.now()}-${calculationResult.membershipType}-${calculationResult.monthlyInsuredWageJOD}`,
@@ -94,18 +111,38 @@ export function CalculatorPage({
       annualTotalJOD: calculationResult.annualTotalContributionJOD,
       savedAt: new Date().toISOString(),
     };
-    const next = [saved, ...savedCalculations.filter((item) =>
-      !(item.membershipType === saved.membershipType && item.wageJOD === saved.wageJOD)
-    )].slice(0, MAX_SAVED_CALCULATIONS);
-    setSavedCalculations(next);
     try {
-      window.localStorage.setItem(SAVED_CALCULATIONS_KEY, JSON.stringify(next));
+      const cloudId = await createUserSavedItem(
+        'contribution_calculation',
+        `${saved.membershipType} · ${saved.wageJOD} JOD`,
+        { ...saved, id: undefined }
+      );
+      if (cloudId) {
+        setSavedCalculations((current) => [
+          { ...saved, id: cloudId },
+          ...current.filter((item) => !(item.membershipType === saved.membershipType && item.wageJOD === saved.wageJOD)),
+        ].slice(0, MAX_SAVED_CALCULATIONS));
+        setSavedNotice(language === 'ar' ? 'تم حفظ النتيجة في حسابك.' : 'Result saved to your account.');
+        return;
+      }
+      const next = [saved, ...savedCalculations.filter((item) =>
+        !(item.membershipType === saved.membershipType && item.wageJOD === saved.wageJOD)
+      )].slice(0, MAX_SAVED_CALCULATIONS);
+      setSavedCalculations(next);
+      try { window.localStorage.setItem(SAVED_CALCULATIONS_KEY, JSON.stringify(next)); } catch { /* Keep the current session usable. */ }
+      setSavedNotice(language === 'ar' ? 'حُفظت النتيجة على هذا الجهاز فقط. سجّلي الدخول للحفظ في حسابك.' : 'Saved on this device only. Sign in to save to your account.');
     } catch {
-      // Keep the current session usable if browser storage is unavailable.
+      setSavedNotice(language === 'ar' ? 'تعذّر الحفظ في الحساب؛ لم نحذف بياناتك المحلية.' : 'Could not save to your account; your local data was kept.');
     }
   };
 
-  const removeSavedCalculation = (id: string) => {
+  const removeSavedCalculation = async (id: string) => {
+    if (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id)) {
+      try { await deleteUserSavedItem(id); }
+      catch { setSavedNotice(language === 'ar' ? 'تعذّر حذف النتيجة من الحساب.' : 'Could not delete the account result.'); return; }
+      setSavedCalculations((current) => current.filter((item) => item.id !== id));
+      return;
+    }
     const next = savedCalculations.filter((item) => item.id !== id);
     setSavedCalculations(next);
     try {
@@ -427,7 +464,7 @@ export function CalculatorPage({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-sm font-bold text-[#10243A]">{t.calculator.savedResultsTitle}</h2>
-                    <p className="mt-1 text-[11px] leading-5 text-[#718294]">{t.calculator.savedOnDeviceNote}</p>
+                    <p className="mt-1 text-[11px] leading-5 text-[#718294]">{savedNotice || t.calculator.savedOnDeviceNote}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button type="button" onClick={copyCalculationSummary} className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border border-[#CBD6E2] bg-white px-4 py-2 text-xs font-bold text-[#176B87] transition-colors hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">

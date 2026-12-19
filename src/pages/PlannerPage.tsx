@@ -241,7 +241,9 @@ export function PlannerPage() {
       persistSavedComparisons([saved, ...savedComparisons].slice(0, MAX_SAVED_PLANNER_COMPARISONS));
       setSavedNotice(language === 'ar' ? 'حُفظت المقارنة محلياً على هذا الجهاز. سجّلي الدخول للحفظ في حسابك.' : 'Saved locally on this device. Sign in to save to your account.');
     } catch {
-      setSavedNotice(language === 'ar' ? 'تعذّر الحفظ في الحساب. لم نحذف النسخة المحلية.' : 'Could not save to your account. Your local copy was kept.');
+      const saved: SavedPlannerComparison = { id: `${Date.now()}`, ...payload };
+      persistSavedComparisons([saved, ...savedComparisons].slice(0, MAX_SAVED_PLANNER_COMPARISONS));
+      setSavedNotice(language === 'ar' ? 'تعذّر الحفظ في الحساب؛ حُفظت المقارنة على هذا الجهاز.' : 'Account save failed; the comparison was saved on this device.');
     }
   };
 

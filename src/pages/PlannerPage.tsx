@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
 import { ACTIVE_CONTRIBUTION_RULES } from '../config/socialSecurityRules';
 import { useLanguage } from '../context/LanguageContext';
+import { createUserSavedItem, deleteUserSavedItem, loadUserSavedItems } from '../lib/savedItems';
 import { arDictionary } from '../i18n/ar';
 import { enDictionary } from '../i18n/en';
 import {
@@ -108,6 +109,7 @@ export function PlannerPage() {
     createDefaultScenario('B', t.planner.scenarioDefaults.nameB)
   );
   const [scenarioC, setScenarioC] = useState<RetirementScenarioInput | null>(null);
+  const [savedNotice, setSavedNotice] = useState('');
   const [savedComparisons, setSavedComparisons] = useState<SavedPlannerComparison[]>(() => {
     try {
       const raw = window.localStorage.getItem(SAVED_PLANNER_COMPARISONS_KEY);
@@ -120,6 +122,27 @@ export function PlannerPage() {
       return [];
     }
   });
+
+  useEffect(() => {
+    let active = true;
+    loadUserSavedItems<Omit<SavedPlannerComparison, 'id'>>('retirement_scenario')
+      .then((items) => {
+        if (!active || items === null) return;
+        const cloudItems = items.map((item) => ({
+          id: item.id,
+          savedAt: item.payload.savedAt || item.created_at,
+          scenarioA: item.payload.scenarioA,
+          scenarioB: item.payload.scenarioB,
+          scenarioC: item.payload.scenarioC ?? null,
+        })).filter(isSavedPlannerComparison).slice(0, MAX_SAVED_PLANNER_COMPARISONS);
+        setSavedComparisons(cloudItems);
+        setSavedNotice(language === 'ar' ? 'تُحفظ المقارنات في حسابك ويمكن الوصول إليها من أجهزتك.' : 'Comparisons are saved to your account and available across your devices.');
+      })
+      .catch(() => {
+        if (active) setSavedNotice(language === 'ar' ? 'تعذّر تحميل المقارنات السحابية؛ تُعرض النسخة المحلية على هذا الجهاز.' : 'Cloud comparisons could not be loaded; showing this device’s local copy.');
+      });
+    return () => { active = false; };
+  }, [language]);
 
   // Sync untouched default scenario names cleanly when toggling Arabic <-> English
   useEffect(() => {
@@ -191,15 +214,31 @@ export function PlannerPage() {
     }
   };
 
-  const handleSaveComparison = () => {
-    const saved: SavedPlannerComparison = {
-      id: `${Date.now()}`,
+  const handleSaveComparison = async () => {
+    const payload = {
       savedAt: new Date().toISOString(),
       scenarioA: { ...scenarioA },
       scenarioB: { ...scenarioB },
       scenarioC: scenarioC ? { ...scenarioC } : null,
     };
-    persistSavedComparisons([saved, ...savedComparisons].slice(0, MAX_SAVED_PLANNER_COMPARISONS));
+    try {
+      const cloudId = await createUserSavedItem(
+        'retirement_scenario',
+        `${scenarioA.name || 'A'} · ${scenarioB.name || 'B'}`,
+        payload
+      );
+      if (cloudId) {
+        const saved: SavedPlannerComparison = { id: cloudId, ...payload };
+        setSavedComparisons((current) => [saved, ...current].slice(0, MAX_SAVED_PLANNER_COMPARISONS));
+        setSavedNotice(language === 'ar' ? 'تم حفظ المقارنة في حسابك.' : 'Comparison saved to your account.');
+        return;
+      }
+      const saved: SavedPlannerComparison = { id: `${Date.now()}`, ...payload };
+      persistSavedComparisons([saved, ...savedComparisons].slice(0, MAX_SAVED_PLANNER_COMPARISONS));
+      setSavedNotice(language === 'ar' ? 'حُفظت المقارنة محلياً على هذا الجهاز. سجّلي الدخول للحفظ في حسابك.' : 'Saved locally on this device. Sign in to save to your account.');
+    } catch {
+      setSavedNotice(language === 'ar' ? 'تعذّر الحفظ في الحساب. لم نحذف النسخة المحلية.' : 'Could not save to your account. Your local copy was kept.');
+    }
   };
 
   const handleLoadComparison = (saved: SavedPlannerComparison) => {
@@ -208,7 +247,17 @@ export function PlannerPage() {
     setScenarioC(saved.scenarioC ? { ...saved.scenarioC } : null);
   };
 
-  const handleDeleteComparison = (id: string) => {
+  const handleDeleteComparison = async (id: string) => {
+    if (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id)) {
+      try { await deleteUserSavedItem(id); }
+      catch {
+        setSavedNotice(language === 'ar' ? 'تعذّر حذف المقارنة من الحساب.' : 'Could not delete the account comparison.');
+        return;
+      }
+      const next = savedComparisons.filter((item) => item.id !== id);
+      setSavedComparisons(next);
+      return;
+    }
     persistSavedComparisons(savedComparisons.filter((item) => item.id !== id));
   };
 
@@ -504,7 +553,7 @@ export function PlannerPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold text-[#10243A]">{t.planner.savedComparisonsTitle}</h2>
-            <p className="mt-1 text-xs text-[#718294]">{t.planner.savedLocallyNotice}</p>
+            <p className="mt-1 text-xs text-[#718294]">{savedNotice || t.planner.savedLocallyNotice}</p>
           </div>
           <span className="rounded-full bg-[#EFF6FA] px-3 py-1 text-xs font-semibold text-[#176B87]">{savedComparisons.length}/{MAX_SAVED_PLANNER_COMPARISONS}</span>
         </div>

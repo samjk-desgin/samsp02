@@ -19,6 +19,8 @@ export function AccountAuthPanel() {
   const [newPassword, setNewPassword] = useState('');
   const [forgotPassword, setForgotPassword] = useState(false);
   const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoveryOtpMode, setRecoveryOtpMode] = useState(false);
+  const [recoveryToken, setRecoveryToken] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -71,14 +73,44 @@ export function AccountAuthPanel() {
     if (forgotPassword) {
       setBusy(true);
       try {
-        const { error: resetError } = await client.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: window.location.origin,
-        });
+        const { error: resetError } = await client.auth.resetPasswordForEmail(email.trim());
         if (resetError) throw resetError;
-        setMessage(isAr ? 'أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.' : 'A password reset link has been sent to your email.');
+        setMessage(isAr ? 'أرسلنا رمز استعادة إلى بريدك الإلكتروني. أدخليه هنا لإكمال التغيير.' : 'A password reset code has been sent to your email. Enter it here to continue.');
         setForgotPassword(false);
+        setRecoveryOtpMode(true);
       } catch (err) {
         setError(err instanceof Error ? err.message : (isAr ? 'تعذّر إرسال رابط الاستعادة.' : 'Could not send the reset link.'));
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    if (recoveryOtpMode) {
+      if (!recoveryToken.trim()) {
+        setError(isAr ? 'أدخلي رمز الاستعادة المرسل إلى بريدك.' : 'Enter the recovery code sent to your email.');
+        return;
+      }
+      if (newPassword.length < 8) {
+        setError(isAr ? 'كلمة المرور الجديدة يجب أن تتكون من 8 أحرف على الأقل.' : 'New password must be at least 8 characters.');
+        return;
+      }
+      setBusy(true);
+      try {
+        const { error: verifyError } = await client.auth.verifyOtp({
+          email: email.trim(),
+          token: recoveryToken.trim(),
+          type: 'recovery',
+        });
+        if (verifyError) throw verifyError;
+        const { error: updateError } = await client.auth.updateUser({ password: newPassword });
+        if (updateError) throw updateError;
+        setRecoveryOtpMode(false);
+        setRecoveryToken('');
+        setNewPassword('');
+        setPassword('');
+        setMessage(isAr ? 'تم تغيير كلمة المرور بنجاح.' : 'Your password has been updated successfully.');
+      } catch (err) {
+        setError(err instanceof Error ? err.message : (isAr ? 'تعذّر التحقق من الرمز أو تحديث كلمة المرور.' : 'Could not verify the code or update the password.'));
       } finally {
         setBusy(false);
       }
@@ -180,6 +212,20 @@ export function AccountAuthPanel() {
               ? 'إعداد الاتصال لم يكتمل بعد. أضيفي VITE_SUPABASE_URL وVITE_SUPABASE_ANON_KEY إلى متغيرات البيئة في بيئة تشغيل الموقع.'
               : 'Connection is not configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to the app environment.'}
           </p>
+        ) : recoveryOtpMode ? (
+          <form onSubmit={handleSubmit} className="mt-4 grid gap-3">
+            <label className="text-sm font-medium text-[#40566A]">
+              {isAr ? 'رمز الاستعادة من البريد الإلكتروني' : 'Email recovery code'}
+              <input className={fieldClass} inputMode="numeric" autoComplete="one-time-code" value={recoveryToken} onChange={(e) => setRecoveryToken(e.target.value)} required />
+            </label>
+            <label className="text-sm font-medium text-[#40566A]">
+              {isAr ? 'كلمة المرور الجديدة (8 أحرف على الأقل)' : 'New password (at least 8 characters)'}
+              <input className={fieldClass} type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" minLength={8} required />
+            </label>
+            <button type="submit" disabled={busy} className="rounded-xl bg-[#168BC5] px-4 py-3 text-sm font-bold text-white disabled:opacity-50">
+              {busy ? (isAr ? 'جارٍ التنفيذ...' : 'Working...') : (isAr ? 'التحقق وحفظ كلمة المرور' : 'Verify code and save password')}
+            </button>
+          </form>
         ) : recoveryMode ? (
           <form onSubmit={handleSubmit} className="mt-4 grid gap-3">
             <label className="text-sm font-medium text-[#40566A]">

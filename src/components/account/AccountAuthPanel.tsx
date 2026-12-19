@@ -36,7 +36,24 @@ export function AccountAuthPanel() {
       if (!configuredClient) return;
 
       configuredClient.auth.getSession().then(({ data }) => {
-        if (active) setSession(data.session);
+        if (!active) return;
+        setSession(data.session);
+        // OAuth returns to this page with an existing session; ensure its profile row exists too.
+        const user = data.session?.user;
+        if (user) {
+          const metadataRole = user.user_metadata?.user_role;
+          const validMetadataRole = metadataRole === 'employee' || metadataRole === 'retiree' || metadataRole === 'voluntary_subscriber';
+          configuredClient.from('profiles').upsert({
+            id: user.id,
+            display_name: user.user_metadata?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || null,
+            ...(validMetadataRole ? { user_role: metadataRole } : {}),
+            updated_at: new Date().toISOString(),
+          }, { onConflict: 'id' }).then(({ error: profileError }) => {
+            if (active && profileError) {
+              setError(isAr ? 'تم تسجيل الدخول، لكن تعذّر تحديث ملف الحساب.' : 'Signed in, but the account profile could not be updated.');
+            }
+          });
+        }
       });
       const { data: listener } = configuredClient.auth.onAuthStateChange((event, nextSession) => {
         if (active) {
@@ -177,12 +194,14 @@ export function AccountAuthPanel() {
     setBusy(true);
     setError('');
     setMessage('');
-    const { error: authError } = await client.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin },
-    });
-    if (authError) {
-      setError(authError.message);
+    try {
+      const { error: authError } = await client.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin },
+      });
+      if (authError) throw authError;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : (isAr ? 'تعذّر بدء تسجيل الدخول باستخدام Google.' : 'Could not start Google sign-in.'));
       setBusy(false);
     }
   };

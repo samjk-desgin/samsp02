@@ -71,14 +71,20 @@ export function AccountAuthPanel() {
     };
   }, []);
 
-  const saveProfile = async (userId: string, name?: string | null, userRole?: string | null) => {
+  const saveProfile = async (
+    userId: string,
+    name?: string | null,
+    userRole?: string | null,
+    fallbackRole?: 'employee' | 'retiree' | 'voluntary_subscriber'
+  ) => {
     if (!client) return;
     const validRole = userRole === 'employee' || userRole === 'retiree' || userRole === 'voluntary_subscriber'
-      ? userRole : role;
+      ? userRole : fallbackRole;
+    const profileName = name?.trim() || displayName.trim();
     const { error: profileError } = await client.from('profiles').upsert({
       id: userId,
-      display_name: name || displayName || null,
-      user_role: validRole,
+      ...(profileName ? { display_name: profileName } : {}),
+      ...(validRole ? { user_role: validRole } : {}),
       updated_at: new Date().toISOString(),
     }, { onConflict: 'id' });
     if (profileError) throw profileError;
@@ -171,7 +177,7 @@ export function AccountAuthPanel() {
           },
         });
         if (authError) throw authError;
-        if (data.user && data.session) await saveProfile(data.user.id, displayName.trim(), role);
+        if (data.user && data.session) await saveProfile(data.user.id, displayName.trim(), role, role);
         setMessage(isAr
           ? 'تم إنشاء الطلب. افحص بريدك الإلكتروني واضغط رابط التأكيد، ثم ارجع لتسجيل الدخول.'
           : 'Sign-up started. Check your email and confirm the address, then return to sign in.');

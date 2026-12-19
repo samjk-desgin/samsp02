@@ -179,6 +179,9 @@ export interface TranslationDictionary {
     title: string;
     subtitle: string;
     privacyBanner: string;
+    proposedLawNoticeTitle: string;
+    proposedLawNoticeBody: string;
+    proposedLawNoticeLink: string;
     formTitle: string;
     sampleDataNotice: string;
     pendingSubmitNotice: string;

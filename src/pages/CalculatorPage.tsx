@@ -10,18 +10,20 @@ import {
   Info,
   RotateCcw,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
 import { ACTIVE_CONTRIBUTION_RULES } from '../config/socialSecurityRules';
 import { useLanguage } from '../context/LanguageContext';
 import {
   calculateContributions,
+  calculateStandardMandatoryBranchBreakdown,
   formatJodAmount,
   getContributionDisplayDecimals,
   roundToCurrency,
   validateMonthlyWageInput,
 } from '../engine/calculations';
 import { MembershipType, PageId } from '../types/socialSecurity';
+import { createUserSavedItem, deleteUserSavedItem, loadUserSavedItems } from '../lib/savedItems';
 
 interface SavedContributionCalculation {
   id: string;
@@ -31,6 +33,10 @@ interface SavedContributionCalculation {
   monthlyEmployerJOD: number;
   monthlyTotalJOD: number;
   annualTotalJOD: number;
+  fullBranchEmployeeMonthlyJOD?: number;
+  fullBranchEmployerMonthlyJOD?: number;
+  fullBranchTotalMonthlyJOD?: number;
+  fullBranchTotalAnnualJOD?: number;
   savedAt: string;
 }
 
@@ -59,6 +65,7 @@ export function CalculatorPage({
     () => initialWage === '1000'
   );
   const [copyStatus, setCopyStatus] = useState<string>('');
+  const [savedNotice, setSavedNotice] = useState<string>('');
 
   const [savedCalculations, setSavedCalculations] = useState<SavedContributionCalculation[]>(() => {
     try {
@@ -82,7 +89,26 @@ export function CalculatorPage({
     }
   });
 
-  const saveCurrentCalculation = () => {
+  useEffect(() => {
+    let active = true;
+    loadUserSavedItems<Omit<SavedContributionCalculation, 'id'>>('contribution_calculation')
+      .then((items) => {
+        if (!active || items === null) return;
+        const cloudItems = items.map((item) => ({ id: item.id, ...item.payload, savedAt: item.payload.savedAt || item.created_at }));
+        if (cloudItems.length > 0) {
+          setSavedCalculations((current) => [...cloudItems, ...current.filter((local) => !cloudItems.some((cloud) => cloud.id === local.id))].slice(0, MAX_SAVED_CALCULATIONS));
+          setSavedNotice(language === 'ar' ? 'تُحفظ النتائج الجديدة في حسابك؛ والنتائج المحلية القديمة تبقى على هذا الجهاز.' : 'New results save to your account; older local results remain on this device.');
+        } else {
+          setSavedNotice(language === 'ar' ? 'لا توجد نتائج محفوظة في الحساب بعد؛ لم نحذف أي نتائج محلية.' : 'No account results yet; existing local results were kept.');
+        }
+      })
+      .catch(() => {
+        if (active) setSavedNotice(language === 'ar' ? 'تعذّر تحميل النتائج السحابية؛ نعرض النسخة المحلية.' : 'Cloud results could not be loaded; showing the local copy.');
+      });
+    return () => { active = false; };
+  }, [language]);
+
+  const saveCurrentCalculation = async () => {
     if (!calculationResult) return;
     const saved: SavedContributionCalculation = {
       id: `${Date.now()}-${calculationResult.membershipType}-${calculationResult.monthlyInsuredWageJOD}`,
@@ -92,20 +118,51 @@ export function CalculatorPage({
       monthlyEmployerJOD: calculationResult.monthlyEmployerContributionJOD,
       monthlyTotalJOD: calculationResult.monthlyTotalContributionJOD,
       annualTotalJOD: calculationResult.annualTotalContributionJOD,
+      ...(calculationResult.membershipType === MembershipType.MANDATORY_EMPLOYEE ? {
+        fullBranchEmployeeMonthlyJOD: fullEmployeeMonthly,
+        fullBranchEmployerMonthlyJOD: fullEmployerMonthly,
+        fullBranchTotalMonthlyJOD: fullTotalMonthly,
+        fullBranchTotalAnnualJOD: roundToCurrency(fullTotalMonthly * 12),
+      } : {}),
       savedAt: new Date().toISOString(),
     };
-    const next = [saved, ...savedCalculations.filter((item) =>
-      !(item.membershipType === saved.membershipType && item.wageJOD === saved.wageJOD)
-    )].slice(0, MAX_SAVED_CALCULATIONS);
-    setSavedCalculations(next);
     try {
-      window.localStorage.setItem(SAVED_CALCULATIONS_KEY, JSON.stringify(next));
+      const cloudId = await createUserSavedItem(
+        'contribution_calculation',
+        `${saved.membershipType} · ${saved.wageJOD} JOD`,
+        { ...saved, id: undefined }
+      );
+      if (cloudId) {
+        setSavedCalculations((current) => [
+          { ...saved, id: cloudId },
+          ...current.filter((item) => !(item.membershipType === saved.membershipType && item.wageJOD === saved.wageJOD)),
+        ].slice(0, MAX_SAVED_CALCULATIONS));
+        setSavedNotice(language === 'ar' ? 'تم حفظ النتيجة في حسابك.' : 'Result saved to your account.');
+        return;
+      }
+      const next = [saved, ...savedCalculations.filter((item) =>
+        !(item.membershipType === saved.membershipType && item.wageJOD === saved.wageJOD)
+      )].slice(0, MAX_SAVED_CALCULATIONS);
+      setSavedCalculations(next);
+      try { window.localStorage.setItem(SAVED_CALCULATIONS_KEY, JSON.stringify(next)); } catch { /* Keep the current session usable. */ }
+      setSavedNotice(language === 'ar' ? 'حُفظت النتيجة على هذا الجهاز فقط. سجّلي الدخول للحفظ في حسابك.' : 'Saved on this device only. Sign in to save to your account.');
     } catch {
-      // Keep the current session usable if browser storage is unavailable.
+      const next = [saved, ...savedCalculations.filter((item) =>
+        !(item.membershipType === saved.membershipType && item.wageJOD === saved.wageJOD)
+      )].slice(0, MAX_SAVED_CALCULATIONS);
+      setSavedCalculations(next);
+      try { window.localStorage.setItem(SAVED_CALCULATIONS_KEY, JSON.stringify(next)); } catch { /* Keep the current session usable. */ }
+      setSavedNotice(language === 'ar' ? 'تعذّر الحفظ في الحساب؛ حُفظت النتيجة على هذا الجهاز.' : 'Account save failed; the result was saved on this device.');
     }
   };
 
-  const removeSavedCalculation = (id: string) => {
+  const removeSavedCalculation = async (id: string) => {
+    if (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id)) {
+      try { await deleteUserSavedItem(id); }
+      catch { setSavedNotice(language === 'ar' ? 'تعذّر حذف النتيجة من الحساب.' : 'Could not delete the account result.'); return; }
+      setSavedCalculations((current) => current.filter((item) => item.id !== id));
+      return;
+    }
     const next = savedCalculations.filter((item) => item.id !== id);
     setSavedCalculations(next);
     try {
@@ -169,10 +226,15 @@ export function CalculatorPage({
       `${isArabic ? 'قيمة حصة المشترك شهرياً' : 'Insured person monthly share'}: ${formatAmount(calculationResult.monthlyEmployeeContributionJOD)} ${t.meta.currencyCode}`,
       `${isArabic ? 'حصة صاحب العمل شهرياً' : 'Employer monthly share'}: ${formatAmount(calculationResult.monthlyEmployerContributionJOD)} ${t.meta.currencyCode}`,
       `${isArabic ? 'الإجمالي الشهري' : 'Monthly total'}: ${formatAmount(calculationResult.monthlyTotalContributionJOD)} ${t.meta.currencyCode}`,
-      `${isArabic ? 'الإجمالي السنوي' : 'Annual total'}: ${formatAmount(calculationResult.annualTotalContributionJOD)} ${t.meta.currencyCode}`,
-      isArabic
-        ? 'تنبيه: هذا احتساب توضيحي لفرع الشيخوخة والعجز والوفاة فقط، ولا يمثل إجمالي اقتطاعات الضمان أو بياناً رسمياً.'
-        : 'Notice: This is an illustrative calculation for the Old-Age, Disability and Death branch only. It is not total SSC deductions or an official statement.',
+      `${isArabic ? 'إجمالي فرع الشيخوخة والعجز والوفاة سنوياً' : 'Annual OADD branch total'}: ${formatAmount(calculationResult.annualTotalContributionJOD)} ${t.meta.currencyCode}`,
+      ...(isMandatory ? [
+        `${isArabic ? 'إجمالي حصة الموظف لجميع الفروع شهرياً' : 'All-branch employee monthly share'}: ${formatAmount(fullEmployeeMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployeeRate)})`,
+        `${isArabic ? 'إجمالي حصة صاحب العمل لجميع الفروع شهرياً' : 'All-branch employer monthly share'}: ${formatAmount(fullEmployerMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployerRate)})`,
+        `${isArabic ? 'إجمالي الاشتراك لجميع الفروع شهرياً' : 'All-branch monthly contribution total'}: ${formatAmount(fullTotalMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployeeRate + fullEmployerRate)})`,
+        isArabic ? 'تنبيه: إجمالي الفروع اعتيادي للقطاع الخاص، وتطبق استثناءات بحسب الفئة ودرجة مخاطر المنشأة.' : 'Notice: This is the standard private-sector branch total; category and establishment-risk exceptions apply.',
+      ] : [
+        isArabic ? 'تنبيه: الاشتراك الاختياري هنا لفرع الشيخوخة والعجز والوفاة فقط بنسبة 17.5%.' : 'Notice: Voluntary coverage here is OADD-only at 17.5%.',
+      ]),
       'SOCIVA — Independent guidance platform',
     ].join('\n');
     try {
@@ -194,6 +256,25 @@ export function CalculatorPage({
 
   const isMandatory =
     calculationResult?.membershipType === MembershipType.MANDATORY_EMPLOYEE;
+
+  // Standard private-sector rates; labels are localized and legal exceptions are disclosed below.
+  const branchLabels = {
+    oadd: { ar: 'الشيخوخة والعجز والوفاة', en: 'Old-age, disability & death' },
+    'work-injury': { ar: 'إصابات العمل', en: 'Work injury' },
+    maternity: { ar: 'الأمومة', en: 'Maternity' },
+    unemployment: { ar: 'التعطل عن العمل', en: 'Unemployment' },
+  } as const;
+  const fullBranchBreakdown = calculationResult && isMandatory
+    ? calculateStandardMandatoryBranchBreakdown(calculationResult.monthlyInsuredWageJOD).map((branch) => ({
+        ...branch,
+        ...branchLabels[branch.key],
+      }))
+    : [];
+  const fullEmployeeRate = fullBranchBreakdown.reduce((sum, branch) => sum + branch.employeeRate, 0);
+  const fullEmployerRate = fullBranchBreakdown.reduce((sum, branch) => sum + branch.employerRate, 0);
+  const fullEmployeeMonthly = roundToCurrency(fullBranchBreakdown.reduce((sum, branch) => sum + branch.monthlyEmployee, 0));
+  const fullEmployerMonthly = roundToCurrency(fullBranchBreakdown.reduce((sum, branch) => sum + branch.monthlyEmployer, 0));
+  const fullTotalMonthly = roundToCurrency(fullEmployeeMonthly + fullEmployerMonthly);
 
   return (
     <div className="space-y-8">
@@ -427,7 +508,7 @@ export function CalculatorPage({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-sm font-bold text-[#10243A]">{t.calculator.savedResultsTitle}</h2>
-                    <p className="mt-1 text-[11px] leading-5 text-[#718294]">{t.calculator.savedOnDeviceNote}</p>
+                    <p className="mt-1 text-[11px] leading-5 text-[#718294]">{savedNotice || t.calculator.savedOnDeviceNote}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button type="button" onClick={copyCalculationSummary} className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border border-[#CBD6E2] bg-white px-4 py-2 text-xs font-bold text-[#176B87] transition-colors hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">
@@ -690,6 +771,92 @@ export function CalculatorPage({
                     : t.calculator.precisionNote2Decimals}
                 </div>
               </div>
+
+              {/* Comprehensive statutory breakdown for standard mandatory private-sector coverage */}
+              {isMandatory && (
+                <section className="space-y-4 rounded-2xl border border-[#BFD5E2] bg-white p-5 shadow-[0_3px_14px_rgba(16,36,58,0.03)] sm:p-6">
+                  <div className="space-y-1">
+                    <h2 className="text-base font-bold text-[#10243A]">
+                      {language === 'ar' ? 'الحاسبة الشاملة — جميع فروع الضمان' : 'Comprehensive Calculator — All Social Security Branches'}
+                    </h2>
+                    <p className="text-xs leading-relaxed text-[#4B6073]">
+                      {language === 'ar'
+                        ? 'للموظف المشمول إلزامياً في منشأة من القطاع الخاص، وفق النسب الاعتيادية المنشورة. تظهر حصة الموظف وصاحب العمل منفصلتين.'
+                        : 'For a mandatory employee in a private-sector establishment, using the standard published rates. Employee and employer shares are shown separately.'}
+                    </p>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[560px] text-start text-sm">
+                      <thead>
+                        <tr className="border-b border-[#DCE4EC] bg-[#F4F7FA] text-xs text-[#4B6073]">
+                          <th className="px-3 py-3 text-start">{language === 'ar' ? 'فرع التأمين' : 'Insurance branch'}</th>
+                          <th className="px-3 py-3 text-end">{language === 'ar' ? 'الموظف' : 'Employee'}</th>
+                          <th className="px-3 py-3 text-end">{language === 'ar' ? 'صاحب العمل' : 'Employer'}</th>
+                          <th className="px-3 py-3 text-end">{language === 'ar' ? 'المجموع الشهري' : 'Monthly total'}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#EEF2F6]">
+                        {fullBranchBreakdown.map((branch) => (
+                          <tr key={branch.key}>
+                            <td className="px-3 py-3 font-medium text-[#172B3A]">{language === 'ar' ? branch.ar : branch.en}</td>
+                            <td className="font-numeric px-3 py-3 text-end">{formatPercent(branch.employeeRate)} · {formatAmount(branch.monthlyEmployee)}</td>
+                            <td className="font-numeric px-3 py-3 text-end">{formatPercent(branch.employerRate)} · {formatAmount(branch.monthlyEmployer)}</td>
+                            <td className="font-numeric px-3 py-3 text-end font-semibold">{formatAmount(roundToCurrency(branch.monthlyEmployee + branch.monthlyEmployer))}</td>
+                          </tr>
+                        ))}
+                        <tr className="bg-[#F4F7FA] font-bold text-[#10243A]">
+                          <td className="px-3 py-3">{language === 'ar' ? 'الإجمالي' : 'Total'}</td>
+                          <td className="font-numeric px-3 py-3 text-end">{formatPercent(fullEmployeeRate)} · {formatAmount(fullEmployeeMonthly)}</td>
+                          <td className="font-numeric px-3 py-3 text-end">{formatPercent(fullEmployerRate)} · {formatAmount(fullEmployerMonthly)}</td>
+                          <td className="font-numeric px-3 py-3 text-end">{formatPercent(fullEmployeeRate + fullEmployerRate)} · {formatAmount(fullTotalMonthly)}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-xl bg-[#F4F7FA] p-3">
+                      <p className="text-xs text-[#5A6F82]">{language === 'ar' ? 'حصة الموظف شهرياً' : 'Employee monthly share'}</p>
+                      <p className="font-numeric mt-1 text-lg font-bold text-[#10243A]">{formatAmount(fullEmployeeMonthly)}</p>
+                      <p className="font-numeric text-xs text-[#5A6F82]">{formatAmount(roundToCurrency(fullEmployeeMonthly * 12))} / {language === 'ar' ? 'سنوياً' : 'yearly'}</p>
+                    </div>
+                    <div className="rounded-xl bg-[#F4F7FA] p-3">
+                      <p className="text-xs text-[#5A6F82]">{language === 'ar' ? 'حصة صاحب العمل شهرياً' : 'Employer monthly share'}</p>
+                      <p className="font-numeric mt-1 text-lg font-bold text-[#10243A]">{formatAmount(fullEmployerMonthly)}</p>
+                      <p className="font-numeric text-xs text-[#5A6F82]">{formatAmount(roundToCurrency(fullEmployerMonthly * 12))} / {language === 'ar' ? 'سنوياً' : 'yearly'}</p>
+                    </div>
+                    <div className="rounded-xl bg-[#EAF4F8] p-3">
+                      <p className="text-xs text-[#176B87]">{language === 'ar' ? 'إجمالي الاشتراك الشهري' : 'Total monthly contribution'}</p>
+                      <p className="font-numeric mt-1 text-lg font-bold text-[#10243A]">{formatAmount(fullTotalMonthly)}</p>
+                      <p className="font-numeric text-xs text-[#176B87]">{formatAmount(roundToCurrency(fullTotalMonthly * 12))} / {language === 'ar' ? 'سنوياً' : 'yearly'}</p>
+                    </div>
+                  </div>
+                  <div className="space-y-2 rounded-xl border border-[#E8D9B7] bg-[#FFFBF2] p-3 text-xs leading-relaxed text-[#6D5832]">
+                    <p className="font-semibold">{language === 'ar' ? 'ملاحظات قانونية واستثناءات مهمة' : 'Important legal notes and exceptions'}</p>
+                    <p>{language === 'ar'
+                      ? 'هذه النسب هي الحالة الاعتيادية: إصابات العمل 2% على صاحب العمل وقد ترفع وفق درجة مخاطر المنشأة حتى 4%. وقد تختلف النسب أو فروع الشمول لبعض الفئات والقطاعات؛ كما يسمح القانون بتخفيض حصة المنشأة في فرع الشيخوخة والعجز والوفاة لفئات محددة من الأردنيين دون 30 سنة ممن لم يسبق شمولهم، وتوجد أحكام خاصة للعاملين في الحيازات الزراعية. لا تشمل النتيجة هذه الاستثناءات أو أي قرار خاص بمنشأتك.'
+                      : 'These are standard rates: work injury is 2% paid by the employer and may be increased according to establishment risk, up to 4%. Coverage and rates can differ for specific categories and sectors. The law also allows a reduction in the employer OADD share for certain Jordanian employees under 30 with no prior coverage, and provides special rules for agricultural holdings. This result does not apply those exceptions or any establishment-specific decision.'}</p>
+                    <p>{language === 'ar'
+                      ? 'المجموع الاعتيادي: 7.5% على الموظف و14.25% على صاحب العمل، أي 21.75% إجمالاً. يعتمد الحساب على الأجر الذي يدخل قانوناً ضمن الأجر الخاضع للاقتطاع، وليس بالضرورة كامل الراتب النقدي.'
+                      : 'Standard total: 7.5% for the employee and 14.25% for the employer, or 21.75% combined. The calculation uses the legally insurable wage, which may differ from gross cash pay.'}</p>
+                    <a href="https://www.ssc.gov.jo/wp-content/uploads/2025/02/law-26.1.2025-compressed.pdf" target="_blank" rel="noreferrer" className="inline-flex font-semibold text-[#176B87] underline underline-offset-2">
+                      {language === 'ar' ? 'الرجوع إلى قانون الضمان الاجتماعي المنشور — المواد 24 و42 و48 و59' : 'Consult the published Social Security Law — Articles 24, 42, 48 and 59'}
+                    </a>
+                  </div>
+                </section>
+              )}
+
+              {!isMandatory && (
+                <section className="space-y-2 rounded-2xl border border-[#DCE4EC] bg-white p-5">
+                  <h2 className="text-base font-bold text-[#10243A]">
+                    {language === 'ar' ? 'الاشتراك الاختياري — الحساب المنفصل' : 'Voluntary Subscription — Separate Calculation'}
+                  </h2>
+                  <p className="text-sm leading-relaxed text-[#4B6073]">
+                    {language === 'ar'
+                      ? 'يُحتسب الاشتراك الاختياري هنا بنسبة 17.5% لفرع الشيخوخة والعجز والوفاة فقط، ويتحملها المشترك بالكامل. لا تُضاف إليه فروع إصابات العمل أو الأمومة أو التعطل الخاصة باشتراك المنشآت الإلزامي.'
+                      : 'Voluntary coverage is calculated here at 17.5% for the Old-Age, Disability & Death branch only, paid entirely by the subscriber. The mandatory employer-linked Work Injury, Maternity and Unemployment branches are not added.'}
+                  </p>
+                </section>
+              )}
 
               {/* Step-by-Step Calculation Explanations */}
               <div className="space-y-4 rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5 sm:p-6">

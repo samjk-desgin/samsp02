@@ -72,8 +72,8 @@ export function GuidePage({
               id: 'employee',
               title: language === 'ar' ? 'أنا موظف' : 'I am an employee',
               description: language === 'ar'
-                ? 'راجع أجرَك المسجل، وافهم حصة الموظف وصاحب العمل ضمن فرع الشيخوخة والعجز والوفاة، ثم قارن سيناريوهاتك المستقبلية.'
-                : 'Review your recorded wage, understand the employee and employer shares within the OADD branch, and compare future scenarios.',
+                ? 'راجع أجرك المسجل، وافهم تفصيل الفروع الاعتيادية وحصة الموظف وصاحب العمل، ثم قارن سيناريوهاتك المستقبلية.'
+                : 'Review your recorded wage, understand the standard contribution branches and the separate employee and employer shares, and compare future scenarios.',
               actions: [
                 { label: language === 'ar' ? 'حاسبة الاشتراكات' : 'Contribution calculator', membership: MembershipType.MANDATORY_EMPLOYEE },
                 { label: language === 'ar' ? 'التخطيط التقاعدي' : 'Retirement planner', page: 'planner' as PageId },

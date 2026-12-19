@@ -40,11 +40,11 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'Jordanian Social Security Law No. (1) of 2014 & Amendments — Retirement Provisions',
     },
     articleOrSection: {
-      ar: 'شروط استحقاق تقاعد الشيخوخة والتقاعد المبكر والمواد الانتقالية (قيد التحقق القانوني)',
-      en: 'Old-Age, Early Retirement & Transitional Entitlement Provisions (Pending legal verification)',
+      ar: 'المادة 62 من النص الرسمي المنشور: تقاعد الشيخوخة الاعتيادي عند إكمال 60 سنة للذكر و55 سنة للأنثى، مع 180 اشتراكاً مدفوعاً على الأقل، منها 84 عن فترات خدمة فعلية. المادة 64 تنظم التقاعد المبكر بشروط مختلفة؛ ولا تغطي هذه الأداة جميع الاستثناءات والأحكام الانتقالية أو المهن الخطرة.',
+      en: 'Article 62 of the published official law: standard old-age pension at age 60 for men and 55 for women, with at least 180 paid contributions, including 84 actual-service contributions. Article 64 governs early retirement under different conditions; this tool does not cover every exception, transitional clause, or hazardous-occupation route.',
     },
     effectiveDate: null,
-    url: null,
+    url: 'https://www.ssc.gov.jo/wp-content/uploads/2025/02/law-26.1.2025-compressed.pdf',
     verificationStatus: 'pending_legal_verification',
   },
   wageLimitsSchedule: {
@@ -54,11 +54,11 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'Statutory Minimum Wage & Insurable Wage Ceiling Schedules',
     },
     articleOrSection: {
-      ar: 'قرارات الحد الأدنى والحد الأعلى المرتبط بالتضخم (قيد التحقق القانوني)',
-      en: 'Statutory Minimum Wage & Inflation-Indexed Ceiling Determinations (Pending legal verification)',
+      ar: 'الحد الأدنى العام للأجور 290 ديناراً من 1/1/2025 إلى 31/12/2027 وفق قرار وزارة العمل؛ وسقف الأجر الخاضع لاشتراكات الضمان لعام 2026 هو 3,733 ديناراً وفق إعلان المؤسسة المنشور عبر بترا. توجد استثناءات على الحد الأدنى لبعض الفئات والقطاعات، ومنها قطاع الألبسة وبعض العاملين في المنازل غير الأردنيين؛ كما توجد استثناءات تاريخية لسقف الأجر لبعض حالات الشمول قبل 15/10/2009. لا يُعامل الرقمان كحدين شاملين لكل حالة.',
+      en: 'General minimum wage: JOD 290 from 2025-01-01 through 2027-12-31 under the Ministry of Labour decision; 2026 insurable-wage ceiling: JOD 3,733 per the Corporation announcement carried by Petra. Minimum-wage exceptions apply to certain categories and sectors, including the clothing sector and some non-Jordanian domestic workers; historical insurable-ceiling exceptions also apply to certain pre-15 October 2009 coverage cases. Neither figure is universal for every insured person.',
     },
     effectiveDate: null,
-    url: null,
+    url: 'https://www.petra.gov.jo/en/news/ssc-says-jd3733-maximum-wage-for-social-security-deductions%C2%A0',
     verificationStatus: 'pending_legal_verification',
   },
 };
@@ -119,8 +119,8 @@ export const ELIGIBILITY_RULE_DEFINITIONS: EligibilityRuleDefinition[] = [
       en: 'Statutory Age Threshold & Gender-Specific Track',
     },
     description: {
-      ar: 'يعتمد تقييم استحقاق التقاعد على العمر الفعلي عند التقديم مع فوارق تشريعية في السن القانوني بين الذكور والإناث، وتخضع العتبات الدقيقة وتاريخ بدء الاشتراك للتحقق القانوني من النصوص السارية.',
-      en: 'Retirement eligibility evaluates actual age with gender-specific statutory tracks; exact applicable age thresholds and minimum insurable age limits are pending legal verification against active legislation.',
+      ar: 'لتقاعد الشيخوخة الاعتيادي، تحدد المادة 62 السن بـ60 سنة للذكر و55 سنة للأنثى. قد تختلف شروط التقاعد المبكر والمهن الخطرة والأحكام الانتقالية، لذلك يبقى التقييم الفردي بحاجة إلى مطابقة السجل والنصوص المنطبقة.',
+      en: 'For standard old-age pension, Article 62 sets age 60 for men and 55 for women. Early-retirement, hazardous-work and transitional routes may differ, so individual assessment still requires matching the applicable record and provisions.',
     },
     verificationStatus: 'pending_legal_verification',
     sourceReference: OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,
@@ -132,8 +132,8 @@ export const ELIGIBILITY_RULE_DEFINITIONS: EligibilityRuleDefinition[] = [
       en: 'Minimum Required Monthly Contributions',
     },
     description: {
-      ar: 'يتطلب استحقاق الراتب التقاعدي استيفاء الحد الأدنى من الاشتراكات الشهرية، وتختلف المدة المطلوبة بين تقاعد الشيخوخة والتقاعد المبكر والمهن الخطرة أو العجز، وهي قيد التحقق القانوني.',
-      en: 'Pension entitlement requires accumulating a statutory minimum number of monthly contributions, varying across old-age, early retirement, hazardous work, and disability (pending legal verification).',
+      ar: 'تشترط المادة 62 لتقاعد الشيخوخة الاعتيادي 180 اشتراكاً مدفوعاً على الأقل، منها 84 اشتراكاً عن خدمة فعلية. تختلف مسارات التقاعد الأخرى وتحتاج إلى تحقق مستقل.',
+      en: 'Article 62 requires at least 180 paid contributions for standard old-age pension, including 84 actual-service contributions. Other retirement routes require separate verification.',
     },
     verificationStatus: 'pending_legal_verification',
     sourceReference: OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,

@@ -36,7 +36,25 @@ export function AccountAuthPanel() {
       if (!configuredClient) return;
 
       configuredClient.auth.getSession().then(({ data }) => {
-        if (active) setSession(data.session);
+        if (!active) return;
+        setSession(data.session);
+        // OAuth returns to this page with an existing session; ensure its profile row exists too.
+        const user = data.session?.user;
+        if (user) {
+          const metadataRole = user.user_metadata?.user_role;
+          const validMetadataRole = metadataRole === 'employee' || metadataRole === 'retiree' || metadataRole === 'voluntary_subscriber';
+          const metadataName = user.user_metadata?.display_name || user.user_metadata?.full_name || user.user_metadata?.name;
+          configuredClient.from('profiles').upsert({
+            id: user.id,
+            ...(metadataName ? { display_name: metadataName } : {}),
+            ...(validMetadataRole ? { user_role: metadataRole } : {}),
+            updated_at: new Date().toISOString(),
+          }, { onConflict: 'id' }).then(({ error: profileError }) => {
+            if (active && profileError) {
+              setError(isAr ? 'تم تسجيل الدخول، لكن تعذّر تحديث ملف الحساب.' : 'Signed in, but the account profile could not be updated.');
+            }
+          });
+        }
       });
       const { data: listener } = configuredClient.auth.onAuthStateChange((event, nextSession) => {
         if (active) {
@@ -53,16 +71,23 @@ export function AccountAuthPanel() {
     };
   }, []);
 
-  const saveProfile = async (userId: string, name?: string | null, userRole?: string | null) => {
+  const saveProfile = async (
+    userId: string,
+    name?: string | null,
+    userRole?: string | null,
+    fallbackRole?: 'employee' | 'retiree' | 'voluntary_subscriber'
+  ) => {
     if (!client) return;
     const validRole = userRole === 'employee' || userRole === 'retiree' || userRole === 'voluntary_subscriber'
-      ? userRole : role;
-    await client.from('profiles').upsert({
+      ? userRole : fallbackRole;
+    const profileName = name?.trim() || displayName.trim();
+    const { error: profileError } = await client.from('profiles').upsert({
       id: userId,
-      display_name: name || displayName || null,
-      user_role: validRole,
+      ...(profileName ? { display_name: profileName } : {}),
+      ...(validRole ? { user_role: validRole } : {}),
       updated_at: new Date().toISOString(),
     }, { onConflict: 'id' });
+    if (profileError) throw profileError;
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -152,7 +177,7 @@ export function AccountAuthPanel() {
           },
         });
         if (authError) throw authError;
-        if (data.user && data.session) await saveProfile(data.user.id, displayName.trim(), role);
+        if (data.user && data.session) await saveProfile(data.user.id, displayName.trim(), role, role);
         setMessage(isAr
           ? 'تم إنشاء الطلب. افحص بريدك الإلكتروني واضغط رابط التأكيد، ثم ارجع لتسجيل الدخول.'
           : 'Sign-up started. Check your email and confirm the address, then return to sign in.');
@@ -176,12 +201,14 @@ export function AccountAuthPanel() {
     setBusy(true);
     setError('');
     setMessage('');
-    const { error: authError } = await client.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin },
-    });
-    if (authError) {
-      setError(authError.message);
+    try {
+      const { error: authError } = await client.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin },
+      });
+      if (authError) throw authError;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : (isAr ? 'تعذّر بدء تسجيل الدخول باستخدام Google.' : 'Could not start Google sign-in.'));
       setBusy(false);
     }
   };

@@ -294,6 +294,37 @@ export function calculateContributions(
   };
 }
 
+export interface StandardMandatoryBranchContribution {
+  key: 'oadd' | 'work-injury' | 'maternity' | 'unemployment';
+  employeeRate: number;
+  employerRate: number;
+  monthlyEmployee: number;
+  monthlyEmployer: number;
+}
+
+/**
+ * Standard private-sector mandatory contribution branches.
+ * Category- and establishment-specific statutory exceptions are not applied here.
+ */
+export function calculateStandardMandatoryBranchBreakdown(
+  monthlyInsuredWageJOD: number
+): StandardMandatoryBranchContribution[] {
+  if (!Number.isFinite(monthlyInsuredWageJOD) || monthlyInsuredWageJOD <= 0) {
+    throw new Error('Monthly insured wage must be a positive finite number.');
+  }
+  const branches = [
+    { key: 'oadd' as const, employeeRate: 0.065, employerRate: 0.11 },
+    { key: 'work-injury' as const, employeeRate: 0, employerRate: 0.02 },
+    { key: 'maternity' as const, employeeRate: 0, employerRate: 0.0075 },
+    { key: 'unemployment' as const, employeeRate: 0.01, employerRate: 0.005 },
+  ];
+  return branches.map((branch) => ({
+    ...branch,
+    monthlyEmployee: roundToCurrency(monthlyInsuredWageJOD * branch.employeeRate),
+    monthlyEmployer: roundToCurrency(monthlyInsuredWageJOD * branch.employerRate),
+  }));
+}
+
 export function computeAgeParts(
   dateOfBirthISO: string,
   referenceDate: Date = new Date()

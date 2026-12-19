@@ -55,7 +55,7 @@ export const enDictionary: TranslationDictionary = {
     kicker: 'Jordan Social Security Services',
     heroTitle: 'Understand your contributions and retirement options with clarity',
     heroSubtitle:
-      'SOCIVA helps mandatory employees and voluntary subscribers in Jordan calculate Old-Age, Disability & Death branch contributions, review preliminary eligibility prerequisites, compare future scenarios, and read simplified guidance.',
+      'SOCIVA helps mandatory employees and voluntary subscribers in Jordan understand contribution branches through a comprehensive calculator, review preliminary eligibility inputs, compare future scenarios, and access official source guidance.',
     primaryCta: 'Open Contribution Calculator',
     secondaryCta: 'Check Preliminary Eligibility',
     quickCalcTitle: 'Quick OADD Contribution Preview',
@@ -68,7 +68,7 @@ export const enDictionary: TranslationDictionary = {
     methodologyStrip: [
       { label: 'Target Audience', value: 'Mandatory Employees & Voluntary Subscribers' },
       { label: 'Currency', value: 'Jordanian Dinar (JOD)' },
-      { label: 'Calculation Scope', value: 'Old-Age, Disability & Death Branch Only' },
+      { label: 'Calculation Scope', value: 'OADD preview + comprehensive branch calculator' },
       { label: 'Independence & Privacy', value: 'Independent Helper · No National IDs' },
     ],
     servicesHeading: 'Individual Social Security Services',
@@ -80,7 +80,7 @@ export const enDictionary: TranslationDictionary = {
         index: '01',
         title: 'Contribution Calculator',
         description:
-          'Compute isolated monthly and annual Old-Age, Disability & Death branch contributions in JOD for mandatory employees (6.5% / 11%) and voluntary subscribers (17.5%).',
+          'Review the standard mandatory contribution branches with separate shares, or calculate voluntary OADD-only coverage (17.5%) in JOD.',
         actionLabel: 'Open Calculator',
       },
       {
@@ -128,7 +128,7 @@ export const enDictionary: TranslationDictionary = {
     kicker: 'Service 01 · Contribution Calculator',
     title: 'Contribution Calculator',
     subtitle:
-      'Calculate monthly and annual contributions strictly for the Old-Age, Disability & Death (OADD) insurance branch based on monthly insured wage in Jordanian Dinars (JOD).',
+      'Calculate the standard mandatory private-sector contribution branches with separate employee and employer shares, or calculate voluntary coverage separately.',
     membershipLabel: 'Coverage Membership Type',
     membershipOptions: {
       [MembershipType.MANDATORY_EMPLOYEE]: {
@@ -143,7 +143,7 @@ export const enDictionary: TranslationDictionary = {
     wageInputLabel: 'Monthly Insured Wage (JOD)',
     wageInputPlaceholder: 'e.g., 850',
     wageInputHelp:
-      'Enter the monthly salary subject to social security deductions (statutory minimum and ceiling schedules are pending verification). Results update automatically.',
+      'Enter the monthly wage subject to deductions. The general minimum wage is JOD 290 through 2027 and the general 2026 ceiling is JOD 3,733, subject to category exceptions. The calculator does not automatically enforce these limits; review the legal notices.',
     defaultWageNotice:
       'The displayed amount is a sample value for demonstration. Enter your monthly wage to calculate illustrative contributions.',
     samplePresetsLabel: 'Sample test values:',
@@ -164,19 +164,19 @@ export const enDictionary: TranslationDictionary = {
     },
     largeWageAdvisoryTitle: 'High-Wage & Statutory Ceiling Advisory',
     largeWageAdvisoryBody:
-      'Your entered wage exceeds the general 2026 insurable wage ceiling of JOD 3,733. Statutory exceptions may apply to some insured categories, so this calculator displays a notice but does not block the entered wage.',
-    isolatedScopeWarningTitle: 'Scope Notice: Old-Age, Disability & Death (OADD) Branch Only (Isolated Illustrative Calculation)',
+      'Your entered wage exceeds the general 2026 insurable wage ceiling of JOD 3,733. This tool does not automatically cap the entered amount, so results may be overstated for categories subject to the ceiling. Legal exceptions apply to some cases; match the wage against your official SSC record.',
+    isolatedScopeWarningTitle: 'OADD branch detail below; mandatory employees also see the full standard branch total',
     isolatedScopeWarningBody:
-      'These rates (6.5% employee, 11% employer, 17.5% voluntary) represent the isolated Old-Age, Disability, and Death branch only. They must not be interpreted as the total social security contribution across all branches (such as Work Injuries, Maternity, or Unemployment).',
+      'The first breakdown table shows the Old-Age, Disability & Death branch only. Mandatory employees also see the standard all-branch calculation below, including Work Injury, Maternity and Unemployment. Voluntary coverage remains a separate 17.5% OADD-only calculation.',
     saveResultLabel: 'Save result',
-    savedResultsTitle: 'Your saved results on this device',
+    savedResultsTitle: 'Saved Results',
     savedResultsEmpty: 'No saved results yet.',
-    savedOnDeviceNote: 'Save up to five recent results for later reference. They stay in this browser on this device, not in a personal account.',
+    savedOnDeviceNote: 'Results are saved to your account when signed in, or on this device when using SOCIVA while signed out.',
     removeSavedResultLabel: 'Remove',
     resultsHeading: 'Illustrative Contribution Breakdown',
-    resultScopeNoticeTitle: 'Result Scope Reminder: Old-Age, Disability & Death (OADD) Branch Only',
+    resultScopeNoticeTitle: 'The following table shows the OADD branch only',
     resultScopeNoticeBody:
-      'These figures reflect the isolated OADD branch rates (6.5% / 11% / 17.5%) only. They do NOT represent total official Social Security deductions and exclude Work Injuries, Maternity, and Unemployment branches.',
+      'This table shows the OADD branch only. See the comprehensive calculator section below for the standard all-branch total for mandatory employees.',
     emptyStateTitle: 'Enter a monthly wage to view results',
     emptyStateBody: 'Select a membership type and enter a positive JOD wage amount to compute monthly and annual summaries.',
     enteredWageCardTitle: 'Entered Insured Wage',
@@ -221,7 +221,7 @@ export const enDictionary: TranslationDictionary = {
     ruleInspectorTitle: 'Sources & Calculation Methodology',
     methodologyNonOfficialNotice:
       'Illustrative Estimation Tool Only: This calculator does not represent an official Social Security total deduction and is not a substitute for official Social Security Corporation (SSC) records or formal determinations.',
-    methodologyVerifiedGroupTitle: 'Rates Used in the Illustrative Calculation — OADD Branch',
+    methodologyVerifiedGroupTitle: 'Reference contribution rates and insurance-branch breakdown',
     methodologyPendingGroupTitle: 'Additional Legal Information',
     ruleInspectorFields: {
       ruleId: 'Reference Rule ID',
@@ -251,6 +251,9 @@ export const enDictionary: TranslationDictionary = {
       'Enter minimal test inputs to understand retirement conditions and check prerequisite completeness. The result shown is preliminary and NOT an official decision.',
     privacyBanner:
       'Privacy Notice: This check never asks for National ID numbers, employer IDs, or personal login credentials.',
+    proposedLawNoticeTitle: 'Notice about the 2026 Social Security Law amendment draft',
+    proposedLawNoticeBody: 'As of December 19, 2026, the parliamentary Labour Committee has agreed on amendments to the draft bill and stated that it will undergo broader discussion in the House. SOCIVA does not treat these proposals as enacted law. This check therefore uses the currently published Article 62 rules (age 60 for men and 55 for women, with 180 contributions including 84 actual contributions) until an amending law is passed and officially published.',
+    proposedLawNoticeLink: 'Follow the draft bill updates from Jordan News Agency (Petra)',
     formTitle: 'Preliminary Check Inputs',
     sampleDataNotice:
       'Pre-filled inputs are fictional, editable test sample data (not real personal records). Modify or clear any field and run the check.',
@@ -334,7 +337,7 @@ export const enDictionary: TranslationDictionary = {
     clearAllButton: 'Clear Values',
     saveComparisonButton: 'Save Comparison',
     savedComparisonsTitle: 'Saved Comparisons',
-    savedLocallyNotice: 'Comparisons are saved on this device only and are not linked to a personal account.',
+    savedLocallyNotice: 'Comparisons save to your account when signed in, or on this device when using SOCIVA while signed out.',
     emptySavedComparisons: 'No comparisons saved yet. Select “Save Comparison” to keep your current scenarios.',
     loadSavedComparison: 'Load',
     deleteSavedComparison: 'Delete comparison',
@@ -377,10 +380,10 @@ export const enDictionary: TranslationDictionary = {
       totalDuration: 'Projected Total Contribution Duration',
       initialMonthlyWage: 'Starting Monthly Wage',
       finalMonthlyWage: 'Final Monthly Wage at Horizon',
-      initialMonthlyContribution: 'Starting Monthly Branch Contribution',
+      initialMonthlyContribution: 'Starting Monthly OADD Branch Contribution Only',
       cumulativeEmployeeOrVoluntary: 'Cumulative Subscriber Share (Horizon)',
       cumulativeEmployer: 'Cumulative Employer Share (Horizon)',
-      cumulativeIsolatedTotal: 'Total Cumulative Isolated Branch Outlay',
+      cumulativeIsolatedTotal: 'Total Cumulative OADD Branch Outlay Only',
       estimatedMonthlyPension: 'Estimated Official Monthly Pension',
     },
     differenceColumn: 'Difference (B − A)',

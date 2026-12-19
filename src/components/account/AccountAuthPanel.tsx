@@ -43,9 +43,10 @@ export function AccountAuthPanel() {
         if (user) {
           const metadataRole = user.user_metadata?.user_role;
           const validMetadataRole = metadataRole === 'employee' || metadataRole === 'retiree' || metadataRole === 'voluntary_subscriber';
+          const metadataName = user.user_metadata?.display_name || user.user_metadata?.full_name || user.user_metadata?.name;
           configuredClient.from('profiles').upsert({
             id: user.id,
-            display_name: user.user_metadata?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || null,
+            ...(metadataName ? { display_name: metadataName } : {}),
             ...(validMetadataRole ? { user_role: metadataRole } : {}),
             updated_at: new Date().toISOString(),
           }, { onConflict: 'id' }).then(({ error: profileError }) => {

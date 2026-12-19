@@ -146,6 +146,17 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
         tone="privacy"
       />
 
+      <DisclaimerBanner
+        title={t.eligibility.proposedLawNoticeTitle}
+        body={t.eligibility.proposedLawNoticeBody}
+        tone="warning"
+      />
+      <p className="text-xs">
+        <a href="https://petra.gov.jo/Kaltura/stent/index.php/ar/news/%D9%84%D8%AC%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D9%86%D9%8A%D8%A7%D8%A8%D9%8A%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D9%81%D9%82-%D8%B9%D9%84%D9%89-44-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84%D8%A7-%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%B6%D9%85%D8%A7%D9%86-%D8%A7%D9%84%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%D9%8A-1" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#176B87] underline underline-offset-2">
+          {t.eligibility.proposedLawNoticeLink}
+        </a>
+      </p>
+
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Form Panel */}
         <form

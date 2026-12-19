@@ -46,24 +46,13 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
   const DirectionalArrow = dir === 'rtl' ? ArrowLeft : ArrowRight;
   const resultsRef = useRef<HTMLElement | null>(null);
 
-  const [dateOfBirth, setDateOfBirth] = useState<string>(
-    SAMPLE_ELIGIBILITY_INPUT.dateOfBirth
-  );
-  const [gender, setGender] = useState<GenderOption>(
-    SAMPLE_ELIGIBILITY_INPUT.gender
-  );
-  const [membershipType, setMembershipType] = useState<MembershipType>(
-    SAMPLE_ELIGIBILITY_INPUT.membershipType
-  );
-  const [subscribedMonthsInput, setSubscribedMonthsInput] = useState<string>(
-    SAMPLE_ELIGIBILITY_INPUT.subscribedMonthsInput
-  );
-  const [insuranceHistory, setInsuranceHistory] = useState<InsuranceHistoryContext>(
-    SAMPLE_ELIGIBILITY_INPUT.insuranceHistory
-  );
-  const [submittedInput, setSubmittedInput] = useState<EligibilityAssessmentInput>(
-    SAMPLE_ELIGIBILITY_INPUT
-  );
+  // Start with a blank form so sample values can never be mistaken for a visitor's records.
+  const [dateOfBirth, setDateOfBirth] = useState<string>(EMPTY_ELIGIBILITY_INPUT.dateOfBirth);
+  const [gender, setGender] = useState<GenderOption>(EMPTY_ELIGIBILITY_INPUT.gender);
+  const [membershipType, setMembershipType] = useState<MembershipType>(EMPTY_ELIGIBILITY_INPUT.membershipType);
+  const [subscribedMonthsInput, setSubscribedMonthsInput] = useState<string>(EMPTY_ELIGIBILITY_INPUT.subscribedMonthsInput);
+  const [insuranceHistory, setInsuranceHistory] = useState<InsuranceHistoryContext>(EMPTY_ELIGIBILITY_INPUT.insuranceHistory);
+  const [submittedInput, setSubmittedInput] = useState<EligibilityAssessmentInput>(EMPTY_ELIGIBILITY_INPUT);
 
   const draftInput: EligibilityAssessmentInput = useMemo(
     () => ({

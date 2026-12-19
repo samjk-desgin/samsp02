@@ -25,7 +25,7 @@ export async function loadUserSavedItems<T>(itemType: string): Promise<SavedItem
     .select('id,item_type,title,payload,created_at')
     .eq('user_id', auth.userId)
     .eq('item_type', itemType)
-    .order('updated_at', { ascending: false })
+    .order('created_at', { ascending: false })
     .limit(20);
   if (error) throw error;
   return (data || []) as SavedItemRecord<T>[];

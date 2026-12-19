@@ -72,7 +72,10 @@ export function AccountAuthPanel() {
         const { data, error: authError } = await client.auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { display_name: displayName.trim(), user_role: role } },
+          options: {
+            data: { display_name: displayName.trim(), user_role: role },
+            emailRedirectTo: window.location.origin,
+          },
         });
         if (authError) throw authError;
         if (data.user && data.session) await saveProfile(data.user.id, displayName.trim(), role);

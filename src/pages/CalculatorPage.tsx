@@ -820,6 +820,9 @@ export function CalculatorPage({
                     <p>{language === 'ar'
                       ? 'المجموع الاعتيادي: 7.5% على الموظف و14.25% على صاحب العمل، أي 21.75% إجمالاً. يعتمد الحساب على الأجر الذي يدخل قانوناً ضمن الأجر الخاضع للاقتطاع، وليس بالضرورة كامل الراتب النقدي.'
                       : 'Standard total: 7.5% for the employee and 14.25% for the employer, or 21.75% combined. The calculation uses the legally insurable wage, which may differ from gross cash pay.'}</p>
+                    <a href="https://www.ssc.gov.jo/wp-content/uploads/2025/02/law-26.1.2025-compressed.pdf" target="_blank" rel="noreferrer" className="inline-flex font-semibold text-[#176B87] underline underline-offset-2">
+                      {language === 'ar' ? 'الرجوع إلى قانون الضمان الاجتماعي المنشور — المواد 24 و42 و48 و59' : 'Consult the published Social Security Law — Articles 24, 42, 48 and 59'}
+                    </a>
                   </div>
                 </section>
               )}

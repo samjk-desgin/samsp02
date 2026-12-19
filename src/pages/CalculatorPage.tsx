@@ -90,8 +90,12 @@ export function CalculatorPage({
       .then((items) => {
         if (!active || items === null) return;
         const cloudItems = items.map((item) => ({ id: item.id, ...item.payload, savedAt: item.payload.savedAt || item.created_at }));
-        setSavedCalculations(cloudItems.slice(0, MAX_SAVED_CALCULATIONS));
-        setSavedNotice(language === 'ar' ? 'نتائجك محفوظة في حسابك.' : 'Your results are saved to your account.');
+        if (cloudItems.length > 0) {
+          setSavedCalculations((current) => [...cloudItems, ...current.filter((local) => !cloudItems.some((cloud) => cloud.id === local.id))].slice(0, MAX_SAVED_CALCULATIONS));
+          setSavedNotice(language === 'ar' ? 'تُحفظ النتائج الجديدة في حسابك؛ والنتائج المحلية القديمة تبقى على هذا الجهاز.' : 'New results save to your account; older local results remain on this device.');
+        } else {
+          setSavedNotice(language === 'ar' ? 'لا توجد نتائج محفوظة في الحساب بعد؛ لم نحذف أي نتائج محلية.' : 'No account results yet; existing local results were kept.');
+        }
       })
       .catch(() => {
         if (active) setSavedNotice(language === 'ar' ? 'تعذّر تحميل النتائج السحابية؛ نعرض النسخة المحلية.' : 'Cloud results could not be loaded; showing the local copy.');

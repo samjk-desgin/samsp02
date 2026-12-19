@@ -98,11 +98,17 @@ export function AccountAuthPanel() {
     if (forgotPassword) {
       setBusy(true);
       try {
-        const { error: resetError } = await client.auth.resetPasswordForEmail(email.trim());
+        const { error: resetError } = await client.auth.resetPasswordForEmail(email.trim(), {
+          // Override the Supabase Site URL (which may still be localhost) with
+          // the actual SOCIVA origin that initiated the recovery request.
+          redirectTo: window.location.origin,
+        });
         if (resetError) throw resetError;
-        setMessage(isAr ? 'أرسلنا رمز استعادة إلى بريدك الإلكتروني. أدخليه هنا لإكمال التغيير.' : 'A password reset code has been sent to your email. Enter it here to continue.');
+        setMessage(isAr
+          ? 'أرسلنا رابط استعادة إلى بريدك الإلكتروني. افتحيه للعودة إلى SOCIVA ثم عيّني كلمة مرور جديدة.'
+          : 'A password reset link has been sent. Open it to return to SOCIVA and set a new password.');
         setForgotPassword(false);
-        setRecoveryOtpMode(true);
+        setRecoveryOtpMode(false);
       } catch (err) {
         setError(err instanceof Error ? err.message : (isAr ? 'تعذّر إرسال رابط الاستعادة.' : 'Could not send the reset link.'));
       } finally {

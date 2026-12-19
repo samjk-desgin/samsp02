@@ -68,7 +68,7 @@ export const enDictionary: TranslationDictionary = {
     methodologyStrip: [
       { label: 'Target Audience', value: 'Mandatory Employees & Voluntary Subscribers' },
       { label: 'Currency', value: 'Jordanian Dinar (JOD)' },
-      { label: 'Calculation Scope', value: 'Old-Age, Disability & Death Branch Only' },
+      { label: 'Calculation Scope', value: 'OADD preview + comprehensive branch calculator' },
       { label: 'Independence & Privacy', value: 'Independent Helper · No National IDs' },
     ],
     servicesHeading: 'Individual Social Security Services',
@@ -164,12 +164,12 @@ export const enDictionary: TranslationDictionary = {
     },
     largeWageAdvisoryTitle: 'High-Wage & Statutory Ceiling Advisory',
     largeWageAdvisoryBody:
-      'Your entered wage exceeds the general 2026 insurable wage ceiling of JOD 3,733. Statutory exceptions may apply to some insured categories, so this calculator displays a notice but does not block the entered wage.',
+      'Your entered wage exceeds the general 2026 insurable wage ceiling of JOD 3,733. This tool does not automatically cap the entered amount, so results may be overstated for categories subject to the ceiling. Legal exceptions apply to some cases; match the wage against your official SSC record.',
     isolatedScopeWarningTitle: 'OADD branch detail below; mandatory employees also see the full standard branch total',
     isolatedScopeWarningBody:
       'The first breakdown table shows the Old-Age, Disability & Death branch only. Mandatory employees also see the standard all-branch calculation below, including Work Injury, Maternity and Unemployment. Voluntary coverage remains a separate 17.5% OADD-only calculation.',
     saveResultLabel: 'Save result',
-    savedResultsTitle: 'Your saved results on this device',
+    savedResultsTitle: 'Saved Results',
     savedResultsEmpty: 'No saved results yet.',
     savedOnDeviceNote: 'Results are saved to your account when signed in, or on this device when using SOCIVA while signed out.',
     removeSavedResultLabel: 'Remove',
@@ -337,7 +337,7 @@ export const enDictionary: TranslationDictionary = {
     clearAllButton: 'Clear Values',
     saveComparisonButton: 'Save Comparison',
     savedComparisonsTitle: 'Saved Comparisons',
-    savedLocallyNotice: 'Comparisons are saved on this device only and are not linked to a personal account.',
+    savedLocallyNotice: 'Comparisons save to your account when signed in, or on this device when using SOCIVA while signed out.',
     emptySavedComparisons: 'No comparisons saved yet. Select “Save Comparison” to keep your current scenarios.',
     loadSavedComparison: 'Load',
     deleteSavedComparison: 'Delete comparison',

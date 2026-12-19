@@ -16,6 +16,7 @@ import { ACTIVE_CONTRIBUTION_RULES } from '../config/socialSecurityRules';
 import { useLanguage } from '../context/LanguageContext';
 import {
   calculateContributions,
+  calculateStandardMandatoryBranchBreakdown,
   formatJodAmount,
   getContributionDisplayDecimals,
   roundToCurrency,
@@ -256,17 +257,19 @@ export function CalculatorPage({
   const isMandatory =
     calculationResult?.membershipType === MembershipType.MANDATORY_EMPLOYEE;
 
-  // Standard private-sector statutory branch rates. Risk/category exceptions are disclosed below.
-  const fullBranchBreakdown = calculationResult && isMandatory ? [
-    { key: 'oadd', ar: 'الشيخوخة والعجز والوفاة', en: 'Old-age, disability & death', employeeRate: 0.065, employerRate: 0.11 },
-    { key: 'work-injury', ar: 'إصابات العمل', en: 'Work injury', employeeRate: 0, employerRate: 0.02 },
-    { key: 'maternity', ar: 'الأمومة', en: 'Maternity', employeeRate: 0, employerRate: 0.0075 },
-    { key: 'unemployment', ar: 'التعطل عن العمل', en: 'Unemployment', employeeRate: 0.01, employerRate: 0.005 },
-  ].map((branch) => ({
-    ...branch,
-    monthlyEmployee: roundToCurrency(calculationResult.monthlyInsuredWageJOD * branch.employeeRate),
-    monthlyEmployer: roundToCurrency(calculationResult.monthlyInsuredWageJOD * branch.employerRate),
-  })) : [];
+  // Standard private-sector rates; labels are localized and legal exceptions are disclosed below.
+  const branchLabels = {
+    oadd: { ar: 'الشيخوخة والعجز والوفاة', en: 'Old-age, disability & death' },
+    'work-injury': { ar: 'إصابات العمل', en: 'Work injury' },
+    maternity: { ar: 'الأمومة', en: 'Maternity' },
+    unemployment: { ar: 'التعطل عن العمل', en: 'Unemployment' },
+  } as const;
+  const fullBranchBreakdown = calculationResult && isMandatory
+    ? calculateStandardMandatoryBranchBreakdown(calculationResult.monthlyInsuredWageJOD).map((branch) => ({
+        ...branch,
+        ...branchLabels[branch.key],
+      }))
+    : [];
   const fullEmployeeRate = fullBranchBreakdown.reduce((sum, branch) => sum + branch.employeeRate, 0);
   const fullEmployerRate = fullBranchBreakdown.reduce((sum, branch) => sum + branch.employerRate, 0);
   const fullEmployeeMonthly = roundToCurrency(fullBranchBreakdown.reduce((sum, branch) => sum + branch.monthlyEmployee, 0));

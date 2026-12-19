@@ -241,6 +241,23 @@ export function CalculatorPage({
   const isMandatory =
     calculationResult?.membershipType === MembershipType.MANDATORY_EMPLOYEE;
 
+  // Standard private-sector statutory branch rates. Risk/category exceptions are disclosed below.
+  const fullBranchBreakdown = calculationResult && isMandatory ? [
+    { key: 'oadd', ar: 'الشيخوخة والعجز والوفاة', en: 'Old-age, disability & death', employeeRate: 0.065, employerRate: 0.11 },
+    { key: 'work-injury', ar: 'إصابات العمل', en: 'Work injury', employeeRate: 0, employerRate: 0.02 },
+    { key: 'maternity', ar: 'الأمومة', en: 'Maternity', employeeRate: 0, employerRate: 0.0075 },
+    { key: 'unemployment', ar: 'التعطل عن العمل', en: 'Unemployment', employeeRate: 0.01, employerRate: 0.005 },
+  ].map((branch) => ({
+    ...branch,
+    monthlyEmployee: roundToCurrency(calculationResult.monthlyInsuredWageJOD * branch.employeeRate),
+    monthlyEmployer: roundToCurrency(calculationResult.monthlyInsuredWageJOD * branch.employerRate),
+  })) : [];
+  const fullEmployeeRate = fullBranchBreakdown.reduce((sum, branch) => sum + branch.employeeRate, 0);
+  const fullEmployerRate = fullBranchBreakdown.reduce((sum, branch) => sum + branch.employerRate, 0);
+  const fullEmployeeMonthly = roundToCurrency(fullBranchBreakdown.reduce((sum, branch) => sum + branch.monthlyEmployee, 0));
+  const fullEmployerMonthly = roundToCurrency(fullBranchBreakdown.reduce((sum, branch) => sum + branch.monthlyEmployer, 0));
+  const fullTotalMonthly = roundToCurrency(fullEmployeeMonthly + fullEmployerMonthly);
+
   return (
     <div className="space-y-8">
       {/* Page Header */}
@@ -736,6 +753,89 @@ export function CalculatorPage({
                     : t.calculator.precisionNote2Decimals}
                 </div>
               </div>
+
+              {/* Comprehensive statutory breakdown for standard mandatory private-sector coverage */}
+              {isMandatory && (
+                <section className="space-y-4 rounded-2xl border border-[#BFD5E2] bg-white p-5 shadow-[0_3px_14px_rgba(16,36,58,0.03)] sm:p-6">
+                  <div className="space-y-1">
+                    <h2 className="text-base font-bold text-[#10243A]">
+                      {language === 'ar' ? 'الحاسبة الشاملة — جميع فروع الضمان' : 'Comprehensive Calculator — All Social Security Branches'}
+                    </h2>
+                    <p className="text-xs leading-relaxed text-[#4B6073]">
+                      {language === 'ar'
+                        ? 'للموظف المشمول إلزامياً في منشأة من القطاع الخاص، وفق النسب الاعتيادية المنشورة. تظهر حصة الموظف وصاحب العمل منفصلتين.'
+                        : 'For a mandatory employee in a private-sector establishment, using the standard published rates. Employee and employer shares are shown separately.'}
+                    </p>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[560px] text-start text-sm">
+                      <thead>
+                        <tr className="border-b border-[#DCE4EC] bg-[#F4F7FA] text-xs text-[#4B6073]">
+                          <th className="px-3 py-3 text-start">{language === 'ar' ? 'فرع التأمين' : 'Insurance branch'}</th>
+                          <th className="px-3 py-3 text-end">{language === 'ar' ? 'الموظف' : 'Employee'}</th>
+                          <th className="px-3 py-3 text-end">{language === 'ar' ? 'صاحب العمل' : 'Employer'}</th>
+                          <th className="px-3 py-3 text-end">{language === 'ar' ? 'المجموع الشهري' : 'Monthly total'}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#EEF2F6]">
+                        {fullBranchBreakdown.map((branch) => (
+                          <tr key={branch.key}>
+                            <td className="px-3 py-3 font-medium text-[#172B3A]">{language === 'ar' ? branch.ar : branch.en}</td>
+                            <td className="font-numeric px-3 py-3 text-end">{formatPercent(branch.employeeRate)} · {formatAmount(branch.monthlyEmployee)}</td>
+                            <td className="font-numeric px-3 py-3 text-end">{formatPercent(branch.employerRate)} · {formatAmount(branch.monthlyEmployer)}</td>
+                            <td className="font-numeric px-3 py-3 text-end font-semibold">{formatAmount(roundToCurrency(branch.monthlyEmployee + branch.monthlyEmployer))}</td>
+                          </tr>
+                        ))}
+                        <tr className="bg-[#F4F7FA] font-bold text-[#10243A]">
+                          <td className="px-3 py-3">{language === 'ar' ? 'الإجمالي' : 'Total'}</td>
+                          <td className="font-numeric px-3 py-3 text-end">{formatPercent(fullEmployeeRate)} · {formatAmount(fullEmployeeMonthly)}</td>
+                          <td className="font-numeric px-3 py-3 text-end">{formatPercent(fullEmployerRate)} · {formatAmount(fullEmployerMonthly)}</td>
+                          <td className="font-numeric px-3 py-3 text-end">{formatPercent(fullEmployeeRate + fullEmployerRate)} · {formatAmount(fullTotalMonthly)}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-xl bg-[#F4F7FA] p-3">
+                      <p className="text-xs text-[#5A6F82]">{language === 'ar' ? 'حصة الموظف شهرياً' : 'Employee monthly share'}</p>
+                      <p className="font-numeric mt-1 text-lg font-bold text-[#10243A]">{formatAmount(fullEmployeeMonthly)}</p>
+                      <p className="font-numeric text-xs text-[#5A6F82]">{formatAmount(roundToCurrency(fullEmployeeMonthly * 12))} / {language === 'ar' ? 'سنوياً' : 'yearly'}</p>
+                    </div>
+                    <div className="rounded-xl bg-[#F4F7FA] p-3">
+                      <p className="text-xs text-[#5A6F82]">{language === 'ar' ? 'حصة صاحب العمل شهرياً' : 'Employer monthly share'}</p>
+                      <p className="font-numeric mt-1 text-lg font-bold text-[#10243A]">{formatAmount(fullEmployerMonthly)}</p>
+                      <p className="font-numeric text-xs text-[#5A6F82]">{formatAmount(roundToCurrency(fullEmployerMonthly * 12))} / {language === 'ar' ? 'سنوياً' : 'yearly'}</p>
+                    </div>
+                    <div className="rounded-xl bg-[#EAF4F8] p-3">
+                      <p className="text-xs text-[#176B87]">{language === 'ar' ? 'إجمالي الاشتراك الشهري' : 'Total monthly contribution'}</p>
+                      <p className="font-numeric mt-1 text-lg font-bold text-[#10243A]">{formatAmount(fullTotalMonthly)}</p>
+                      <p className="font-numeric text-xs text-[#176B87]">{formatAmount(roundToCurrency(fullTotalMonthly * 12))} / {language === 'ar' ? 'سنوياً' : 'yearly'}</p>
+                    </div>
+                  </div>
+                  <div className="space-y-2 rounded-xl border border-[#E8D9B7] bg-[#FFFBF2] p-3 text-xs leading-relaxed text-[#6D5832]">
+                    <p className="font-semibold">{language === 'ar' ? 'ملاحظات قانونية واستثناءات مهمة' : 'Important legal notes and exceptions'}</p>
+                    <p>{language === 'ar'
+                      ? 'هذه النسب هي الحالة الاعتيادية: إصابات العمل 2% على صاحب العمل وقد ترفع وفق درجة مخاطر المنشأة حتى 4%. وقد تختلف النسب أو فروع الشمول لبعض الفئات والقطاعات؛ كما يسمح القانون بتخفيض حصة المنشأة في فرع الشيخوخة والعجز والوفاة لفئات محددة من الأردنيين دون 30 سنة ممن لم يسبق شمولهم، وتوجد أحكام خاصة للعاملين في الحيازات الزراعية. لا تشمل النتيجة هذه الاستثناءات أو أي قرار خاص بمنشأتك.'
+                      : 'These are standard rates: work injury is 2% paid by the employer and may be increased according to establishment risk, up to 4%. Coverage and rates can differ for specific categories and sectors. The law also allows a reduction in the employer OADD share for certain Jordanian employees under 30 with no prior coverage, and provides special rules for agricultural holdings. This result does not apply those exceptions or any establishment-specific decision.'}</p>
+                    <p>{language === 'ar'
+                      ? 'المجموع الاعتيادي: 7.5% على الموظف و14.25% على صاحب العمل، أي 21.75% إجمالاً. يعتمد الحساب على الأجر الذي يدخل قانوناً ضمن الأجر الخاضع للاقتطاع، وليس بالضرورة كامل الراتب النقدي.'
+                      : 'Standard total: 7.5% for the employee and 14.25% for the employer, or 21.75% combined. The calculation uses the legally insurable wage, which may differ from gross cash pay.'}</p>
+                  </div>
+                </section>
+              )}
+
+              {!isMandatory && (
+                <section className="space-y-2 rounded-2xl border border-[#DCE4EC] bg-white p-5">
+                  <h2 className="text-base font-bold text-[#10243A]">
+                    {language === 'ar' ? 'الاشتراك الاختياري — الحساب المنفصل' : 'Voluntary Subscription — Separate Calculation'}
+                  </h2>
+                  <p className="text-sm leading-relaxed text-[#4B6073]">
+                    {language === 'ar'
+                      ? 'يُحتسب الاشتراك الاختياري هنا بنسبة 17.5% لفرع الشيخوخة والعجز والوفاة فقط، ويتحملها المشترك بالكامل. لا تُضاف إليه فروع إصابات العمل أو الأمومة أو التعطل الخاصة باشتراك المنشآت الإلزامي.'
+                      : 'Voluntary coverage is calculated here at 17.5% for the Old-Age, Disability & Death branch only, paid entirely by the subscriber. The mandatory employer-linked Work Injury, Maternity and Unemployment branches are not added.'}
+                  </p>
+                </section>
+              )}
 
               {/* Step-by-Step Calculation Explanations */}
               <div className="space-y-4 rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5 sm:p-6">

@@ -16,6 +16,7 @@ import {
   addYearsToYearMonth,
   assessPreliminaryEligibility,
   calculateContributions,
+  calculateStandardMandatoryBranchBreakdown,
   calculateMonthsBetweenYearMonth,
   compareRetirementScenarios,
   computeAgeParts,
@@ -344,6 +345,43 @@ describe('calculateContributions', () => {
     assert.equal(aboveThreshold.largeWageAdvisory, true);
     assert.equal(aboveThreshold.monthlyTotalContributionJOD, 700);
     assert.equal(aboveThreshold.annualTotalContributionJOD, 8400);
+  });
+});
+
+describe('calculateStandardMandatoryBranchBreakdown', () => {
+  it('computes every standard private-sector branch and reconciles totals', () => {
+    const branches = calculateStandardMandatoryBranchBreakdown(1000);
+    assert.deepEqual(branches.map((branch) => branch.key), [
+      'oadd', 'work-injury', 'maternity', 'unemployment',
+    ]);
+    assert.deepEqual(branches.map((branch) => [branch.employeeRate, branch.employerRate]), [
+      [0.065, 0.11],
+      [0, 0.02],
+      [0, 0.0075],
+      [0.01, 0.005],
+    ]);
+    assert.deepEqual(branches.map((branch) => [branch.monthlyEmployee, branch.monthlyEmployer]), [
+      [65, 110],
+      [0, 20],
+      [0, 7.5],
+      [10, 5],
+    ]);
+    const employeeTotal = branches.reduce((sum, branch) => sum + branch.monthlyEmployee, 0);
+    const employerTotal = branches.reduce((sum, branch) => sum + branch.monthlyEmployer, 0);
+    assert.equal(employeeTotal, 75);
+    assert.equal(employerTotal, 142.5);
+    assert.equal(roundToCurrency(employeeTotal + employerTotal), 217.5);
+  });
+
+  it('rounds each branch to fils and rejects invalid wage inputs', () => {
+    const branches = calculateStandardMandatoryBranchBreakdown(200.07);
+    const employeeTotal = branches.reduce((sum, branch) => sum + branch.monthlyEmployee, 0);
+    const employerTotal = branches.reduce((sum, branch) => sum + branch.monthlyEmployer, 0);
+    assert.equal(roundToCurrency(employeeTotal), employeeTotal);
+    assert.equal(roundToCurrency(employerTotal), employerTotal);
+    assert.throws(() => calculateStandardMandatoryBranchBreakdown(0));
+    assert.throws(() => calculateStandardMandatoryBranchBreakdown(-1));
+    assert.throws(() => calculateStandardMandatoryBranchBreakdown(Number.NaN));
   });
 });
 

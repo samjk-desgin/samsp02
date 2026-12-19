@@ -29,15 +29,30 @@ export function AccountAuthPanel() {
     let active = true;
     let unsubscribe: (() => void) | undefined;
 
+    // Supabase recovery links return to the app with type=recovery in the URL hash.
+    // Capture it before Supabase consumes/clears the hash during session detection.
+    const isRecoveryRedirect = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery'
+      || new URLSearchParams(window.location.search).get('type') === 'recovery';
+
     initializeSupabase().then((configuredClient) => {
       if (!active) return;
       setClient(configuredClient);
       setConfigLoaded(true);
       if (!configuredClient) return;
 
+      // Subscribe before reading the session so PASSWORD_RECOVERY cannot be missed
+      // while Supabase is processing the incoming recovery link.
+      const { data: listener } = configuredClient.auth.onAuthStateChange((event, nextSession) => {
+        if (!active) return;
+        setSession(nextSession);
+        if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
+      });
+      unsubscribe = () => listener.subscription.unsubscribe();
+
       configuredClient.auth.getSession().then(({ data }) => {
         if (!active) return;
         setSession(data.session);
+        if (isRecoveryRedirect && data.session) setRecoveryMode(true);
         // OAuth returns to this page with an existing session; ensure its profile row exists too.
         const user = data.session?.user;
         if (user) {
@@ -56,13 +71,6 @@ export function AccountAuthPanel() {
           });
         }
       });
-      const { data: listener } = configuredClient.auth.onAuthStateChange((event, nextSession) => {
-        if (active) {
-          setSession(nextSession);
-          if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
-        }
-      });
-      unsubscribe = () => listener.subscription.unsubscribe();
     });
 
     return () => {

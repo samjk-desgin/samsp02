@@ -33,7 +33,11 @@ export function AccountAuthPanel() {
     // Capture it before Supabase consumes/clears the hash during session detection.
     const recoveryHashParams = new URLSearchParams(window.location.hash.slice(1));
     const recoverySearchParams = new URLSearchParams(window.location.search);
-    const isRecoveryRedirect = recoverySearchParams.get('sociva_recovery') === '1'
+    const isRecoveryRedirect = (() => {
+      try { return window.localStorage.getItem('sociva_password_recovery_pending') === '1'; }
+      catch { return false; }
+    })()
+      || recoverySearchParams.get('sociva_recovery') === '1'
       || recoveryHashParams.get('type') === 'recovery'
       || recoverySearchParams.get('type') === 'recovery'
       // PKCE recovery links may carry a one-time code instead of type=recovery.
@@ -51,14 +55,20 @@ export function AccountAuthPanel() {
       const { data: listener } = configuredClient.auth.onAuthStateChange((event, nextSession) => {
         if (!active) return;
         setSession(nextSession);
-        if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
+        if (event === 'PASSWORD_RECOVERY') {
+          setRecoveryMode(true);
+          try { window.localStorage.removeItem('sociva_password_recovery_pending'); } catch { /* Storage may be unavailable. */ }
+        }
       });
       unsubscribe = () => listener.subscription.unsubscribe();
 
       configuredClient.auth.getSession().then(({ data }) => {
         if (!active) return;
         setSession(data.session);
-        if (isRecoveryRedirect && data.session) setRecoveryMode(true);
+        if (isRecoveryRedirect && data.session) {
+          setRecoveryMode(true);
+          try { window.localStorage.removeItem('sociva_password_recovery_pending'); } catch { /* Storage may be unavailable. */ }
+        }
         // OAuth returns to this page with an existing session; ensure its profile row exists too.
         const user = data.session?.user;
         if (user) {
@@ -112,12 +122,16 @@ export function AccountAuthPanel() {
     if (forgotPassword) {
       setBusy(true);
       try {
+        try { window.localStorage.setItem('sociva_password_recovery_pending', '1'); } catch { /* URL recovery markers remain available if storage is blocked. */ }
         const { error: resetError } = await client.auth.resetPasswordForEmail(email.trim(), {
-          // Override the Supabase Site URL (which may still be localhost) with
-          // the actual SOCIVA origin that initiated the recovery request.
-          redirectTo: `${window.location.origin}/?sociva_recovery=1`,
+          // Use the exact app origin already accepted by Supabase's redirect allow list.
+          // The pending marker preserves the recovery route without adding query parameters.
+          redirectTo: window.location.origin,
         });
-        if (resetError) throw resetError;
+        if (resetError) {
+          try { window.localStorage.removeItem('sociva_password_recovery_pending'); } catch { /* Ignore storage cleanup errors. */ }
+          throw resetError;
+        }
         setMessage(isAr
           ? 'أرسلنا رابط استعادة إلى بريدك الإلكتروني. افتحيه للعودة إلى SOCIVA ثم عيّني كلمة مرور جديدة.'
           : 'A password reset link has been sent. Open it to return to SOCIVA and set a new password.');

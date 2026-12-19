@@ -410,7 +410,7 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
       <section className="grid gap-3 rounded-2xl border border-[#E0E7EF] bg-white p-5 sm:grid-cols-3 sm:p-6">
         <div className="flex items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0F4F8] text-[#607286]"><Wallet className="h-4 w-4" /></span>
-          <div><h3 className="text-xs font-bold text-[#10243A]">{isAr ? 'حساب SOCIVA' : 'SOCIVA account'}</h3><p className="mt-1 text-[11px] leading-5 text-[#718294]">{isAr ? 'يمكنك إنشاء حساب وتسجيل الدخول بالبريد أو Google. البيانات الشخصية التي تدخلها في هذه الصفحة تبقى محفوظة محلياً على هذا الجهاز.' : 'Create an account and sign in with email or Google. Personal workspace entries on this page are currently stored locally in this browser.'}</p></div>
+          <div><h3 className="text-xs font-bold text-[#10243A]">{isAr ? 'حساب SOCIVA' : 'SOCIVA account'}</h3><p className="mt-1 text-[11px] leading-5 text-[#718294]">{isAr ? 'تُحفظ نتائج الحاسبة ومقارنات التخطيط في حسابك عند تسجيل الدخول. سجل الأجور والتذكيرات واختيار الصفة تبقى محلية على هذا الجهاز.' : 'Calculator results and planning comparisons sync to your account when signed in. Wage history, reminders, and profile selection remain local to this device.'}</p></div>
         </div>
         <div className="flex items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0F4F8] text-[#607286]"><RefreshCw className="h-4 w-4" /></span>

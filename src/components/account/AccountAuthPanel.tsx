@@ -33,7 +33,8 @@ export function AccountAuthPanel() {
     // Capture it before Supabase consumes/clears the hash during session detection.
     const recoveryHashParams = new URLSearchParams(window.location.hash.slice(1));
     const recoverySearchParams = new URLSearchParams(window.location.search);
-    const isRecoveryRedirect = recoveryHashParams.get('type') === 'recovery'
+    const isRecoveryRedirect = recoverySearchParams.get('sociva_recovery') === '1'
+      || recoveryHashParams.get('type') === 'recovery'
       || recoverySearchParams.get('type') === 'recovery'
       // PKCE recovery links may carry a one-time code instead of type=recovery.
       || recoveryHashParams.has('code')
@@ -114,7 +115,7 @@ export function AccountAuthPanel() {
         const { error: resetError } = await client.auth.resetPasswordForEmail(email.trim(), {
           // Override the Supabase Site URL (which may still be localhost) with
           // the actual SOCIVA origin that initiated the recovery request.
-          redirectTo: window.location.origin,
+          redirectTo: `${window.location.origin}/?sociva_recovery=1`,
         });
         if (resetError) throw resetError;
         setMessage(isAr

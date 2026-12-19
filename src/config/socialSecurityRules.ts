@@ -54,11 +54,11 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'Statutory Minimum Wage & Insurable Wage Ceiling Schedules',
     },
     articleOrSection: {
-      ar: 'الحد الأدنى العام للأجور 290 ديناراً من 1/1/2025 إلى 31/12/2027 وفق قرار وزارة العمل؛ وسقف الأجر الخاضع لاشتراكات الضمان لعام 2026 هو 3,733 ديناراً وفق إعلان المؤسسة المنشور عبر بترا. قد تنطبق استثناءات على فئات محددة، ومنها بعض حالات الشمول قبل 1/5/2010؛ لا يُعامل الرقمان كحدين شاملين لكل حالة.',
-      en: 'General minimum wage: JOD 290 from 2025-01-01 through 2027-12-31 under the Ministry of Labour decision; 2026 insurable-wage ceiling: JOD 3,733 per the Corporation announcement carried by Petra. Category-specific exceptions may apply, including certain pre-2010 coverage cases; neither figure should be treated as universal for every insured person.',
+      ar: 'الحد الأدنى العام للأجور 290 ديناراً من 1/1/2025 إلى 31/12/2027 وفق قرار وزارة العمل؛ وسقف الأجر الخاضع لاشتراكات الضمان لعام 2026 هو 3,733 ديناراً وفق إعلان المؤسسة المنشور عبر بترا. توجد استثناءات على الحد الأدنى لبعض الفئات والقطاعات، ومنها قطاع الألبسة وبعض العاملين في المنازل غير الأردنيين؛ كما توجد استثناءات تاريخية لسقف الأجر لبعض حالات الشمول قبل 15/10/2009. لا يُعامل الرقمان كحدين شاملين لكل حالة.',
+      en: 'General minimum wage: JOD 290 from 2025-01-01 through 2027-12-31 under the Ministry of Labour decision; 2026 insurable-wage ceiling: JOD 3,733 per the Corporation announcement carried by Petra. Minimum-wage exceptions apply to certain categories and sectors, including the clothing sector and some non-Jordanian domestic workers; historical insurable-ceiling exceptions also apply to certain pre-15 October 2009 coverage cases. Neither figure is universal for every insured person.',
     },
     effectiveDate: null,
-    url: 'https://petra.gov.jo/ar/news/الضمان-3733-ديناراً-الحد-الأعلى-للأجر-المشمول-بأحكام-القانون',
+    url: 'https://www.petra.gov.jo/en/news/ssc-says-jd3733-maximum-wage-for-social-security-deductions%C2%A0',
     verificationStatus: 'pending_legal_verification',
   },
 };

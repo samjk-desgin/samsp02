@@ -35,7 +35,8 @@ function getNormalizedHash(): string {
 function isPasswordRecoveryRedirect(): boolean {
   const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
   const searchParams = new URLSearchParams(window.location.search);
-  return hashParams.get('type') === 'recovery'
+  return searchParams.get('sociva_recovery') === '1'
+    || hashParams.get('type') === 'recovery'
     || searchParams.get('type') === 'recovery'
     // Supabase PKCE redirects can return a one-time code instead of type=recovery.
     || hashParams.has('code')

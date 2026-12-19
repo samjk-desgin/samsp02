@@ -55,7 +55,7 @@ export const enDictionary: TranslationDictionary = {
     kicker: 'Jordan Social Security Services',
     heroTitle: 'Understand your contributions and retirement options with clarity',
     heroSubtitle:
-      'SOCIVA helps mandatory employees and voluntary subscribers in Jordan calculate Old-Age, Disability & Death branch contributions, review preliminary eligibility prerequisites, compare future scenarios, and read simplified guidance.',
+      'SOCIVA helps mandatory employees and voluntary subscribers in Jordan understand contribution branches through a comprehensive calculator, review preliminary eligibility inputs, compare future scenarios, and access official source guidance.',
     primaryCta: 'Open Contribution Calculator',
     secondaryCta: 'Check Preliminary Eligibility',
     quickCalcTitle: 'Quick OADD Contribution Preview',
@@ -80,7 +80,7 @@ export const enDictionary: TranslationDictionary = {
         index: '01',
         title: 'Contribution Calculator',
         description:
-          'Compute isolated monthly and annual Old-Age, Disability & Death branch contributions in JOD for mandatory employees (6.5% / 11%) and voluntary subscribers (17.5%).',
+          'Review the standard mandatory contribution branches with separate shares, or calculate voluntary OADD-only coverage (17.5%) in JOD.',
         actionLabel: 'Open Calculator',
       },
       {
@@ -171,7 +171,7 @@ export const enDictionary: TranslationDictionary = {
     saveResultLabel: 'Save result',
     savedResultsTitle: 'Your saved results on this device',
     savedResultsEmpty: 'No saved results yet.',
-    savedOnDeviceNote: 'Save up to five recent results for later reference. They stay in this browser on this device, not in a personal account.',
+    savedOnDeviceNote: 'Results are saved to your account when signed in, or on this device when using SOCIVA while signed out.',
     removeSavedResultLabel: 'Remove',
     resultsHeading: 'Illustrative Contribution Breakdown',
     resultScopeNoticeTitle: 'The following table shows the OADD branch only',
@@ -251,6 +251,9 @@ export const enDictionary: TranslationDictionary = {
       'Enter minimal test inputs to understand retirement conditions and check prerequisite completeness. The result shown is preliminary and NOT an official decision.',
     privacyBanner:
       'Privacy Notice: This check never asks for National ID numbers, employer IDs, or personal login credentials.',
+    proposedLawNoticeTitle: 'Notice about the 2026 Social Security Law amendment draft',
+    proposedLawNoticeBody: 'As of December 19, 2026, the parliamentary Labour Committee has agreed on amendments to the draft bill and stated that it will undergo broader discussion in the House. SOCIVA does not treat these proposals as enacted law. This check therefore uses the currently published Article 62 rules (age 60 for men and 55 for women, with 180 contributions including 84 actual contributions) until an amending law is passed and officially published.',
+    proposedLawNoticeLink: 'Follow the draft bill updates from Jordan News Agency (Petra)',
     formTitle: 'Preliminary Check Inputs',
     sampleDataNotice:
       'Pre-filled inputs are fictional, editable test sample data (not real personal records). Modify or clear any field and run the check.',

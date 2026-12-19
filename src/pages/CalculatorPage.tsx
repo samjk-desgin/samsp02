@@ -136,7 +136,12 @@ export function CalculatorPage({
       try { window.localStorage.setItem(SAVED_CALCULATIONS_KEY, JSON.stringify(next)); } catch { /* Keep the current session usable. */ }
       setSavedNotice(language === 'ar' ? 'حُفظت النتيجة على هذا الجهاز فقط. سجّلي الدخول للحفظ في حسابك.' : 'Saved on this device only. Sign in to save to your account.');
     } catch {
-      setSavedNotice(language === 'ar' ? 'تعذّر الحفظ في الحساب؛ لم نحذف بياناتك المحلية.' : 'Could not save to your account; your local data was kept.');
+      const next = [saved, ...savedCalculations.filter((item) =>
+        !(item.membershipType === saved.membershipType && item.wageJOD === saved.wageJOD)
+      )].slice(0, MAX_SAVED_CALCULATIONS);
+      setSavedCalculations(next);
+      try { window.localStorage.setItem(SAVED_CALCULATIONS_KEY, JSON.stringify(next)); } catch { /* Keep the current session usable. */ }
+      setSavedNotice(language === 'ar' ? 'تعذّر الحفظ في الحساب؛ حُفظت النتيجة على هذا الجهاز.' : 'Account save failed; the result was saved on this device.');
     }
   };
 

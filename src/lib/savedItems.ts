@@ -45,7 +45,7 @@ export async function createUserSavedItem<T>(itemType: string, title: string, pa
 
 export async function deleteUserSavedItem(id: string): Promise<void> {
   const auth = await getAuthenticatedClient();
-  if (!auth) return;
+  if (!auth) throw new Error('Sign in is required to delete an account-saved item.');
   const { error } = await auth.client.from('saved_items').delete().eq('id', id).eq('user_id', auth.userId);
   if (error) throw error;
 }

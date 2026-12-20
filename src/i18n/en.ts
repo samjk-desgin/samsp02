@@ -23,7 +23,7 @@ export const enDictionary: TranslationDictionary = {
     home: 'Home',
     calculator: 'Calculator',
     eligibility: 'Eligibility',
-    planner: 'Planner',
+    planner: 'Retirement Advisor',
     guide: 'Guide',
     about: 'About Us',
     account: 'My Account',

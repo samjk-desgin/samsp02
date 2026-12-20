@@ -17,6 +17,8 @@ export function AccountAuthPanel() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [forgotPassword, setForgotPassword] = useState(false);
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [recoveryOtpMode, setRecoveryOtpMode] = useState(false);
@@ -280,7 +282,7 @@ export function AccountAuthPanel() {
             </label>
             <label className="text-sm font-medium text-[#40566A]">
               {isAr ? 'كلمة المرور الجديدة (8 أحرف على الأقل)' : 'New password (at least 8 characters)'}
-              <input className={fieldClass} type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" minLength={8} required />
+              <div className="relative mt-1"><input className={`${fieldClass} pe-16`} type={showNewPassword ? "text" : "password"} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" minLength={8} required /><button type="button" onClick={() => setShowNewPassword((v) => !v)} className="absolute inset-y-0 end-3 text-xs font-semibold text-[#168BC5]" aria-label={showNewPassword ? (isAr ? "إخفاء كلمة المرور" : "Hide password") : (isAr ? "إظهار كلمة المرور" : "Show password")}>{showNewPassword ? (isAr ? "إخفاء" : "Hide") : (isAr ? "إظهار" : "Show")}</button></div>
             </label>
             <button type="submit" disabled={busy} className="rounded-xl bg-[#168BC5] px-4 py-3 text-sm font-bold text-white disabled:opacity-50">
               {busy ? (isAr ? 'جارٍ التنفيذ...' : 'Working...') : (isAr ? 'التحقق وحفظ كلمة المرور' : 'Verify code and save password')}
@@ -290,7 +292,7 @@ export function AccountAuthPanel() {
           <form onSubmit={handleSubmit} className="mt-4 grid gap-3">
             <label className="text-sm font-medium text-[#40566A]">
               {isAr ? 'كلمة المرور الجديدة (8 أحرف على الأقل)' : 'New password (at least 8 characters)'}
-              <input className={fieldClass} type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" minLength={8} required />
+              <div className="relative mt-1"><input className={`${fieldClass} pe-16`} type={showNewPassword ? "text" : "password"} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" minLength={8} required /><button type="button" onClick={() => setShowNewPassword((v) => !v)} className="absolute inset-y-0 end-3 text-xs font-semibold text-[#168BC5]" aria-label={showNewPassword ? (isAr ? "إخفاء كلمة المرور" : "Hide password") : (isAr ? "إظهار كلمة المرور" : "Show password")}>{showNewPassword ? (isAr ? "إخفاء" : "Hide") : (isAr ? "إظهار" : "Show")}</button></div>
             </label>
             <button type="submit" disabled={busy} className="rounded-xl bg-[#168BC5] px-4 py-3 text-sm font-bold text-white disabled:opacity-50">
               {busy ? (isAr ? 'جارٍ التنفيذ...' : 'Working...') : (isAr ? 'حفظ كلمة المرور الجديدة' : 'Save new password')}
@@ -336,7 +338,7 @@ export function AccountAuthPanel() {
               </label>
               {!forgotPassword && <label className="text-sm font-medium text-[#40566A] sm:col-span-2">
                 {isAr ? 'كلمة المرور (8 أحرف على الأقل)' : 'Password (at least 8 characters)'}
-                <input className={fieldClass} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={8} required />
+                <div className="relative mt-1"><input className={`${fieldClass} pe-16`} type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={8} required /><button type="button" onClick={() => setShowPassword((v) => !v)} className="absolute inset-y-0 end-3 text-xs font-semibold text-[#168BC5]" aria-label={showPassword ? (isAr ? "إخفاء كلمة المرور" : "Hide password") : (isAr ? "إظهار كلمة المرور" : "Show password")}>{showPassword ? (isAr ? "إخفاء" : "Hide") : (isAr ? "إظهار" : "Show")}</button></div>
               </label>}
               <button type="submit" disabled={busy} className="rounded-xl bg-[#168BC5] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#1176A8] disabled:opacity-50 sm:col-span-2">
                 {busy ? (isAr ? 'جارٍ التنفيذ...' : 'Working...') : forgotPassword ? (isAr ? 'إرسال رمز الاستعادة' : 'Send recovery code') : mode === 'signup' ? (isAr ? 'إنشاء الحساب بالبريد' : 'Create account with email') : (isAr ? 'دخول بالبريد' : 'Sign in with email')}

@@ -584,6 +584,7 @@ export function assessPreliminaryEligibility(
   const hazardousMonths = hazardousMonthsValidation.isValid ? hazardousMonthsValidation.parsedMonths : null;
   if (
     input.insuranceHistory === InsuranceHistoryContext.HAZARDOUS_OCCUPATION &&
+    input.serviceEnded === true &&
     computedAgeYears !== null && computedAgeYears >= 45 && genderKnown &&
     actualMonthsAvailable && input.officiallyClassifiedHazardousOccupation === true &&
     hazardousMonths !== null && hazardousMonths >= 60

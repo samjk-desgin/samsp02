@@ -110,6 +110,11 @@ export function PlannerPage() {
     createDefaultScenario('B', t.planner.scenarioDefaults.nameB)
   );
   const [scenarioC, setScenarioC] = useState<RetirementScenarioInput | null>(null);
+  const applyAdvisorInputs = (months: string, membershipType: MembershipType, wage: string) => {
+    setScenarioA((current) => ({ ...current, currentSubscribedMonthsInput: months, membershipType, assumedMonthlyWageInput: wage }));
+    setScenarioB((current) => ({ ...current, currentSubscribedMonthsInput: months, membershipType, assumedMonthlyWageInput: wage }));
+    setScenarioC((current) => current ? ({ ...current, currentSubscribedMonthsInput: months, membershipType, assumedMonthlyWageInput: wage }) : current);
+  };
   const [savedNotice, setSavedNotice] = useState('');
   const [savedComparisons, setSavedComparisons] = useState<SavedPlannerComparison[]>(() => {
     try {

@@ -613,6 +613,13 @@ export function assessPreliminaryEligibility(
     : null;
   const historicalMonthsConsistent = historicalActualMonths !== null &&
     actualServiceMonths !== null && historicalActualMonths <= actualServiceMonths;
+  if ((input.actualServiceMonthsBefore20140301Input ?? '').trim() !== '') {
+    if (!historicalMonthsValidation.isValid) {
+      validationErrors.push('INVALID_HISTORICAL_ACTUAL_MONTHS');
+    } else if (actualServiceMonths !== null && historicalActualMonths! > actualServiceMonths) {
+      validationErrors.push('HISTORICAL_ACTUAL_EXCEEDS_TOTAL');
+    }
+  }
 
   if (
     input.serviceEnded === true && computedAgeYears !== null && ageBeforeLaw !== null &&
@@ -627,7 +634,7 @@ export function assessPreliminaryEligibility(
       { priorAge: 42, currentAge: 48, months: currentThresholds[2], clause: '3' },
     ];
     for (const track of transitionalTracks) {
-      if (ageBeforeLaw.years >= track.priorAge && computedAgeYears >= track.currentAge && actualServiceMonths! >= track.months) {
+      if (ageBeforeLaw.years === track.priorAge && computedAgeYears >= track.currentAge && actualServiceMonths! >= track.months) {
         preliminaryRouteMatches.push({
           ar: `تطابق أولي محتمل مع المسار الانتقالي للمادة 64/ب/${track.clause}: العمر قبل نفاذ القانون ${ageBeforeLaw.years} سنة، والعمر الحالي ${computedAgeYears}، والاشتراكات الفعلية ${actualServiceMonths} شهر. يلزم تأكيد السجل لدى الضمان.`,
           en: `Preliminary possible match for Article 64(b)(${track.clause}): age before the law took effect was ${ageBeforeLaw.years}, current age is ${computedAgeYears}, and actual contributions are ${actualServiceMonths} months. SSC must verify the official record.`,

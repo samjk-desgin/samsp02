@@ -577,7 +577,7 @@ export function assessPreliminaryEligibility(
     }
   }
 
-  // Article 64(c): hazardous work requires official classification and 24 hazardous months in the last 10 years.
+  // Article 64(c): hazardous work requires official classification and 60 hazardous months in the last 10 years.
   const hazardousMonthsValidation = validateSubscribedMonthsInput(
     input.hazardousOccupationMonthsLast10YearsInput ?? '',
     120
@@ -588,7 +588,7 @@ export function assessPreliminaryEligibility(
     input.serviceEnded === true &&
     computedAgeYears !== null && computedAgeYears >= 45 && genderKnown &&
     actualMonthsAvailable && input.officiallyClassifiedHazardousOccupation === true &&
-    hazardousMonths !== null && hazardousMonths >= 24
+    hazardousMonths !== null && hazardousMonths >= 60
   ) {
     const requiredActualMonths = input.gender === GenderOption.MALE ? 216 : 180;
     if (actualServiceMonths! >= requiredActualMonths) {

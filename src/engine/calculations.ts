@@ -540,6 +540,24 @@ export function assessPreliminaryEligibility(
     en: `Coverage track recorded (${input.membershipType === MembershipType.MANDATORY_EMPLOYEE ? 'Mandatory Employee' : 'Voluntary Subscriber'}).`,
   });
 
+  if (
+    input.insuranceHistory === InsuranceHistoryContext.STANDARD_GENERAL &&
+    computedAgeYears !== null &&
+    input.gender !== GenderOption.UNSPECIFIED
+  ) {
+    const requiredAge = input.gender === GenderOption.MALE ? 60 : 55;
+    if (computedAgeYears < requiredAge) {
+      missingRequirements.push({
+        ar: `العمر الحالي ${computedAgeYears} سنة؛ السن المرجعي لتقاعد الشيخوخة الاعتيادي هو ${requiredAge} سنة.`,
+        en: `Current age is ${computedAgeYears}; the standard old-age reference age is ${requiredAge}.`,
+      });
+      unsatisfiedConditions.push({
+        ar: 'لم يتم بلوغ السن المرجعي لمسار تقاعد الشيخوخة الاعتيادي.',
+        en: 'The standard old-age reference age has not yet been reached.',
+      });
+    }
+  }
+
   const isInputValid = validationErrors.length === 0;
 
   const historyLabels: Record<InsuranceHistoryContext, BilingualText> = {

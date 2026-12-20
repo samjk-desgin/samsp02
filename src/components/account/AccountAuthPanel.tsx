@@ -41,10 +41,7 @@ export function AccountAuthPanel() {
     })()
       || recoverySearchParams.get('sociva_recovery') === '1'
       || recoveryHashParams.get('type') === 'recovery'
-      || recoverySearchParams.get('type') === 'recovery'
-      // PKCE recovery links may carry a one-time code instead of type=recovery.
-      || recoveryHashParams.has('code')
-      || recoverySearchParams.has('code');
+      || recoverySearchParams.get('type') === 'recovery';
 
     initializeSupabase().then((configuredClient) => {
       if (!active) return;
@@ -124,10 +121,12 @@ export function AccountAuthPanel() {
     if (forgotPassword) {
       setBusy(true);
       try {
+        const recoveryRedirect = new URL(window.location.origin);
+        // Mark only password-reset callbacks explicitly. A generic PKCE ?code=
+        // is also used by Google OAuth and must never trigger recovery mode.
+        recoveryRedirect.searchParams.set('sociva_recovery', '1');
         const { error: resetError } = await client.auth.resetPasswordForEmail(email.trim(), {
-          // Return to the same deployed preview origin; Supabase will append
-          // the recovery session details to the URL after the email link is verified.
-          redirectTo: window.location.origin,
+          redirectTo: recoveryRedirect.toString(),
         });
         if (resetError) throw resetError;
         setRecoveryToken('');

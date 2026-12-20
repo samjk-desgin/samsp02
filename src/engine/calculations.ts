@@ -409,13 +409,13 @@ export function assessPreliminaryEligibility(
       computedAgeMonthsRemainder = ageParts.monthsRemainder;
       if (ageParts.years < ELIGIBILITY_PLAUSIBILITY_BOUNDS.youngAgeAdvisoryThresholdYears) {
         missingRequirements.push({
-          ar: `العمر المحسوب (${ageParts.years} سنة) أقل من عمر العمل المعتاد (${ELIGIBILITY_PLAUSIBILITY_BOUNDS.youngAgeAdvisoryThresholdYears} عاماً كمرجع استرشادي غير ملزم)؛ يخضع الحد الأدنى القانوني لسن الشمول للتحقق القانوني.`,
-          en: `Calculated age (${ageParts.years} years) is below typical employment age (${ELIGIBILITY_PLAUSIBILITY_BOUNDS.youngAgeAdvisoryThresholdYears} years used as a general advisory cue only, not a statutory limit); official minimum insurable age remains pending legal verification.`,
+          ar: `العمر المحسوب (${ageParts.years} سنة) أقل من عمر العمل المعتاد (${ELIGIBILITY_PLAUSIBILITY_BOUNDS.youngAgeAdvisoryThresholdYears} عاماً كمرجع استرشادي غير ملزم).`,
+          en: `Calculated age (${ageParts.years} years) is below the general advisory employment-age cue of ${ELIGIBILITY_PLAUSIBILITY_BOUNDS.youngAgeAdvisoryThresholdYears} years.`,
         });
       } else {
         satisfiedConditions.push({
-          ar: `احتساب العمر الفعلي عند التقييم (${ageParts.years} سنة و ${ageParts.monthsRemainder} شهر) — تخضع عتبة التقاعد للتحقق القانوني.`,
-          en: `Actual age computed at evaluation (${ageParts.years} yrs, ${ageParts.monthsRemainder} mos) — statutory retirement threshold pending legal verification.`,
+          ar: `احتساب العمر الفعلي عند التقييم (${ageParts.years} سنة و ${ageParts.monthsRemainder} شهر).`,
+          en: `Actual age computed at evaluation (${ageParts.years} yrs, ${ageParts.monthsRemainder} mos).`,
         });
       }
     }
@@ -426,6 +426,7 @@ export function assessPreliminaryEligibility(
     ELIGIBILITY_PLAUSIBILITY_BOUNDS.maxCareerMonths
   );
   let subscribedMonths: number | null = null;
+  let actualServiceMonths: number | null = null;
 
   if (!monthsValidation.isValid) {
     if (monthsValidation.errorCode === 'EMPTY_MONTHS') {
@@ -470,6 +471,56 @@ export function assessPreliminaryEligibility(
         en: `Active contribution history recorded (${subscribedMonths} months / ${(subscribedMonths / 12).toFixed(1)} years).`,
       });
     }
+  }
+
+  const actualMonthsValidation = validateSubscribedMonthsInput(
+    input.actualServiceMonthsInput,
+    ELIGIBILITY_PLAUSIBILITY_BOUNDS.maxCareerMonths
+  );
+  if (!actualMonthsValidation.isValid) {
+    if (actualMonthsValidation.errorCode === 'EMPTY_MONTHS') {
+      validationErrors.push('MISSING_ACTUAL_MONTHS');
+      missingRequirements.push({
+        ar: 'عدد أشهر الخدمة الفعلية مطلوب للتحقق من شرط 84 شهراً.',
+        en: 'Actual-service months are required to verify the 84-month condition.',
+      });
+    } else {
+      validationErrors.push('INVALID_ACTUAL_MONTHS');
+      unsatisfiedConditions.push({
+        ar: 'عدد أشهر الخدمة الفعلية يجب أن يكون رقماً صحيحاً بين 0 و900.',
+        en: 'Actual-service months must be a whole number between 0 and 900.',
+      });
+    }
+  } else if (actualMonthsValidation.parsedMonths !== null) {
+    actualServiceMonths = actualMonthsValidation.parsedMonths;
+    if (subscribedMonths !== null && actualServiceMonths > subscribedMonths) {
+      validationErrors.push('ACTUAL_EXCEEDS_TOTAL');
+      unsatisfiedConditions.push({
+        ar: 'أشهر الخدمة الفعلية لا يمكن أن تتجاوز إجمالي أشهر الاشتراك.',
+        en: 'Actual-service months cannot exceed total subscribed months.',
+      });
+    }
+  }
+
+  if (subscribedMonths !== null && subscribedMonths > 0 && subscribedMonths < 180) {
+    missingRequirements.push({
+      ar: `إجمالي الاشتراكات المدخل ${subscribedMonths} شهر؛ الحد المطلوب لمسار تقاعد الشيخوخة الاعتيادي 180 شهراً.`,
+      en: `The entered total is ${subscribedMonths} months; the standard old-age route requires 180 months.`,
+    });
+    unsatisfiedConditions.push({
+      ar: 'لم يتحقق الحد الأدنى البالغ 180 اشتراكاً مدفوعاً.',
+      en: 'The minimum of 180 paid contributions has not been met.',
+    });
+  }
+  if (actualServiceMonths !== null && actualServiceMonths < 84) {
+    missingRequirements.push({
+      ar: `أشهر الخدمة الفعلية ${actualServiceMonths}؛ المطلوب 84 شهراً على الأقل لمسار تقاعد الشيخوخة الاعتيادي.`,
+      en: `Actual-service months: ${actualServiceMonths}; at least 84 are required for the standard old-age route.`,
+    });
+    unsatisfiedConditions.push({
+      ar: 'لم يتحقق شرط 84 اشتراكاً عن خدمة فعلية.',
+      en: 'The requirement of 84 actual-service contributions has not been met.',
+    });
   }
 
   if (input.gender === GenderOption.UNSPECIFIED) {
@@ -535,11 +586,15 @@ export function assessPreliminaryEligibility(
         outcome:
           !hasAge || !hasGender
             ? 'missing_requirement'
-            : 'pending_legal_verification',
+            : input.insuranceHistory !== InsuranceHistoryContext.STANDARD_GENERAL
+            ? 'pending_legal_verification'
+            : computedAgeYears! >= (input.gender === GenderOption.MALE ? 60 : 55)
+            ? 'met_preliminary'
+            : 'missing_requirement',
         observedValue: hasAge
           ? {
-              ar: `العمر: ${computedAgeYears} سنة و ${computedAgeMonthsRemainder} شهر · الجنس: ${genderTextAr} — قيد التحقق القانوني للعتبة الدقيقة`,
-              en: `Age: ${computedAgeYears} yrs, ${computedAgeMonthsRemainder} mos · Gender: ${genderTextEn} — Exact threshold pending legal verification`,
+              ar: `العمر: ${computedAgeYears} سنة و ${computedAgeMonthsRemainder} شهر · الجنس: ${genderTextAr} · السن المرجعي للمسار الاعتيادي: ${input.gender === GenderOption.MALE ? 60 : 55} سنة`,
+              en: `Age: ${computedAgeYears} yrs, ${computedAgeMonthsRemainder} mos · Gender: ${genderTextEn} · Standard-route reference age: ${input.gender === GenderOption.MALE ? 60 : 55}`,
             }
           : {
               ar: 'بانتظار إدخال تاريخ ميلاد صالح وتحديد الجنس',
@@ -556,14 +611,16 @@ export function assessPreliminaryEligibility(
         description: def.description,
         verificationStatus: def.verificationStatus,
         outcome:
-          subscribedMonths === null || subscribedMonths === 0
+          subscribedMonths === null || actualServiceMonths === null || subscribedMonths < 180 || actualServiceMonths < 84
             ? 'missing_requirement'
-            : 'pending_legal_verification',
+            : input.insuranceHistory !== InsuranceHistoryContext.STANDARD_GENERAL
+            ? 'pending_legal_verification'
+            : 'met_preliminary',
         observedValue:
           subscribedMonths !== null
             ? {
-                ar: `${subscribedMonths} شهر (${(subscribedMonths / 12).toFixed(1)} سنة) — قيد التحقق القانوني للحد الأدنى المطبق`,
-                en: `${subscribedMonths} months (${(subscribedMonths / 12).toFixed(1)} yrs) — Exact threshold pending legal verification`,
+                ar: `الإجمالي: ${subscribedMonths} شهر · الخدمة الفعلية: ${actualServiceMonths ?? 'غير مدخل'} شهر · المطلوب: 180 إجمالياً منها 84 فعلية`,
+                en: `Total: ${subscribedMonths} months · Actual service: ${actualServiceMonths ?? 'not entered'} months · Required: 180 total including 84 actual`,
               }
             : {
                 ar: 'بانتظار إدخال عدد أشهر الاشتراك',
@@ -644,6 +701,7 @@ export function assessPreliminaryEligibility(
     computedAgeYears,
     computedAgeMonthsRemainder,
     subscribedMonths,
+    actualServiceMonths,
     subscribedYearsFormatted:
       subscribedMonths !== null ? roundToCurrency(subscribedMonths / 12) : null,
     satisfiedConditions,

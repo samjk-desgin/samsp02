@@ -23,7 +23,7 @@ export const arDictionary: TranslationDictionary = {
     home: 'الرئيسية',
     calculator: 'حاسبة الاشتراكات',
     eligibility: 'فحص الأهلية',
-    planner: 'التخطيط التقاعدي',
+    planner: 'المستشار التقاعدي',
     guide: 'دليل الضمان',
     about: 'من نحن',
     account: 'حسابي',

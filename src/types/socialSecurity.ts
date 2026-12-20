@@ -178,6 +178,7 @@ export interface EligibilityAssessmentResult {
   missingRequirements: BilingualText[];
   resultExplanation: BilingualText;
   preliminaryRouteMatches: BilingualText[];
+  specialCalculationNotes: BilingualText[];
   conditions: EligibilityConditionCheck[];
   sources: LegalSourceReference[];
 }

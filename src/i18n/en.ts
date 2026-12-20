@@ -293,7 +293,9 @@ export const enDictionary: TranslationDictionary = {
       EXCESSIVE_MONTHS: 'Entered months exceed realistic working career bounds (> 900 months).',
       MISSING_ACTUAL_MONTHS: 'Actual-service months are required.',
       INVALID_ACTUAL_MONTHS: 'Actual-service months must be a whole number between 0 and 900.',
-      ACTUAL_EXCEEDS_TOTAL: 'Actual-service months cannot exceed total subscribed months.'
+      ACTUAL_EXCEEDS_TOTAL: 'Actual-service months cannot exceed total subscribed months.',
+      INVALID_HISTORICAL_ACTUAL_MONTHS: 'Pre-2014 actual-service months must be a whole number from 0 to 900.',
+      HISTORICAL_ACTUAL_EXCEEDS_TOTAL: 'Pre-2014 actual-service months cannot exceed total actual-service months.'
     },
     statusLabels: {
       incomplete_input: 'Incomplete or invalid test inputs',

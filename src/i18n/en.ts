@@ -508,6 +508,22 @@ export const enDictionary: TranslationDictionary = {
         sourceUrl: 'https://www.ssc.gov.jo',
       },
       {
+        id: 'old-age-period-completion',
+        category: 'retirement',
+        title: 'Adding Service Periods to Complete Old-Age Pension Contributions',
+        summary:
+          'The SSC provides a service for an insured person who has reached old-age pension age (60 for men, 55 for women), whose service has ended, and who has not completed 180 paid contributions to request the additional period needed.',
+        keyPoints: [
+          'The SSC service card requires at least 84 actual-service contributions.',
+          'The cost is determined under Table 3 using the last monthly wage subject to deduction and approved by the Corporation.',
+          'The request may be initiated by phone or in person with the SSC; SOCIVA does not calculate the cost or confirm entitlement.',
+        ],
+        legalNote:
+          'Age, actual and total contribution months, and the last deductible wage must be checked against the official SSC record before applying.',
+        sourceTitle: 'SSC Service Card — Adding Service Periods',
+        sourceUrl: 'https://www.ssc.gov.jo/wp-content/uploads/2024/08/%D8%A5%D8%B6%D8%A7%D9%81%D8%A9-%D9%85%D8%AF%D8%AF.pdf',
+      },
+      {
         id: 'return-lump-sum-compensation',
         category: 'retirement',
         title: 'Returning a Previous Lump-Sum Compensation',

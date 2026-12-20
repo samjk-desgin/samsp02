@@ -558,6 +558,45 @@ export function assessPreliminaryEligibility(
     }
   }
 
+  const preliminaryRouteMatches: BilingualText[] = [];
+  const actualMonthsAvailable = actualServiceMonths !== null && subscribedMonths !== null &&
+    actualServiceMonths <= subscribedMonths && actualServiceMonths > 0;
+  const genderKnown = input.gender !== GenderOption.UNSPECIFIED;
+
+  // Article 64(a): general early-retirement thresholds, conditional on service termination.
+  if (computedAgeYears !== null && genderKnown && actualMonthsAvailable && input.serviceEnded === true) {
+    const age50Months = input.gender === GenderOption.MALE ? 252 : 228;
+    const age50 = computedAgeYears >= 50 && actualServiceMonths! >= age50Months;
+    const age45 = computedAgeYears >= 45 && actualServiceMonths! >= 300;
+    if (age50 || age45) {
+      preliminaryRouteMatches.push({
+        ar: `تطابق أولي محتمل مع مسار التقاعد المبكر العام (المادة 64/أ): العمر ${computedAgeYears} سنة وأشهر الخدمة الفعلية ${actualServiceMonths}. يلزم التحقق من كشف الضمان والشروط القانونية الأخرى.`,
+        en: `Preliminary possible match for general early retirement (Article 64(a)): age ${computedAgeYears}, actual-service months ${actualServiceMonths}. SSC record and all other statutory conditions must be verified.`,
+      });
+    }
+  }
+
+  // Article 64(c): hazardous work requires official classification and 60 hazardous months in the last 10 years.
+  const hazardousMonthsValidation = validateSubscribedMonthsInput(
+    input.hazardousOccupationMonthsLast10YearsInput ?? '',
+    120
+  );
+  const hazardousMonths = hazardousMonthsValidation.isValid ? hazardousMonthsValidation.parsedMonths : null;
+  if (
+    input.insuranceHistory === InsuranceHistoryContext.HAZARDOUS_OCCUPATION &&
+    computedAgeYears !== null && computedAgeYears >= 45 && genderKnown &&
+    actualMonthsAvailable && input.officiallyClassifiedHazardousOccupation === true &&
+    hazardousMonths !== null && hazardousMonths >= 60
+  ) {
+    const requiredActualMonths = input.gender === GenderOption.MALE ? 216 : 180;
+    if (actualServiceMonths! >= requiredActualMonths) {
+      preliminaryRouteMatches.push({
+        ar: `تطابق أولي محتمل مع مسار المهن الخطرة (المادة 64/ج): العمر 45 سنة فأكثر، والخدمة الفعلية ${actualServiceMonths} شهر، والاشتراكات الخطرة خلال آخر 10 سنوات ${hazardousMonths} شهر. يجب تأكيد تصنيف المهنة والاشتراكات لدى الضمان.`,
+        en: `Preliminary possible match for hazardous-occupation retirement (Article 64(c)): age 45+, actual service ${actualServiceMonths} months, and ${hazardousMonths} hazardous-occupation months in the last 10 years. SSC must confirm the occupation classification and contributions.`,
+      });
+    }
+  }
+
   const isInputValid = validationErrors.length === 0;
 
   const historyLabels: Record<InsuranceHistoryContext, BilingualText> = {
@@ -728,6 +767,7 @@ export function assessPreliminaryEligibility(
     unsatisfiedConditions,
     missingRequirements,
     resultExplanation,
+    preliminaryRouteMatches,
     conditions,
     sources: [
       OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,

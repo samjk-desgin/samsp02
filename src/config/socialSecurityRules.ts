@@ -120,8 +120,8 @@ export const ELIGIBILITY_RULE_DEFINITIONS: EligibilityRuleDefinition[] = [
       en: 'Statutory Age Threshold & Gender-Specific Track',
     },
     description: {
-      ar: 'لتقاعد الشيخوخة الاعتيادي، تحدد المادة 62 السن بـ60 سنة للذكر و55 سنة للأنثى. ويشترط أيضاً 180 اشتراكاً مدفوعاً منها 84 عن خدمة فعلية. لا يجمع النموذج الحالي أشهر الخدمة الفعلية بشكل مستقل، لذلك لا يصدر حكماً نهائياً بالأهلية. تختلف شروط التقاعد المبكر والمهن الخطرة والأحكام الانتقالية.',
-      en: 'For standard old-age pension, Article 62 sets age 60 for men and 55 for women, plus 180 paid contributions including 84 actual-service contributions. The current form does not separately collect actual-service months, so it cannot issue a final eligibility determination. Early-retirement, hazardous-work and transitional routes differ.',
+      ar: 'لتقاعد الشيخوخة الاعتيادي، تحدد المادة 62 السن بـ60 سنة للذكر و55 سنة للأنثى، مع 180 اشتراكاً مدفوعاً منها 84 عن خدمة فعلية. يفحص النموذج هذه الشروط الأساسية عند اختيار السجل الاعتيادي، لكن لا يحسم الأحكام الانتقالية أو المهن الخطرة أو الاستثناءات الفردية.',
+      en: 'For standard old-age pension, Article 62 sets age 60 for men and 55 for women, with 180 paid contributions including 84 actual-service contributions. The form checks these baseline conditions for standard records but does not adjudicate transitional provisions, hazardous-work routes, or individual exceptions.',
     },
     verificationStatus: 'pending_legal_verification',
     sourceReference: OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,
@@ -133,8 +133,8 @@ export const ELIGIBILITY_RULE_DEFINITIONS: EligibilityRuleDefinition[] = [
       en: 'Minimum Required Monthly Contributions',
     },
     description: {
-      ar: 'تشترط المادة 62 لتقاعد الشيخوخة الاعتيادي 180 اشتراكاً مدفوعاً على الأقل، منها 84 اشتراكاً عن خدمة فعلية. النموذج يسجل إجمالي الأشهر فقط ولا يفصل أشهر الخدمة الفعلية، لذا يبقى هذا الشرط غير محسوم آلياً.',
-      en: 'Article 62 requires at least 180 paid contributions for standard old-age pension, including 84 actual-service contributions. The form records total months only and does not separate actual-service months, so this condition cannot yet be verified automatically.',
+      ar: 'تشترط المادة 62 لتقاعد الشيخوخة الاعتيادي 180 اشتراكاً مدفوعاً على الأقل، منها 84 اشتراكاً عن خدمة فعلية؛ ويفحص النموذج الشرطين عند إدخال إجمالي الاشتراكات وأشهر الخدمة الفعلية.',
+      en: 'Article 62 requires at least 180 paid contributions for standard old-age pension, including 84 actual-service contributions; the form checks both when total and actual-service months are entered.',
     },
     verificationStatus: 'pending_legal_verification',
     sourceReference: OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,

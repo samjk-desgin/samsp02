@@ -559,6 +559,7 @@ export function assessPreliminaryEligibility(
   }
 
   const preliminaryRouteMatches: BilingualText[] = [];
+  const specialCalculationNotes: BilingualText[] = [];
   const actualMonthsAvailable = actualServiceMonths !== null && subscribedMonths !== null &&
     actualServiceMonths <= subscribedMonths && actualServiceMonths > 0;
   const genderKnown = input.gender !== GenderOption.UNSPECIFIED;
@@ -663,7 +664,7 @@ export function assessPreliminaryEligibility(
       computedAgeYears >= 45 && historicalMonthsConsistent &&
       historicalActualMonths! >= priorThreshold
     ) {
-      preliminaryRouteMatches.push({
+      specialCalculationNotes.push({
         ar: `قد ينطبق حكم احتساب خاص وفق المادة 64/ز: كان لديك ${historicalActualMonths} اشتراكاً فعلياً قبل 1 آذار 2014 وبلغت 45 سنة. هذا الحكم يتعلق بطريقة احتساب الراتب ولا ينشئ استحقاقاً مستقلاً؛ يجب تحقق أحد مسارات التقاعد المبكر الأخرى.`,
         en: `The special pension-calculation provision in Article 64(g) may be relevant: ${historicalActualMonths} actual contributions existed before 1 March 2014 and age 45 has been reached. This affects calculation and is not an independent eligibility route; another early-retirement route must also be met.`,
       });
@@ -841,6 +842,7 @@ export function assessPreliminaryEligibility(
     missingRequirements,
     resultExplanation,
     preliminaryRouteMatches,
+    specialCalculationNotes,
     conditions,
     sources: [
       OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,

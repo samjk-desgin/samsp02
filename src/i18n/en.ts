@@ -291,6 +291,9 @@ export const enDictionary: TranslationDictionary = {
       INVALID_MONTHS: 'Subscribed months must be a whole integer.',
       NEGATIVE_MONTHS: 'Subscribed months cannot be negative.',
       EXCESSIVE_MONTHS: 'Entered months exceed realistic working career bounds (> 900 months).',
+      MISSING_ACTUAL_MONTHS: 'Actual-service months are required.',
+      INVALID_ACTUAL_MONTHS: 'Actual-service months must be a whole number between 0 and 900.',
+      ACTUAL_EXCEEDS_TOTAL: 'Actual-service months cannot exceed total subscribed months.'
     },
     statusLabels: {
       incomplete_input: 'Incomplete or invalid test inputs',
@@ -304,7 +307,7 @@ export const enDictionary: TranslationDictionary = {
     recordedMonthsLabel: 'Recorded Contribution Duration',
     satisfiedConditionsTitle: 'Completed and Validated Inputs',
     satisfiedConditionsNote:
-      'Completing age, gender, and contribution-month inputs only confirms input readiness for preliminary review and does not mean statutory retirement eligibility is legally met.',
+      'Completing age, gender, total contributions and actual-service months only enables a baseline preliminary check; it does not establish final entitlement or resolve transitional exceptions.',
     noSatisfiedConditions: 'No completed and validated inputs yet while awaiting valid entries.',
     unsatisfiedConditionsTitle: 'Conditions Not Satisfied',
     noUnsatisfiedConditions: 'No invalid or unsatisfied baseline conditions detected in your inputs.',
@@ -582,7 +585,7 @@ export const enDictionary: TranslationDictionary = {
     pendingVerificationSummaryTitle: 'Items Clearly Marked "Pending Legal Verification"',
     pendingVerificationItems: [
       'Active statutory minimum insurable wage and inflation-indexed wage ceiling.',
-      'Exact statutory age, month counts, and transitional rules for early and old-age retirement.',
+      'Transitional rules, hazardous-occupation routes, and final entitlement matching against official SSC records.',
       'Official monthly pension payout formulas and rates for other SSC branches.',
     ],
   },

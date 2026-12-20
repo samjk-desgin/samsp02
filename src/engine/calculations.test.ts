@@ -518,6 +518,60 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
     assert.equal(tooYoung.conditions.find((c) => c.conditionId === 'age-and-gender-track')?.outcome, 'missing_requirement');
   });
 
+  it('identifies only preliminary matches for general and hazardous early-retirement routes', () => {
+    const generalMale = assessPreliminaryEligibility({
+      dateOfBirth: '1975-01-01',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '252',
+      actualServiceMonthsInput: '252',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      serviceEnded: true,
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.equal(generalMale.preliminaryRouteMatches.length, 1);
+    assert.ok(generalMale.preliminaryRouteMatches[0].en.includes('Article 64(a)'));
+
+    const serviceNotEnded = assessPreliminaryEligibility({
+      dateOfBirth: '1975-01-01',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '252',
+      actualServiceMonthsInput: '252',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      serviceEnded: false,
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.equal(serviceNotEnded.preliminaryRouteMatches.length, 0);
+
+    const hazardous = assessPreliminaryEligibility({
+      dateOfBirth: '1980-01-01',
+      gender: GenderOption.FEMALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '180',
+      actualServiceMonthsInput: '180',
+      insuranceHistory: InsuranceHistoryContext.HAZARDOUS_OCCUPATION,
+      officiallyClassifiedHazardousOccupation: true,
+      hazardousOccupationMonthsLast10YearsInput: '60',
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.equal(hazardous.preliminaryRouteMatches.length, 1);
+    assert.ok(hazardous.preliminaryRouteMatches[0].en.includes('Article 64(c)'));
+
+    const unclassified = assessPreliminaryEligibility({
+      dateOfBirth: '1980-01-01',
+      gender: GenderOption.FEMALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '180',
+      actualServiceMonthsInput: '180',
+      insuranceHistory: InsuranceHistoryContext.HAZARDOUS_OCCUPATION,
+      officiallyClassifiedHazardousOccupation: false,
+      hazardousOccupationMonthsLast10YearsInput: '60',
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.equal(unclassified.preliminaryRouteMatches.length, 0);
+  });
+
   it('handles zero months & unspecified gender, and marks complete profile thresholds pending legal verification', () => {
     const zeroMonths = assessPreliminaryEligibility({
       dateOfBirth: '1990-01-01',

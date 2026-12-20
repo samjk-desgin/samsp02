@@ -23,11 +23,16 @@ const EMPTY_INPUT: EligibilityAssessmentInput = {
   firstCoverageDateInput: '',
 };
 
-export function RetirementAdvisor() {
+interface RetirementAdvisorProps {
+  onUsePlannerInputs?: (months: string, membershipType: MembershipType, wage: string) => void;
+}
+
+export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps) {
   const { language } = useLanguage();
   const ar = language === 'ar';
   const [input, setInput] = useState<EligibilityAssessmentInput>(EMPTY_INPUT);
   const [result, setResult] = useState<ReturnType<typeof assessPreliminaryEligibility> | null>(null);
+  const [monthlyWage, setMonthlyWage] = useState('');
   const update = <K extends keyof EligibilityAssessmentInput,>(key: K, value: EligibilityAssessmentInput[K]) =>
     setInput((current) => ({ ...current, [key]: value }));
   const draft = useMemo(() => assessPreliminaryEligibility(input), [input]);
@@ -94,6 +99,10 @@ export function RetirementAdvisor() {
             <input className={fieldClass} type="number" min="0" max="900" step="1" required inputMode="numeric" placeholder={ar ? 'مثال: 120' : 'e.g. 120'} value={input.actualServiceMonthsInput} onChange={(e) => update('actualServiceMonthsInput', e.target.value)} />
           </label>
           <label className={labelClass}>
+            {ar ? 'الأجر الشهري الحالي (د.أ)' : 'Current monthly wage (JOD)'}
+            <input className={fieldClass} type="number" min="0.01" step="0.01" required value={monthlyWage} onChange={(e) => setMonthlyWage(e.target.value)} placeholder={ar ? 'مثال: 750' : 'e.g. 750'} />
+          </label>
+          <label className={labelClass}>
             {ar ? 'تاريخ أول شمول بالضمان (إن عُرف)' : 'First coverage date (if known)'}
             <input className={fieldClass} type="date" value={input.firstCoverageDateInput || ''} onChange={(e) => update('firstCoverageDateInput', e.target.value)} />
           </label>
@@ -109,7 +118,7 @@ export function RetirementAdvisor() {
             <Compass className="h-4 w-4" aria-hidden="true" />
             {ar ? 'حلّل مساري التقاعدي' : 'Analyze my retirement path'}
           </button>
-          <button type="button" onClick={() => { setInput(EMPTY_INPUT); setResult(null); }} className="min-h-11 rounded-lg border border-[#CBD6E2] px-4 py-2.5 text-sm font-semibold text-[#40566B] hover:bg-[#F4F7FA]">
+          <button type="button" onClick={() => { setInput(EMPTY_INPUT); setResult(null); setMonthlyWage(''); }} className="min-h-11 rounded-lg border border-[#CBD6E2] px-4 py-2.5 text-sm font-semibold text-[#40566B] hover:bg-[#F4F7FA]">
             {ar ? 'مسح البيانات' : 'Clear inputs'}
           </button>
         </div>
@@ -150,6 +159,11 @@ export function RetirementAdvisor() {
               <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-[#664B19]">{result.specialCalculationNotes.map((item, index) => <li key={index}>{ar ? item.ar : item.en}</li>)}</ul>
             </div>}
 
+            {onUsePlannerInputs && result.isInputValid && Number(monthlyWage) > 0 && (
+              <button type="button" onClick={() => onUsePlannerInputs(input.subscribedMonthsInput, input.membershipType, monthlyWage)} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#176B87] px-4 py-2 text-sm font-bold text-[#176B87] hover:bg-[#F2FAFD]">
+                {ar ? 'استخدم بياناتي في مقارنة السيناريوهات أدناه' : 'Use my details in the scenario comparison below'}
+              </button>
+            )}
             <p className="text-xs leading-relaxed text-[#607286]">
               {ar
                 ? 'هذا تحليل أولي مبني على المعلومات التي أدخلتها وعلى قواعد مبرمجة محددة. لا يضمن الاستحقاق ولا يحسب راتب التقاعد، ولا يغطي جميع الأحكام الانتقالية أو الاستثناءات. يجب مطابقة كشف الاشتراكات والوثائق مع المؤسسة العامة للضمان الاجتماعي.'

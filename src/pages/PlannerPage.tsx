@@ -499,7 +499,8 @@ export function PlannerPage() {
   };
 
   return (
-    <div className="space-y-8">\n      <RetirementAdvisor onUsePlannerInputs={applyAdvisorInputs} />
+    <div className="space-y-8">
+      <RetirementAdvisor onUsePlannerInputs={applyAdvisorInputs} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
           <p className="text-xs font-bold tracking-[0.08em] text-[#176B87]">

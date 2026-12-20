@@ -127,6 +127,9 @@ export interface EligibilityAssessmentInput {
   subscribedMonthsInput: string;
   actualServiceMonthsInput: string;
   insuranceHistory: InsuranceHistoryContext;
+  serviceEnded?: boolean;
+  officiallyClassifiedHazardousOccupation?: boolean;
+  hazardousOccupationMonthsLast10YearsInput?: string;
   referenceDate?: Date;
 }
 
@@ -171,6 +174,7 @@ export interface EligibilityAssessmentResult {
   unsatisfiedConditions: BilingualText[];
   missingRequirements: BilingualText[];
   resultExplanation: BilingualText;
+  preliminaryRouteMatches: BilingualText[];
   conditions: EligibilityConditionCheck[];
   sources: LegalSourceReference[];
 }

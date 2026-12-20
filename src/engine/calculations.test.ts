@@ -507,7 +507,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
     assert.equal(insufficientActual.conditions.find((c) => c.conditionId === 'minimum-contribution-months')?.outcome, 'missing_requirement');
 
     const tooYoung = assessPreliminaryEligibility({
-      dateOfBirth: '1970-05-15',
+      dateOfBirth: '1972-05-15',
       gender: GenderOption.FEMALE,
       membershipType: MembershipType.VOLUNTARY_SUBSCRIBER,
       subscribedMonthsInput: '240',

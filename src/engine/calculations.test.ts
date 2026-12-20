@@ -611,6 +611,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       actualServiceMonthsInput: '252',
       insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
       firstCoverageDateInput: '2019-10-02',
+      serviceEnded: true,
       referenceDate: new Date(Date.UTC(2026, 11, 20)),
     });
     assert.ok(maleMatch.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(h)')));
@@ -623,6 +624,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       actualServiceMonthsInput: '228',
       insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
       firstCoverageDateInput: '2019-10-02',
+      serviceEnded: true,
       referenceDate: new Date(Date.UTC(2026, 11, 20)),
     });
     assert.ok(femaleMatch.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(h)')));
@@ -635,6 +637,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       actualServiceMonthsInput: '252',
       insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
       firstCoverageDateInput: '2019-10-01',
+      serviceEnded: true,
       referenceDate: new Date(Date.UTC(2026, 11, 20)),
     });
     assert.ok(!coverageOnEffectiveDate.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(h)')));
@@ -647,6 +650,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       actualServiceMonthsInput: '251',
       insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
       firstCoverageDateInput: '2019-10-02',
+      serviceEnded: true,
       referenceDate: new Date(Date.UTC(2026, 11, 20)),
     });
     assert.ok(!belowThreshold.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(h)')));

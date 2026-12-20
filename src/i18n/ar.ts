@@ -294,6 +294,8 @@ export const arDictionary: TranslationDictionary = {
       MISSING_ACTUAL_MONTHS: 'يرجى إدخال عدد أشهر الخدمة الفعلية.',
       INVALID_ACTUAL_MONTHS: 'أشهر الخدمة الفعلية يجب أن تكون رقماً صحيحاً بين 0 و900.',
       ACTUAL_EXCEEDS_TOTAL: 'أشهر الخدمة الفعلية لا يمكن أن تتجاوز إجمالي أشهر الاشتراك.',
+      INVALID_HISTORICAL_ACTUAL_MONTHS: 'اشتراكات الخدمة الفعلية السابقة يجب أن تكون رقماً صحيحاً بين 0 و900.',
+      HISTORICAL_ACTUAL_EXCEEDS_TOTAL: 'اشتراكات الخدمة الفعلية السابقة لا يمكن أن تتجاوز إجمالي أشهر الخدمة الفعلية.',
     },
     statusLabels: {
       incomplete_input: 'مدخلات غير مكتملة أو غير صالحة',

@@ -591,7 +591,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
   it('checks Article 64(b) transitional cohorts and distinguishes Article 64(g) calculation treatment', () => {
     const refDate = new Date(Date.UTC(2026, 11, 20));
     const b1 = assessPreliminaryEligibility({
-      dateOfBirth: '1970-02-28',
+      dateOfBirth: '1970-02-27',
       gender: GenderOption.MALE,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
       subscribedMonthsInput: '228',
@@ -603,7 +603,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
     assert.ok(b1.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(b)(1)')));
 
     const b4 = assessPreliminaryEligibility({
-      dateOfBirth: '1969-02-28',
+      dateOfBirth: '1969-02-27',
       gender: GenderOption.MALE,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
       subscribedMonthsInput: '228',
@@ -643,6 +643,49 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       referenceDate: refDate,
     });
     assert.ok(!inconsistentHistory.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(g)')));
+  });
+
+
+  it('uses the day before the 2014-02-28 effective date for Article 64(b) age cohorts', () => {
+    const beforeEffectiveDate = assessPreliminaryEligibility({
+      dateOfBirth: '1970-02-27',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '228',
+      actualServiceMonthsInput: '228',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      serviceEnded: true,
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.ok(beforeEffectiveDate.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(b)(1)')));
+
+    const onEffectiveDate = assessPreliminaryEligibility({
+      dateOfBirth: '1970-02-28',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '228',
+      actualServiceMonthsInput: '228',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      serviceEnded: true,
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.ok(!onEffectiveDate.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(b)(1)')));
+  });
+
+  it('does not show an early-retirement route match as a failure of basic old-age prerequisites', () => {
+    const earlyRoute = assessPreliminaryEligibility({
+      dateOfBirth: '1975-01-01',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '252',
+      actualServiceMonthsInput: '252',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      serviceEnded: true,
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.equal(earlyRoute.preliminaryStatus, 'preliminary_records_complete_pending_legal');
+    assert.ok(earlyRoute.missingRequirements.length > 0);
+    assert.ok(earlyRoute.resultExplanation.en.includes('early-retirement'));
   });
 
   it('handles zero months & unspecified gender, and marks complete profile thresholds pending legal verification', () => {

@@ -54,6 +54,9 @@ export function AccountAuthPanel() {
       const { data: listener } = configuredClient.auth.onAuthStateChange((event, nextSession) => {
         if (!active) return;
         setSession(nextSession);
+        if (nextSession?.user) {
+          try { window.localStorage.removeItem('sociva_google_auth_pending'); } catch { /* Storage may be unavailable. */ }
+        }
         if (event === 'PASSWORD_RECOVERY') {
           setRecoveryMode(true);
           try { window.localStorage.removeItem('sociva_password_recovery_pending'); } catch { /* Storage may be unavailable. */ }
@@ -64,6 +67,9 @@ export function AccountAuthPanel() {
       configuredClient.auth.getSession().then(({ data }) => {
         if (!active) return;
         setSession(data.session);
+        if (data.session?.user) {
+          try { window.localStorage.removeItem('sociva_google_auth_pending'); } catch { /* Storage may be unavailable. */ }
+        }
         if (isRecoveryRedirect && data.session) {
           setRecoveryMode(true);
           try { window.localStorage.removeItem('sociva_password_recovery_pending'); } catch { /* Storage may be unavailable. */ }
@@ -236,12 +242,14 @@ export function AccountAuthPanel() {
     setError('');
     setMessage('');
     try {
+      try { window.localStorage.setItem('sociva_google_auth_pending', '1'); } catch { /* Storage may be unavailable. */ }
       const { error: authError } = await client.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: `${window.location.origin}/#account` },
       });
       if (authError) throw authError;
     } catch (err) {
+      try { window.localStorage.removeItem('sociva_google_auth_pending'); } catch { /* Storage may be unavailable. */ }
       setError(err instanceof Error ? err.message : (isAr ? 'تعذّر بدء تسجيل الدخول باستخدام Google.' : 'Could not start Google sign-in.'));
       setBusy(false);
     }

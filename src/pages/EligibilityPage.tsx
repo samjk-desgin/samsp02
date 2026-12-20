@@ -362,10 +362,12 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
             <label htmlFor="historical-actual-months" className="block text-sm font-semibold text-[#10243A]">
               {dir === 'rtl' ? 'الاشتراكات الفعلية حتى 28 شباط 2014 (إن وجدت)' : 'Actual contributions up to 28 February 2014 (if any)'}
             </label>
-            <input id="historical-actual-months" type="text" inputMode="numeric" value={actualServiceMonthsBefore20140301Input} onChange={(e) => setActualServiceMonthsBefore20140301Input(e.target.value)} placeholder={dir === 'rtl' ? 'مثال: 180' : 'e.g., 180'} className="font-numeric w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A]" />
+            <input id="historical-actual-months" type="text" inputMode="numeric" value={actualServiceMonthsBefore20140301Input} onChange={(e) => setActualServiceMonthsBefore20140301Input(e.target.value)} placeholder={dir === 'rtl' ? 'مثال: 180' : 'e.g., 180'} aria-invalid={draftValidation.validationErrors.includes('INVALID_HISTORICAL_ACTUAL_MONTHS') || draftValidation.validationErrors.includes('HISTORICAL_ACTUAL_EXCEEDS_TOTAL')} className="font-numeric w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A]" />
             <p className="text-xs leading-relaxed text-[#5A6F82]">
               {dir === 'rtl' ? 'أدخل عدد أشهر الخدمة الفعلية قبل 1 آذار 2014 كما يظهر في كشف الضمان. اتركه فارغاً إذا لم تكن لديك اشتراكات قبل هذا التاريخ أو لا تعرف العدد.' : 'Enter actual-service months before 1 March 2014 as shown on your SSC statement. Leave blank if none or unknown.'}
             </p>
+            {draftValidation.validationErrors.includes('INVALID_HISTORICAL_ACTUAL_MONTHS') && <p className="text-xs text-[#B42318]">{dir === 'rtl' ? 'أدخل عدداً صحيحاً بين 0 و900، أو اترك الحقل فارغاً.' : 'Enter a whole number from 0 to 900, or leave this field blank.'}</p>}
+            {draftValidation.validationErrors.includes('HISTORICAL_ACTUAL_EXCEEDS_TOTAL') && <p className="text-xs text-[#B42318]">{dir === 'rtl' ? 'الاشتراكات الفعلية قبل 2014 لا يمكن أن تتجاوز إجمالي أشهر الخدمة الفعلية.' : 'Pre-2014 actual contributions cannot exceed total actual-service months.'}</p>}
           </div>
 
           <div className="rounded-lg border border-[#DCE4EC] bg-[#F7FAFC] p-3 space-y-3">

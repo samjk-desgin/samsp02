@@ -69,6 +69,10 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
             <p className="max-w-xl text-base leading-8 text-slate-200 sm:text-lg">
               {t.home.heroSubtitle}
             </p>
+            <div className="max-w-xl rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm leading-6 text-slate-100 backdrop-blur">
+              <span className="font-bold">{t.home.independentNoticeTitle}</span>
+              <p className="mt-1 text-slate-200">{t.home.independentNotice}</p>
+            </div>
           </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-3 pt-4">

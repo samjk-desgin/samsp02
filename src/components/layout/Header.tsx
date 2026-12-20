@@ -78,7 +78,7 @@ export function Header({
         {/* Zone 2: Clean single-line navigation links */}
         <nav
           aria-label="Primary"
-          className="hidden lg:flex items-center gap-1 rounded-2xl bg-[#F4F7FA] p-1 text-sm font-medium"
+          className="hidden xl:flex items-center gap-1 rounded-2xl bg-[#F4F7FA] p-1 text-sm font-medium"
         >
           {NAV_ITEMS.map((pageId) => {
             const isActive = currentPage === pageId;
@@ -127,7 +127,7 @@ export function Header({
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? t.common.closeMenu : t.common.openMenu}
-            className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-md border border-[#CBD6E2] bg-white text-[#10243A] transition-colors hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] lg:hidden"
+            className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-md border border-[#CBD6E2] bg-white text-[#10243A] transition-colors hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] xl:hidden"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -142,7 +142,7 @@ export function Header({
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile"
-          className="border-t border-[#DCE4EC] bg-white px-4 py-3 shadow-sm lg:hidden"
+          className="border-t border-[#DCE4EC] bg-white px-4 py-3 shadow-sm xl:hidden"
         >
           <div className="mb-3 border-b border-[#EEF2F6] pb-3 text-xs">
             <p className="font-semibold text-[#10243A]">

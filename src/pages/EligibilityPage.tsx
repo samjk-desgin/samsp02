@@ -35,6 +35,7 @@ const SAMPLE_ELIGIBILITY_INPUT: EligibilityAssessmentInput = {
   officiallyClassifiedHazardousOccupation: false,
   hazardousOccupationMonthsLast10YearsInput: '0',
   actualServiceMonthsBefore20140301Input: '',
+  firstCoverageDateInput: '',
   insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
 };
 
@@ -66,6 +67,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
   const [officiallyClassifiedHazardousOccupation, setOfficiallyClassifiedHazardousOccupation] = useState<boolean>(false);
   const [hazardousOccupationMonthsLast10YearsInput, setHazardousOccupationMonthsLast10YearsInput] = useState<string>('');
   const [actualServiceMonthsBefore20140301Input, setActualServiceMonthsBefore20140301Input] = useState<string>('');
+  const [firstCoverageDateInput, setFirstCoverageDateInput] = useState<string>('');
   const [insuranceHistory, setInsuranceHistory] = useState<InsuranceHistoryContext>(EMPTY_ELIGIBILITY_INPUT.insuranceHistory);
   const [submittedInput, setSubmittedInput] = useState<EligibilityAssessmentInput>(EMPTY_ELIGIBILITY_INPUT);
 
@@ -80,9 +82,10 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
       officiallyClassifiedHazardousOccupation,
       hazardousOccupationMonthsLast10YearsInput,
       actualServiceMonthsBefore20140301Input,
+      firstCoverageDateInput,
       insuranceHistory,
     }),
-    [dateOfBirth, gender, membershipType, subscribedMonthsInput, actualServiceMonthsInput, serviceEnded, officiallyClassifiedHazardousOccupation, hazardousOccupationMonthsLast10YearsInput, actualServiceMonthsBefore20140301Input, insuranceHistory]
+    [dateOfBirth, gender, membershipType, subscribedMonthsInput, actualServiceMonthsInput, serviceEnded, officiallyClassifiedHazardousOccupation, hazardousOccupationMonthsLast10YearsInput, actualServiceMonthsBefore20140301Input, firstCoverageDateInput, insuranceHistory]
   );
 
   const draftValidation = useMemo(
@@ -105,6 +108,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     draftInput.officiallyClassifiedHazardousOccupation !== submittedInput.officiallyClassifiedHazardousOccupation ||
     draftInput.hazardousOccupationMonthsLast10YearsInput !== submittedInput.hazardousOccupationMonthsLast10YearsInput ||
     draftInput.actualServiceMonthsBefore20140301Input !== submittedInput.actualServiceMonthsBefore20140301Input ||
+    draftInput.firstCoverageDateInput !== submittedInput.firstCoverageDateInput ||
     draftInput.insuranceHistory !== submittedInput.insuranceHistory;
 
   const handleLoadSample = () => {
@@ -117,6 +121,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     setOfficiallyClassifiedHazardousOccupation(false);
     setHazardousOccupationMonthsLast10YearsInput('0');
     setActualServiceMonthsBefore20140301Input('');
+    setFirstCoverageDateInput('');
     setInsuranceHistory(SAMPLE_ELIGIBILITY_INPUT.insuranceHistory);
     setSubmittedInput(SAMPLE_ELIGIBILITY_INPUT);
   };
@@ -368,6 +373,16 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
             </p>
             {draftValidation.validationErrors.includes('INVALID_HISTORICAL_ACTUAL_MONTHS') && <p className="text-xs text-[#B42318]">{dir === 'rtl' ? 'أدخل عدداً صحيحاً بين 0 و900، أو اترك الحقل فارغاً.' : 'Enter a whole number from 0 to 900, or leave this field blank.'}</p>}
             {draftValidation.validationErrors.includes('HISTORICAL_ACTUAL_EXCEEDS_TOTAL') && <p className="text-xs text-[#B42318]">{dir === 'rtl' ? 'الاشتراكات الفعلية قبل 2014 لا يمكن أن تتجاوز إجمالي أشهر الخدمة الفعلية.' : 'Pre-2014 actual contributions cannot exceed total actual-service months.'}</p>}
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="first-coverage-date" className="block text-sm font-semibold text-[#10243A]">
+              {dir === 'rtl' ? 'تاريخ أول شمول بالضمان (للمادة 64/ح)' : 'First Social Security coverage date (Article 64(h))'}
+            </label>
+            <input id="first-coverage-date" type="date" value={firstCoverageDateInput} onChange={(e) => setFirstCoverageDateInput(e.target.value)} className="font-numeric w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A]" />
+            <p className="text-xs leading-relaxed text-[#5A6F82]">
+              {dir === 'rtl' ? 'اختياري. أدخل تاريخ أول اشتراك لك إذا كان بعد 1 تشرين الأول 2019؛ يلزم للتحقق المبدئي من المسار الخاص في المادة 64/ح.' : 'Optional. Enter the date of your first contribution if it was after 1 October 2019; this is needed for a preliminary check of Article 64(h).'}
+            </p>
           </div>
 
           <div className="rounded-lg border border-[#DCE4EC] bg-[#F7FAFC] p-3 space-y-3">

@@ -122,16 +122,20 @@ export function AccountAuthPanel() {
     if (forgotPassword) {
       setBusy(true);
       try {
-        const { error: resetError } = await client.auth.resetPasswordForEmail(email.trim());
+        const { error: resetError } = await client.auth.resetPasswordForEmail(email.trim(), {
+          // Return to the same deployed preview origin; Supabase will append
+          // the recovery session details to the URL after the email link is verified.
+          redirectTo: window.location.origin,
+        });
         if (resetError) throw resetError;
         setRecoveryToken('');
         setNewPassword('');
         setRecoveryMode(false);
-        setRecoveryOtpMode(true);
+        setRecoveryOtpMode(false);
         setForgotPassword(false);
         setMessage(isAr
-          ? 'أرسلنا رمز استعادة إلى بريدك الإلكتروني. أدخلي الرمز هنا مع كلمة المرور الجديدة. إذا لم يظهر الرمز، افحصي الرسائل غير المرغوب فيها.'
-          : 'A recovery code has been sent to your email. Enter it here with your new password. Check spam if you do not see it.');
+          ? 'أرسلنا رابط استعادة إلى بريدك الإلكتروني. افتحي أحدث رسالة واضغطي الرابط مرة واحدة، ثم عيّني كلمة المرور الجديدة هنا.'
+          : 'A password reset link has been sent. Open the newest email and click its link once, then set your new password here.');
       } catch (err) {
         setError(err instanceof Error ? err.message : (isAr ? 'تعذّر إرسال رابط الاستعادة.' : 'Could not send the reset link.'));
       } finally {

@@ -195,8 +195,8 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
 
       <div className="rounded-xl border border-[#DCE4EC] bg-[#F7FAFC] px-4 py-3 text-xs leading-relaxed text-[#40566B]">
         {dir === 'rtl'
-          ? 'يفحص النموذج شروط الشيخوخة الاعتيادية، ويعرض تطابقاً أولياً لمسار التقاعد المبكر العام والمهن الخطرة عند إدخال البيانات اللازمة. الأحكام الانتقالية والقرار النهائي يتطلبان مطابقة كشف الضمان.'
-          : 'The form checks standard old-age thresholds and preliminary matches for general early retirement and hazardous-occupation routes when the required inputs are provided. Transitional clauses and final entitlement require official SSC record verification.'}
+          ? 'يفحص النموذج شروط الشيخوخة الاعتيادية، ويعرض تطابقاً أولياً لمسارات التقاعد المبكر العام والمهن الخطرة، والمادة 64/ح عند إدخال تاريخ أول شمول بعد 1 تشرين الأول 2019. الأحكام الانتقالية والقرار النهائي يتطلبان مطابقة كشف الضمان.'
+          : 'The form checks standard old-age thresholds and preliminary matches for general early retirement, hazardous-occupation routes, and Article 64(h) when a first-coverage date after 1 October 2019 is entered. Transitional clauses and final entitlement require official SSC record verification.'}
       </div>
       <p className="text-xs">
         <a href="https://petra.gov.jo/Kaltura/stent/index.php/ar/news/%D9%84%D8%AC%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D9%86%D9%8A%D8%A7%D8%A8%D9%8A%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D9%81%D9%82-%D8%B9%D9%84%D9%89-44-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84%D8%A7-%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%B6%D9%85%D8%A7%D9%86-%D8%A7%D9%84%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%D9%8A-1" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#176B87] underline underline-offset-2">

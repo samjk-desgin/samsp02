@@ -600,7 +600,9 @@ export function assessPreliminaryEligibility(
   }
 
   // Article 64(h): first coverage must be after the 2019-10-01 effective date.
-  // This route has its own age and actual-contribution thresholds; pension reductions are not calculated here.
+  // Its text sets separate age/contribution thresholds notwithstanding the rest of Article 64;
+  // unlike 64(a)-(c), it does not expressly state a service-termination condition.
+  // Pension reductions are not calculated here.
   const firstCoverageDate = input.firstCoverageDateInput?.trim() ?? '';
   const firstCoverageAgeCheck = firstCoverageDate
     ? computeAgeParts(firstCoverageDate, refDate)
@@ -609,7 +611,6 @@ export function assessPreliminaryEligibility(
   if (
     firstCoverageDateValid &&
     firstCoverageDate > '2019-10-01' &&
-    input.serviceEnded === true &&
     computedAgeYears !== null && genderKnown && actualMonthsAvailable
   ) {
     const requiredAge = input.gender === GenderOption.MALE ? 55 : 52;

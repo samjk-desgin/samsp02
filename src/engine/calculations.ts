@@ -599,6 +599,28 @@ export function assessPreliminaryEligibility(
     }
   }
 
+  // Article 64(h): first coverage must be after the 2019-10-01 effective date.
+  // This route has its own age and actual-contribution thresholds; pension reductions are not calculated here.
+  const firstCoverageDate = input.firstCoverageDateInput?.trim() ?? '';
+  const firstCoverageAgeCheck = firstCoverageDate
+    ? computeAgeParts(firstCoverageDate, refDate)
+    : null;
+  const firstCoverageDateValid = Boolean(firstCoverageDate && firstCoverageAgeCheck && firstCoverageAgeCheck.years >= 0);
+  if (
+    firstCoverageDateValid &&
+    firstCoverageDate > '2019-10-01' &&
+    computedAgeYears !== null && genderKnown && actualMonthsAvailable
+  ) {
+    const requiredAge = input.gender === GenderOption.MALE ? 55 : 52;
+    const requiredActualMonths = input.gender === GenderOption.MALE ? 252 : 228;
+    if (computedAgeYears >= requiredAge && actualServiceMonths! >= requiredActualMonths) {
+      preliminaryRouteMatches.push({
+        ar: `تطابق أولي محتمل مع المادة 64/ح: تاريخ أول شمول ${firstCoverageDate} بعد نفاذ تعديل 2019، والعمر ${computedAgeYears} سنة، والاشتراكات الفعلية ${actualServiceMonths} شهر. لا يشمل هذا الفحص حساب نسبة تخفيض الراتب، ويجب تأكيد السجل لدى الضمان.`,
+        en: `Preliminary possible match for Article 64(h): first coverage date ${firstCoverageDate} is after the 2019 amendment took effect; age is ${computedAgeYears}; actual contributions are ${actualServiceMonths} months. This checker does not calculate the pension reduction; SSC must verify the record.`,
+      });
+    }
+  }
+
   // Transitional Article 64(b) routes use age completed before the Law's 2014-02-28 effective date (as of 2014-02-27).
   // 64(b)(1)-(3) need current actual contributions; 64(b)(4) also needs the
   // actual contribution count as at the law's effective date.

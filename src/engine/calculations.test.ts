@@ -553,11 +553,25 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       insuranceHistory: InsuranceHistoryContext.HAZARDOUS_OCCUPATION,
       serviceEnded: true,
       officiallyClassifiedHazardousOccupation: true,
-      hazardousOccupationMonthsLast10YearsInput: '60',
+      hazardousOccupationMonthsLast10YearsInput: '24',
       referenceDate: new Date(Date.UTC(2026, 11, 20)),
     });
     assert.equal(hazardous.preliminaryRouteMatches.length, 1);
     assert.ok(hazardous.preliminaryRouteMatches[0].en.includes('Article 64(c)'));
+
+    const belowHazardousMinimum = assessPreliminaryEligibility({
+      dateOfBirth: '1980-01-01',
+      gender: GenderOption.FEMALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '180',
+      actualServiceMonthsInput: '180',
+      insuranceHistory: InsuranceHistoryContext.HAZARDOUS_OCCUPATION,
+      serviceEnded: true,
+      officiallyClassifiedHazardousOccupation: true,
+      hazardousOccupationMonthsLast10YearsInput: '23',
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.equal(belowHazardousMinimum.preliminaryRouteMatches.length, 0);
 
     const unclassified = assessPreliminaryEligibility({
       dateOfBirth: '1980-01-01',
@@ -568,7 +582,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       insuranceHistory: InsuranceHistoryContext.HAZARDOUS_OCCUPATION,
       serviceEnded: true,
       officiallyClassifiedHazardousOccupation: false,
-      hazardousOccupationMonthsLast10YearsInput: '60',
+      hazardousOccupationMonthsLast10YearsInput: '24',
       referenceDate: new Date(Date.UTC(2026, 11, 20)),
     });
     assert.equal(unclassified.preliminaryRouteMatches.length, 0);
@@ -582,7 +596,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       insuranceHistory: InsuranceHistoryContext.HAZARDOUS_OCCUPATION,
       serviceEnded: false,
       officiallyClassifiedHazardousOccupation: true,
-      hazardousOccupationMonthsLast10YearsInput: '60',
+      hazardousOccupationMonthsLast10YearsInput: '24',
       referenceDate: new Date(Date.UTC(2026, 11, 20)),
     });
     assert.equal(hazardousServiceActive.preliminaryRouteMatches.length, 0);

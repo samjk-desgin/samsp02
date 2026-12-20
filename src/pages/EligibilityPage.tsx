@@ -30,6 +30,7 @@ const SAMPLE_ELIGIBILITY_INPUT: EligibilityAssessmentInput = {
   gender: GenderOption.MALE,
   membershipType: MembershipType.MANDATORY_EMPLOYEE,
   subscribedMonthsInput: '192',
+  actualServiceMonthsInput: '192',
   insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
 };
 
@@ -38,6 +39,7 @@ const EMPTY_ELIGIBILITY_INPUT: EligibilityAssessmentInput = {
   gender: GenderOption.UNSPECIFIED,
   membershipType: MembershipType.MANDATORY_EMPLOYEE,
   subscribedMonthsInput: '',
+  actualServiceMonthsInput: '',
   insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
 };
 
@@ -51,6 +53,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
   const [gender, setGender] = useState<GenderOption>(EMPTY_ELIGIBILITY_INPUT.gender);
   const [membershipType, setMembershipType] = useState<MembershipType>(EMPTY_ELIGIBILITY_INPUT.membershipType);
   const [subscribedMonthsInput, setSubscribedMonthsInput] = useState<string>(EMPTY_ELIGIBILITY_INPUT.subscribedMonthsInput);
+  const [actualServiceMonthsInput, setActualServiceMonthsInput] = useState<string>(EMPTY_ELIGIBILITY_INPUT.actualServiceMonthsInput);
   const [insuranceHistory, setInsuranceHistory] = useState<InsuranceHistoryContext>(EMPTY_ELIGIBILITY_INPUT.insuranceHistory);
   const [submittedInput, setSubmittedInput] = useState<EligibilityAssessmentInput>(EMPTY_ELIGIBILITY_INPUT);
 
@@ -60,9 +63,10 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
       gender,
       membershipType,
       subscribedMonthsInput,
+      actualServiceMonthsInput,
       insuranceHistory,
     }),
-    [dateOfBirth, gender, membershipType, subscribedMonthsInput, insuranceHistory]
+    [dateOfBirth, gender, membershipType, subscribedMonthsInput, actualServiceMonthsInput, insuranceHistory]
   );
 
   const draftValidation = useMemo(
@@ -80,6 +84,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     draftInput.gender !== submittedInput.gender ||
     draftInput.membershipType !== submittedInput.membershipType ||
     draftInput.subscribedMonthsInput !== submittedInput.subscribedMonthsInput ||
+    draftInput.actualServiceMonthsInput !== submittedInput.actualServiceMonthsInput ||
     draftInput.insuranceHistory !== submittedInput.insuranceHistory;
 
   const handleLoadSample = () => {
@@ -87,6 +92,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     setGender(SAMPLE_ELIGIBILITY_INPUT.gender);
     setMembershipType(SAMPLE_ELIGIBILITY_INPUT.membershipType);
     setSubscribedMonthsInput(SAMPLE_ELIGIBILITY_INPUT.subscribedMonthsInput);
+    setActualServiceMonthsInput(SAMPLE_ELIGIBILITY_INPUT.actualServiceMonthsInput);
     setInsuranceHistory(SAMPLE_ELIGIBILITY_INPUT.insuranceHistory);
     setSubmittedInput(SAMPLE_ELIGIBILITY_INPUT);
   };
@@ -96,6 +102,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     setGender(EMPTY_ELIGIBILITY_INPUT.gender);
     setMembershipType(EMPTY_ELIGIBILITY_INPUT.membershipType);
     setSubscribedMonthsInput(EMPTY_ELIGIBILITY_INPUT.subscribedMonthsInput);
+    setActualServiceMonthsInput(EMPTY_ELIGIBILITY_INPUT.actualServiceMonthsInput);
     setInsuranceHistory(EMPTY_ELIGIBILITY_INPUT.insuranceHistory);
     setSubmittedInput(EMPTY_ELIGIBILITY_INPUT);
   };
@@ -152,10 +159,10 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
         tone="warning"
       />
 
-      <div className="rounded-xl border border-[#E6C98B] bg-[#FFFBEB] px-4 py-3 text-xs leading-relaxed text-[#5B4618]">
+      <div className="rounded-xl border border-[#DCE4EC] bg-[#F7FAFC] px-4 py-3 text-xs leading-relaxed text-[#40566B]">
         {dir === 'rtl'
-          ? 'مهم: تقاعد الشيخوخة الاعتيادي يتطلب 180 اشتراكاً مدفوعاً على الأقل، منها 84 عن خدمة فعلية. هذا النموذج يسجل إجمالي الأشهر فقط ولا يفصل أشهر الخدمة الفعلية، لذلك يعرض فحصاً أولياً ولا يستطيع تأكيد الاستحقاق النهائي.'
-          : 'Important: Standard old-age retirement requires at least 180 paid contributions, including 84 actual-service contributions. This form records total months only and does not separate actual-service months, so it provides a preliminary check and cannot confirm final entitlement.'}
+          ? 'يفحص النموذج الشروط الأساسية لمسار تقاعد الشيخوخة الاعتيادي: السن القانوني، و180 اشتراكاً مدفوعاً منها 84 عن خدمة فعلية. المسارات الانتقالية والمهن الخطرة والاستثناءات تحتاج مراجعة مستقلة.'
+          : 'The form checks the baseline standard old-age route: statutory age and 180 paid contributions including 84 actual-service months. Transitional routes, hazardous occupations and exceptions require separate review.'}
       </div>
       <p className="text-xs">
         <a href="https://petra.gov.jo/Kaltura/stent/index.php/ar/news/%D9%84%D8%AC%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D9%86%D9%8A%D8%A7%D8%A8%D9%8A%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D9%81%D9%82-%D8%B9%D9%84%D9%89-44-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84%D8%A7-%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%B6%D9%85%D8%A7%D9%86-%D8%A7%D9%84%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%D9%8A-1" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#176B87] underline underline-offset-2">
@@ -291,6 +298,35 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
             />
             <p className="text-xs leading-relaxed text-[#5A6F82]">
               {t.eligibility.subscribedMonthsHelp}
+            </p>
+          </div>
+
+          {/* Actual Service Months */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="eligibility-actual-months"
+              className="block text-sm font-semibold text-[#10243A]"
+            >
+              {dir === 'rtl' ? 'عدد أشهر الخدمة الفعلية' : 'Actual-Service Months'}
+            </label>
+            <input
+              id="eligibility-actual-months"
+              type="text"
+              inputMode="numeric"
+              value={actualServiceMonthsInput}
+              onChange={(e) => setActualServiceMonthsInput(e.target.value)}
+              placeholder={dir === 'rtl' ? 'مثال: 84' : 'e.g., 84'}
+              aria-invalid={draftValidation.validationErrors.some((err) =>
+                err === 'MISSING_ACTUAL_MONTHS' ||
+                err === 'INVALID_ACTUAL_MONTHS' ||
+                err === 'ACTUAL_EXCEEDS_TOTAL'
+              )}
+              className="font-numeric w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+            />
+            <p className="text-xs leading-relaxed text-[#5A6F82]">
+              {dir === 'rtl'
+                ? 'أدخل الأشهر التي تُحتسب خدمة فعلية وفق كشف الضمان. يجب ألا تتجاوز إجمالي أشهر الاشتراك.'
+                : 'Enter the months recorded as actual service on your SSC statement. This value cannot exceed total subscribed months.'}
             </p>
           </div>
 

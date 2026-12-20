@@ -326,7 +326,7 @@ export const enDictionary: TranslationDictionary = {
     subtitle:
       'Explore and compare two or three illustrative retirement dates and monthly wage assumptions to understand future options and cumulative Old-Age, Disability & Death (OADD) branch contributions.',
     notOfficialDecisionWarning:
-      'Important Notice: Scenarios are illustrative comparisons to help you understand your future options and are NOT official pension amounts or decisions. Official monthly pensions remain marked "Pending legal verification".',
+      'Important Notice: Scenarios are illustrative, not official decisions. No pension estimate is displayed because this planner does not collect the average wage across the last 36 contributions or distinguish legally required actual-service months. Do not treat cumulative contributions as a pension amount.',
     sampleAssumptionsNotice:
       'Editable Sample Assumptions: All pre-loaded scenarios, wages, dates, and growth percentages are fictional test assumptions—not real records—and can be freely edited or cleared.',
     scenarioALabel: 'Scenario A',
@@ -498,7 +498,7 @@ export const enDictionary: TranslationDictionary = {
           'Early retirement reductions adjust monthly benefit amounts depending on retirement age.',
         ],
         legalNote:
-          'Because transitional schedules vary by initial enrollment date and amendments, official SSC verification is essential.',
+          'Article 64 includes multiple early-retirement tracks, including 252 actual contributions for men or 228 for women at age 50, or 300 actual contributions at age 45, alongside transitional, hazardous-occupation and other exception routes. This guide does not cover every case; initial coverage date and the official SSC record must be checked.',
         sourceTitle: 'Social Security Law No. (1) of 2014 & Amendments',
         sourceUrl: 'https://www.ssc.gov.jo',
       },

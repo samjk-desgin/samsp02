@@ -627,7 +627,8 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       serviceEnded: true,
       referenceDate: refDate,
     });
-    assert.ok(specialCalculation.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(g)')));
+    assert.ok(specialCalculation.specialCalculationNotes.some((note) => note.en.includes('Article 64(g)')));
+    assert.ok(!specialCalculation.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(g)')));
     assert.ok(specialCalculation.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(a)')));
 
     const inconsistentHistory = assessPreliminaryEligibility({

@@ -7,6 +7,7 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { isValidYearMonth } from '../engine/calculations';
 import { MembershipType, PageId, UserRole } from '../types/socialSecurity';
+import { initializeSupabase } from '../lib/supabase';
 
 interface AccountPageProps {
   onNavigate: (page: PageId) => void;
@@ -18,6 +19,8 @@ const ROLE_STORAGE_KEY = 'sociva_selected_role';
 export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPageProps) {
   const { language } = useLanguage();
   const isAr = language === 'ar';
+  const roleTouchedRef = useRef(false);
+  const [roleSyncMessage, setRoleSyncMessage] = useState('');
   const [role, setRole] = useState<UserRole | null>(() => {
     try {
       const saved = window.localStorage.getItem(ROLE_STORAGE_KEY);
@@ -35,6 +38,60 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
       // Keep the selected profile available for this session.
     }
   }, [role]);
+
+  useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+    const syncRoleFromAccount = async () => {
+      const client = await initializeSupabase();
+      if (!active || !client) return;
+      const { data: { user }, error: userError } = await client.auth.getUser();
+      if (!active || userError || !user) return;
+      const { data, error } = await client
+        .from('profiles')
+        .select('user_role')
+        .eq('id', user.id)
+        .maybeSingle();
+      if (!active || error || roleTouchedRef.current) return;
+      const savedRole = data?.user_role;
+      if (savedRole === 'employee' || savedRole === 'retiree' || savedRole === 'voluntary_subscriber') {
+        setRole(savedRole);
+      }
+    };
+    void syncRoleFromAccount();
+    initializeSupabase().then((client) => {
+      if (!active || !client) return;
+      const { data } = client.auth.onAuthStateChange(() => {
+        void syncRoleFromAccount();
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+    });
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }, []);
+
+  const selectRole = async (nextRole: UserRole) => {
+    roleTouchedRef.current = true;
+    setRole(nextRole);
+    setRoleSyncMessage('');
+    try {
+      const client = await initializeSupabase();
+      if (!client) return;
+      const { data: { user }, error: userError } = await client.auth.getUser();
+      if (userError || !user) return;
+      const { error } = await client.from('profiles').upsert({
+        id: user.id,
+        user_role: nextRole,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'id' });
+      if (error) throw error;
+      setRoleSyncMessage(isAr ? 'تم حفظ صفتك في حسابك.' : 'Your profile selection is saved to your account.');
+    } catch {
+      setRoleSyncMessage(isAr ? 'حُفظت الصفة على هذا الجهاز، لكن تعذّر مزامنتها مع الحساب.' : 'Your profile selection is saved on this device, but account sync failed.');
+    }
+  };
 
   interface WageEntry { month: string; wage: number; savedAt: string }
   const WAGE_LOG_KEY = 'sociva_wage_log_v1';
@@ -261,7 +318,7 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
             {roles.map(({ id, title, short, description, icon: Icon }) => {
               const selected = role === id;
               return (
-                <button key={id} type="button" onClick={() => setRole(id)} aria-pressed={selected}
+                <button key={id} type="button" onClick={() => void selectRole(id)} aria-pressed={selected}
                   className={`group flex w-full items-start gap-3 rounded-2xl border p-4 text-start transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5] ${selected ? 'border-[#168BC5] bg-[#EFF8FC] shadow-[0_8px_24px_rgba(22,139,197,0.09)]' : 'border-[#E0E7EF] bg-white hover:border-[#A8C9DB] hover:bg-[#FBFDFF]'}`}>
                   <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${selected ? 'bg-[#D9EFF9] text-[#0875A8]' : 'bg-[#F0F4F8] text-[#607286]'}`}><Icon className="h-5 w-5" /></span>
                   <span className="min-w-0 flex-1">
@@ -407,10 +464,11 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
         </section>
       )}
 
+{roleSyncMessage && <p role="status" className="mt-2 text-[11px] leading-5 text-[#496477]">{roleSyncMessage}</p>}
       <section className="grid gap-3 rounded-2xl border border-[#E0E7EF] bg-white p-5 sm:grid-cols-3 sm:p-6">
         <div className="flex items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0F4F8] text-[#607286]"><Wallet className="h-4 w-4" /></span>
-          <div><h3 className="text-xs font-bold text-[#10243A]">{isAr ? 'حساب SOCIVA' : 'SOCIVA account'}</h3><p className="mt-1 text-[11px] leading-5 text-[#718294]">{isAr ? 'تُحفظ نتائج الحاسبة ومقارنات التخطيط في حسابك عند تسجيل الدخول. سجل الأجور والتذكيرات واختيار الصفة تبقى محلية على هذا الجهاز.' : 'Calculator results and planning comparisons sync to your account when signed in. Wage history, reminders, and profile selection remain local to this device.'}</p></div>
+          <div><h3 className="text-xs font-bold text-[#10243A]">{isAr ? 'حساب SOCIVA' : 'SOCIVA account'}</h3><p className="mt-1 text-[11px] leading-5 text-[#718294]">{isAr ? 'تُحفظ نتائج الحاسبة ومقارنات التخطيط واختيار الصفة في حسابك عند تسجيل الدخول. سجل الأجور والتذكيرات يبقيان محليين على هذا الجهاز.' : 'Calculator results, planning comparisons, and your profile selection sync to your account when signed in. Wage history and checklist selections remain local to this device.'}</p></div>
         </div>
         <div className="flex items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0F4F8] text-[#607286]"><RefreshCw className="h-4 w-4" /></span>

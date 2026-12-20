@@ -104,7 +104,7 @@ export function CalculatorPage({
     loadUserSavedItems<Omit<SavedContributionCalculation, 'id'>>('contribution_calculation')
       .then((items) => {
         if (!active || items === null) return;
-        const cloudItems = dedupeSavedCalculations(items.map((item) => ({ id: item.id, ...item.payload, savedAt: item.payload.savedAt || item.created_at })));
+        const cloudItems = dedupeSavedCalculations(items.map((item) => ({ ...item.payload, id: item.id, savedAt: item.payload.savedAt || item.created_at })));
         if (cloudItems.length > 0) {
           setSavedCalculations((current) => dedupeSavedCalculations([...cloudItems, ...current.filter((local) => !cloudItems.some((cloud) => cloud.membershipType === local.membershipType && cloud.wageJOD === local.wageJOD))]));
           setSavedNotice(language === 'ar' ? 'تُحفظ النتائج الجديدة في حسابك؛ والنتائج المحلية القديمة تبقى على هذا الجهاز.' : 'New results save to your account; older local results remain on this device.');

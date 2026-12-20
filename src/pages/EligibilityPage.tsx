@@ -359,8 +359,8 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
             />
             <p className="text-xs leading-relaxed text-[#5A6F82]">
               {dir === 'rtl'
-                ? 'أدخل الأشهر التي تُحتسب خدمة فعلية وفق كشف الضمان. يجب ألا تتجاوز إجمالي أشهر الاشتراك.'
-                : 'Enter the months recorded as actual service on your SSC statement. This value cannot exceed total subscribed months.'}
+                ? 'أدخل أشهر الاشتراك الفعلية حسب كشف الضمان؛ وتشمل فترات الاشتراك الاختياري المدفوعة، ولا تشمل الفترات المضافة لغايات استكمال مدة التقاعد. يجب ألا تتجاوز الإجمالي.'
+                : 'Enter actual contribution months from your SSC statement. Paid voluntary periods count; periods added solely to complete pension eligibility do not. This value cannot exceed total subscribed months.'}
             </p>
           </div>
 

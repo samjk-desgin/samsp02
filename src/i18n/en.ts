@@ -56,6 +56,8 @@ export const enDictionary: TranslationDictionary = {
     heroTitle: 'Understand your contributions and retirement options with clarity',
     heroSubtitle:
       'SOCIVA helps mandatory employees and voluntary subscribers in Jordan understand contribution branches through a comprehensive calculator, review preliminary eligibility inputs, compare future scenarios, and access official source guidance.',
+    independentNoticeTitle: 'Independent service notice',
+    independentNotice: 'SOCIVA is an independent assistance tool, not the official Social Security Corporation website. It has no connection to SSC databases and does not issue official decisions.',
     primaryCta: 'Open Contribution Calculator',
     secondaryCta: 'Check Preliminary Eligibility',
     quickCalcTitle: 'Quick OADD Contribution Preview',

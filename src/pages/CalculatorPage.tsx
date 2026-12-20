@@ -43,6 +43,16 @@ interface SavedContributionCalculation {
 const SAVED_CALCULATIONS_KEY = 'sociva_saved_contribution_calculations';
 const MAX_SAVED_CALCULATIONS = 5;
 
+function dedupeSavedCalculations(items: SavedContributionCalculation[]): SavedContributionCalculation[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const key = `${item.membershipType}:${item.wageJOD}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, MAX_SAVED_CALCULATIONS);
+}
+
 interface CalculatorPageProps {
   onNavigate?: (page: PageId) => void;
   initialMembership?: MembershipType;
@@ -94,9 +104,9 @@ export function CalculatorPage({
     loadUserSavedItems<Omit<SavedContributionCalculation, 'id'>>('contribution_calculation')
       .then((items) => {
         if (!active || items === null) return;
-        const cloudItems = items.map((item) => ({ id: item.id, ...item.payload, savedAt: item.payload.savedAt || item.created_at }));
+        const cloudItems = dedupeSavedCalculations(items.map((item) => ({ id: item.id, ...item.payload, savedAt: item.payload.savedAt || item.created_at })));
         if (cloudItems.length > 0) {
-          setSavedCalculations((current) => [...cloudItems, ...current.filter((local) => !cloudItems.some((cloud) => cloud.id === local.id))].slice(0, MAX_SAVED_CALCULATIONS));
+          setSavedCalculations((current) => dedupeSavedCalculations([...cloudItems, ...current.filter((local) => !cloudItems.some((cloud) => cloud.membershipType === local.membershipType && cloud.wageJOD === local.wageJOD))]));
           setSavedNotice(language === 'ar' ? 'تُحفظ النتائج الجديدة في حسابك؛ والنتائج المحلية القديمة تبقى على هذا الجهاز.' : 'New results save to your account; older local results remain on this device.');
         } else {
           setSavedNotice(language === 'ar' ? 'لا توجد نتائج محفوظة في الحساب بعد؛ لم نحذف أي نتائج محلية.' : 'No account results yet; existing local results were kept.');
@@ -126,6 +136,11 @@ export function CalculatorPage({
       } : {}),
       savedAt: new Date().toISOString(),
     };
+    const existing = savedCalculations.find((item) => item.membershipType === saved.membershipType && item.wageJOD === saved.wageJOD);
+    if (existing) {
+      setSavedNotice(language === 'ar' ? 'هذه النتيجة محفوظة مسبقاً؛ لم نضف نسخة مكررة.' : 'This result is already saved; no duplicate was added.');
+      return;
+    }
     try {
       const cloudId = await createUserSavedItem(
         'contribution_calculation',
@@ -534,7 +549,10 @@ export function CalculatorPage({
                             <p className="mt-1 text-[11px] text-[#607286]">{t.calculator.monthlySummaryTitle}: <span className="font-numeric font-semibold">{formatAmount(item.monthlyTotalJOD)}</span> · {t.calculator.annualSummaryTitle}: <span className="font-numeric font-semibold">{formatAmount(item.annualTotalJOD)}</span></p>
                             <p className="mt-1 text-[10px] text-[#8493A2]">{new Date(item.savedAt).toLocaleString(language === 'ar' ? 'ar-JO' : 'en-US')}</p>
                           </div>
-                          <button type="button" onClick={() => removeSavedCalculation(item.id)} className="min-h-[36px] rounded-lg px-3 text-xs font-semibold text-[#9B3F3F] hover:bg-[#FCEEEE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">{t.calculator.removeSavedResultLabel}</button>
+                          <div className="flex shrink-0 items-center gap-1">
+                            <button type="button" onClick={() => { setMembershipType(item.membershipType); setWageInput(String(item.wageJOD)); setIsDefaultWageUntouched(false); setSavedNotice(language === 'ar' ? 'تمت استعادة بيانات النتيجة إلى الحاسبة.' : 'Saved inputs restored to the calculator.'); }} className="min-h-[36px] rounded-lg px-3 text-xs font-semibold text-[#176B87] hover:bg-[#EAF3F8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">{language === 'ar' ? 'استخدام' : 'Use'}</button>
+                            <button type="button" onClick={() => removeSavedCalculation(item.id)} className="min-h-[36px] rounded-lg px-3 text-xs font-semibold text-[#9B3F3F] hover:bg-[#FCEEEE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">{t.calculator.removeSavedResultLabel}</button>
+                          </div>
                         </div>
                       );
                     })}

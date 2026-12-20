@@ -359,8 +359,8 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
             />
             <p className="text-xs leading-relaxed text-[#5A6F82]">
               {dir === 'rtl'
-                ? 'أدخل أشهر الاشتراك الفعلية حسب كشف الضمان؛ وتشمل فترات الاشتراك الاختياري المدفوعة، ولا تشمل الفترات المضافة لغايات استكمال مدة التقاعد. يجب ألا تتجاوز الإجمالي.'
-                : 'Enter actual contribution months from your SSC statement. Paid voluntary periods count; periods added solely to complete pension eligibility do not. This value cannot exceed total subscribed months.'}
+                ? 'أدخل أشهر الاشتراك الفعلية كما تظهر في كشف الضمان؛ وتشمل الاشتراكات الاختيارية المدفوعة والفترات التي يعاملها القانون كخدمة فعلية. لا تخلط بينها وبين مدة شراء استكمال تقاعد الشيخوخة. يجب ألا تتجاوز إجمالي أشهر الاشتراك.'
+                : 'Enter actual contribution months as recorded by SSC, including paid voluntary contributions and periods the law treats as actual service. Do not confuse these with purchased periods used to complete old-age pension eligibility. This value cannot exceed total subscribed months.'}
             </p>
           </div>
 

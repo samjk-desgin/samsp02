@@ -70,6 +70,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
   const [firstCoverageDateInput, setFirstCoverageDateInput] = useState<string>('');
   const [insuranceHistory, setInsuranceHistory] = useState<InsuranceHistoryContext>(EMPTY_ELIGIBILITY_INPUT.insuranceHistory);
   const [submittedInput, setSubmittedInput] = useState<EligibilityAssessmentInput>(EMPTY_ELIGIBILITY_INPUT);
+  const [hasSubmittedAssessment, setHasSubmittedAssessment] = useState(false);
 
   const draftInput: EligibilityAssessmentInput = useMemo(
     () => ({
@@ -124,6 +125,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     setFirstCoverageDateInput('');
     setInsuranceHistory(SAMPLE_ELIGIBILITY_INPUT.insuranceHistory);
     setSubmittedInput(SAMPLE_ELIGIBILITY_INPUT);
+    setHasSubmittedAssessment(true);
   };
 
   const handleClear = () => {
@@ -139,11 +141,13 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     setFirstCoverageDateInput('');
     setInsuranceHistory(EMPTY_ELIGIBILITY_INPUT.insuranceHistory);
     setSubmittedInput(EMPTY_ELIGIBILITY_INPUT);
+    setHasSubmittedAssessment(false);
   };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setSubmittedInput(draftInput);
+    setHasSubmittedAssessment(true);
     resultsRef.current?.focus({ preventScroll: true });
   };
 
@@ -484,268 +488,303 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
           aria-live="polite"
           className="space-y-6 lg:col-span-7 focus:outline-none"
         >
-          {/* Status & Explanation Card */}
-          <div className={`rounded-lg border p-5 space-y-4 ${statusTone}`}>
-            <div>
-              <p className="text-xs font-medium opacity-80">
-                {t.eligibility.resultsTitle}
-              </p>
-              <p className="mt-1.5 text-base font-bold">
-                {t.eligibility.statusLabels[assessment.preliminaryStatus]}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 border-t border-black/10 pt-4 sm:grid-cols-3">
-              <div>
-                <span className="block text-xs opacity-80">
-                  {t.eligibility.computedAgeLabel}
-                </span>
-                <span className="font-numeric mt-0.5 block text-lg font-bold">
-                  {assessment.computedAgeYears !== null
-                    ? `${assessment.computedAgeYears} ${t.common.yearsUnit} · ${assessment.computedAgeMonthsRemainder} ${t.common.monthsUnit}`
-                    : '—'}
-                </span>
-              </div>
-              <div>
-                <span className="block text-xs opacity-80">
-                  {t.eligibility.recordedMonthsLabel}
-                </span>
-                <span className="font-numeric mt-0.5 block text-lg font-bold">
-                  {assessment.subscribedMonths !== null
-                    ? `${assessment.subscribedMonths} ${t.common.monthsUnit} (${assessment.subscribedYearsFormatted} ${t.common.yearsUnit})`
-                    : '—'}
-                </span>
-              </div>
-              <div>
-                <span className="block text-xs opacity-80">
-                  {dir === 'rtl' ? 'أشهر الخدمة الفعلية' : 'Actual-Service Months'}
-                </span>
-                <span className="font-numeric mt-0.5 block text-lg font-bold">
-                  {assessment.actualServiceMonths !== null
-                    ? `${assessment.actualServiceMonths} ${t.common.monthsUnit}`
-                    : '—'}
-                </span>
-              </div>
-            </div>
-
-            {assessment.preliminaryRouteMatches.length > 0 && (
-              <div className="rounded-md border border-[#BFE3DA] bg-[#F2FBF8] p-3 space-y-2">
-                <p className="text-xs font-bold">{dir === 'rtl' ? 'مسارات تقاعد مبكر قد تنطبق مبدئياً' : 'Potential preliminary early-retirement route matches'}</p>
-                {assessment.preliminaryRouteMatches.map((route, index) => (
-                  <p key={index} className="text-xs leading-relaxed">{pickText(route)}</p>
-                ))}
-              </div>
-            )}
-            {assessment.specialCalculationNotes.length > 0 && (
-              <div className="rounded-md border border-[#E8D7A8] bg-[#FFFAEB] p-3 space-y-2">
-                <p className="text-xs font-bold">{dir === 'rtl' ? 'ملاحظة حول طريقة احتساب الراتب' : 'Pension calculation note'}</p>
-                {assessment.specialCalculationNotes.map((note, index) => (
-                  <p key={index} className="text-xs leading-relaxed">{pickText(note)}</p>
-                ))}
-              </div>
-            )}
-
-            <div className="border-t border-black/10 pt-3">
-              <p className="text-xs font-semibold opacity-85">
-                {t.eligibility.resultExplanationTitle}
-              </p>
-              <p className="mt-1 text-sm leading-relaxed opacity-95">
-                {pickText(assessment.resultExplanation)}
-              </p>
-            </div>
-          </div>
-
-          {/* Satisfied vs Unsatisfied Summary */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5 space-y-3">
-              <div className="space-y-1">
-                <h2 className="text-sm font-bold text-[#10243A]">
-                  {t.eligibility.satisfiedConditionsTitle}
-                </h2>
-                <p className="text-xs leading-relaxed text-[#4B6073]">
-                  {t.eligibility.satisfiedConditionsNote}
-                </p>
-              </div>
-              {assessment.satisfiedConditions.length > 0 ? (
-                <ul className="space-y-2 text-xs leading-relaxed text-[#172B3A]">
-                  {assessment.satisfiedConditions.map((cond, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <CheckCircle2
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#167A66]"
-                        aria-hidden="true"
-                      />
-                      <span>{pickText(cond)}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-xs leading-relaxed text-[#5A6F82]">
-                  {t.eligibility.noSatisfiedConditions}
-                </p>
-              )}
-            </div>
-
-            <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5 space-y-3">
-              <h2 className="text-sm font-bold text-[#10243A]">
-                {t.eligibility.unsatisfiedConditionsTitle}
-              </h2>
-              {assessment.unsatisfiedConditions.length > 0 ? (
-                <ul className="space-y-2 text-xs leading-relaxed text-[#9E2424]">
-                  {assessment.unsatisfiedConditions.map((cond, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <XCircle
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#9E2424]"
-                        aria-hidden="true"
-                      />
-                      <span>{pickText(cond)}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-xs leading-relaxed text-[#5A6F82]">
-                  {t.eligibility.noUnsatisfiedConditions}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Missing Information */}
-          <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6">
-            <h2 className="text-base font-bold text-[#10243A]">
-              {t.eligibility.missingRequirementsTitle}
-            </h2>
-            {assessment.missingRequirements.length > 0 ? (
-              <ul className="mt-3 space-y-2 text-sm text-[#4A3610]">
-                {assessment.missingRequirements.map((req, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-2.5 rounded-md border border-[#F0DFB4] bg-[#FFFBEB] p-3"
-                  >
-                    <AlertCircle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6700]"
-                      aria-hidden="true"
-                    />
-                    <span>{pickText(req)}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-2 text-sm leading-relaxed text-[#4B6073]">
-                {t.eligibility.noMissingPrerequisites}
-              </p>
-            )}
-          </div>
-
-          {/* Legal Conditions Checklist */}
-          <div className="overflow-hidden rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)]">
-            <div className="border-b border-[#DCE4EC] px-6 py-4">
-              <h2 className="text-base font-bold text-[#10243A]">
-                {t.eligibility.conditionsTableTitle}
-              </h2>
-            </div>
-
-            <div className="divide-y divide-[#EEF2F6]">
-              {assessment.conditions.map((cond) => {
-                const OutcomeIcon =
-                  cond.outcome === 'met_preliminary'
-                    ? CheckCircle2
-                    : cond.outcome === 'missing_requirement'
-                    ? AlertCircle
-                    : Clock;
-                const outcomeColor =
-                  cond.outcome === 'met_preliminary'
-                    ? 'text-[#167A66]'
-                    : cond.outcome === 'missing_requirement'
-                    ? 'text-[#9E2424]'
-                    : 'text-[#9A6700]';
-
-                return (
-                  <div key={cond.conditionId} className="p-5 space-y-2">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <h3 className="text-sm font-bold text-[#10243A]">
-                        {pickText(cond.title)}
-                      </h3>
-                      <span
-                        className={`inline-flex items-center gap-1.5 text-xs font-semibold ${outcomeColor}`}
-                      >
-                        <OutcomeIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>
-                          {t.eligibility.conditionOutcomeLabels[cond.outcome]}
-                        </span>
-                      </span>
-                    </div>
-                    <p className="text-xs leading-relaxed text-[#4B6073]">
-                      {pickText(cond.description)}
-                    </p>
-                    <p className="text-xs font-medium text-[#172B3A]">
-                      {pickText(cond.observedValue)}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Sources & Cross-Navigation */}
-          <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 space-y-4">
-            <h2 className="text-sm font-bold text-[#10243A]">
-              {t.eligibility.sourcesTitle}
-            </h2>
-            <ul className="space-y-3 text-xs sm:text-sm">
-              {assessment.sources.map((src) => (
-                <li
-                  key={src.id}
-                  className="flex flex-col gap-1 border-b border-[#EEF2F6] pb-3 last:border-b-0 last:pb-0"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    {src.url ? (
-                      <a
-                        href={src.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 font-medium text-[#176B87] underline-offset-4 hover:underline"
-                      >
-                        <span>{pickText(src.title)}</span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      <span className="font-medium text-[#10243A]">
-                        {pickText(src.title)}
-                      </span>
-                    )}
-                    <span className="font-numeric text-xs text-[#9A6700]">
-                      {t.common.effectiveDateLabel}:{' '}
-                      {src.effectiveDate ?? t.common.pendingVerificationLabel}
-                    </span>
-                  </div>
-                  <p className="text-xs leading-relaxed text-[#4B6073]">
-                    {pickText(src.articleOrSection)}
+          {!hasSubmittedAssessment ? (
+            <div className="rounded-2xl border border-[#DCE4EC] bg-white p-6 shadow-[0_5px_22px_rgba(16,36,58,0.045)]">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EAF4F8] text-[#176B87]">
+                  <Clock className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div className="space-y-2">
+                  <h2 className="text-base font-bold text-[#10243A]">
+                    {dir === 'rtl' ? 'نتيجة فحص الأهلية ستظهر هنا' : 'Your eligibility assessment will appear here'}
+                  </h2>
+                  <p className="text-sm leading-relaxed text-[#4B6073]">
+                    {dir === 'rtl'
+                      ? 'أدخلي بياناتك في النموذج، ثم اضغطي «فحص الأهلية» لعرض العمر ومدة الاشتراك والتقييم الأولي. لا توجد نتيجة بعد لأنك لم ترسلي البيانات.'
+                      : 'Enter your details in the form, then select “Check eligibility” to see your age, contribution periods, and preliminary assessment. No assessment has been run yet.'}
                   </p>
-                </li>
-              ))}
-            </ul>
-
-            {onNavigate && (
-              <div className="flex flex-wrap items-center gap-4 border-t border-[#EEF2F6] pt-3">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('guide')}
-                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-[#176B87] hover:text-[#10243A]"
-                >
-                  <span>{t.eligibility.nextStepGuideCta}</span>
-                  <DirectionalArrow className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('planner')}
-                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-[#176B87] hover:text-[#10243A]"
-                >
-                  <span>{t.eligibility.nextStepPlannerCta}</span>
-                  <DirectionalArrow className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+                </div>
               </div>
-            )}
-          </div>
+              <div className="mt-5 grid grid-cols-1 gap-3 border-t border-[#EEF2F6] pt-4 sm:grid-cols-3">
+                <div className="rounded-lg bg-[#F7FAFC] p-3">
+                  <p className="text-xs text-[#5A6F82]">{t.eligibility.computedAgeLabel}</p>
+                  <p className="mt-1 text-sm font-semibold text-[#176B87]">{dir === 'rtl' ? 'بانتظار تاريخ الميلاد' : 'Awaiting date of birth'}</p>
+                </div>
+                <div className="rounded-lg bg-[#F7FAFC] p-3">
+                  <p className="text-xs text-[#5A6F82]">{t.eligibility.recordedMonthsLabel}</p>
+                  <p className="mt-1 text-sm font-semibold text-[#176B87]">{dir === 'rtl' ? 'بانتظار مدة الاشتراك' : 'Awaiting contribution months'}</p>
+                </div>
+                <div className="rounded-lg bg-[#F7FAFC] p-3">
+                  <p className="text-xs text-[#5A6F82]">{dir === 'rtl' ? 'أشهر الخدمة الفعلية' : 'Actual-service months'}</p>
+                  <p className="mt-1 text-sm font-semibold text-[#176B87]">{dir === 'rtl' ? 'بانتظار الإدخال' : 'Awaiting input'}</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+                      {/* Status & Explanation Card */}
+                      <div className={`rounded-lg border p-5 space-y-4 ${statusTone}`}>
+                        <div>
+                          <p className="text-xs font-medium opacity-80">
+                            {t.eligibility.resultsTitle}
+                          </p>
+                          <p className="mt-1.5 text-base font-bold">
+                            {t.eligibility.statusLabels[assessment.preliminaryStatus]}
+                          </p>
+                        </div>
+            
+                        <div className="grid grid-cols-1 gap-4 border-t border-black/10 pt-4 sm:grid-cols-3">
+                          <div>
+                            <span className="block text-xs opacity-80">
+                              {t.eligibility.computedAgeLabel}
+                            </span>
+                            <span className="font-numeric mt-0.5 block text-lg font-bold">
+                              {assessment.computedAgeYears !== null
+                                ? `${assessment.computedAgeYears} ${t.common.yearsUnit} · ${assessment.computedAgeMonthsRemainder} ${t.common.monthsUnit}`
+                                : '—'}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="block text-xs opacity-80">
+                              {t.eligibility.recordedMonthsLabel}
+                            </span>
+                            <span className="font-numeric mt-0.5 block text-lg font-bold">
+                              {assessment.subscribedMonths !== null
+                                ? `${assessment.subscribedMonths} ${t.common.monthsUnit} (${assessment.subscribedYearsFormatted} ${t.common.yearsUnit})`
+                                : '—'}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="block text-xs opacity-80">
+                              {dir === 'rtl' ? 'أشهر الخدمة الفعلية' : 'Actual-Service Months'}
+                            </span>
+                            <span className="font-numeric mt-0.5 block text-lg font-bold">
+                              {assessment.actualServiceMonths !== null
+                                ? `${assessment.actualServiceMonths} ${t.common.monthsUnit}`
+                                : '—'}
+                            </span>
+                          </div>
+                        </div>
+            
+                        {assessment.preliminaryRouteMatches.length > 0 && (
+                          <div className="rounded-md border border-[#BFE3DA] bg-[#F2FBF8] p-3 space-y-2">
+                            <p className="text-xs font-bold">{dir === 'rtl' ? 'مسارات تقاعد مبكر قد تنطبق مبدئياً' : 'Potential preliminary early-retirement route matches'}</p>
+                            {assessment.preliminaryRouteMatches.map((route, index) => (
+                              <p key={index} className="text-xs leading-relaxed">{pickText(route)}</p>
+                            ))}
+                          </div>
+                        )}
+                        {assessment.specialCalculationNotes.length > 0 && (
+                          <div className="rounded-md border border-[#E8D7A8] bg-[#FFFAEB] p-3 space-y-2">
+                            <p className="text-xs font-bold">{dir === 'rtl' ? 'ملاحظة حول طريقة احتساب الراتب' : 'Pension calculation note'}</p>
+                            {assessment.specialCalculationNotes.map((note, index) => (
+                              <p key={index} className="text-xs leading-relaxed">{pickText(note)}</p>
+                            ))}
+                          </div>
+                        )}
+            
+                        <div className="border-t border-black/10 pt-3">
+                          <p className="text-xs font-semibold opacity-85">
+                            {t.eligibility.resultExplanationTitle}
+                          </p>
+                          <p className="mt-1 text-sm leading-relaxed opacity-95">
+                            {pickText(assessment.resultExplanation)}
+                          </p>
+                        </div>
+                      </div>
+            
+                      {/* Satisfied vs Unsatisfied Summary */}
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5 space-y-3">
+                          <div className="space-y-1">
+                            <h2 className="text-sm font-bold text-[#10243A]">
+                              {t.eligibility.satisfiedConditionsTitle}
+                            </h2>
+                            <p className="text-xs leading-relaxed text-[#4B6073]">
+                              {t.eligibility.satisfiedConditionsNote}
+                            </p>
+                          </div>
+                          {assessment.satisfiedConditions.length > 0 ? (
+                            <ul className="space-y-2 text-xs leading-relaxed text-[#172B3A]">
+                              {assessment.satisfiedConditions.map((cond, idx) => (
+                                <li key={idx} className="flex items-start gap-2">
+                                  <CheckCircle2
+                                    className="mt-0.5 h-4 w-4 shrink-0 text-[#167A66]"
+                                    aria-hidden="true"
+                                  />
+                                  <span>{pickText(cond)}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="text-xs leading-relaxed text-[#5A6F82]">
+                              {t.eligibility.noSatisfiedConditions}
+                            </p>
+                          )}
+                        </div>
+            
+                        <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5 space-y-3">
+                          <h2 className="text-sm font-bold text-[#10243A]">
+                            {t.eligibility.unsatisfiedConditionsTitle}
+                          </h2>
+                          {assessment.unsatisfiedConditions.length > 0 ? (
+                            <ul className="space-y-2 text-xs leading-relaxed text-[#9E2424]">
+                              {assessment.unsatisfiedConditions.map((cond, idx) => (
+                                <li key={idx} className="flex items-start gap-2">
+                                  <XCircle
+                                    className="mt-0.5 h-4 w-4 shrink-0 text-[#9E2424]"
+                                    aria-hidden="true"
+                                  />
+                                  <span>{pickText(cond)}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="text-xs leading-relaxed text-[#5A6F82]">
+                              {t.eligibility.noUnsatisfiedConditions}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+            
+                      {/* Missing Information */}
+                      <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6">
+                        <h2 className="text-base font-bold text-[#10243A]">
+                          {t.eligibility.missingRequirementsTitle}
+                        </h2>
+                        {assessment.missingRequirements.length > 0 ? (
+                          <ul className="mt-3 space-y-2 text-sm text-[#4A3610]">
+                            {assessment.missingRequirements.map((req, idx) => (
+                              <li
+                                key={idx}
+                                className="flex items-start gap-2.5 rounded-md border border-[#F0DFB4] bg-[#FFFBEB] p-3"
+                              >
+                                <AlertCircle
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6700]"
+                                  aria-hidden="true"
+                                />
+                                <span>{pickText(req)}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="mt-2 text-sm leading-relaxed text-[#4B6073]">
+                            {t.eligibility.noMissingPrerequisites}
+                          </p>
+                        )}
+                      </div>
+            
+                      {/* Legal Conditions Checklist */}
+                      <div className="overflow-hidden rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)]">
+                        <div className="border-b border-[#DCE4EC] px-6 py-4">
+                          <h2 className="text-base font-bold text-[#10243A]">
+                            {t.eligibility.conditionsTableTitle}
+                          </h2>
+                        </div>
+            
+                        <div className="divide-y divide-[#EEF2F6]">
+                          {assessment.conditions.map((cond) => {
+                            const OutcomeIcon =
+                              cond.outcome === 'met_preliminary'
+                                ? CheckCircle2
+                                : cond.outcome === 'missing_requirement'
+                                ? AlertCircle
+                                : Clock;
+                            const outcomeColor =
+                              cond.outcome === 'met_preliminary'
+                                ? 'text-[#167A66]'
+                                : cond.outcome === 'missing_requirement'
+                                ? 'text-[#9E2424]'
+                                : 'text-[#9A6700]';
+            
+                            return (
+                              <div key={cond.conditionId} className="p-5 space-y-2">
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                  <h3 className="text-sm font-bold text-[#10243A]">
+                                    {pickText(cond.title)}
+                                  </h3>
+                                  <span
+                                    className={`inline-flex items-center gap-1.5 text-xs font-semibold ${outcomeColor}`}
+                                  >
+                                    <OutcomeIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                    <span>
+                                      {t.eligibility.conditionOutcomeLabels[cond.outcome]}
+                                    </span>
+                                  </span>
+                                </div>
+                                <p className="text-xs leading-relaxed text-[#4B6073]">
+                                  {pickText(cond.description)}
+                                </p>
+                                <p className="text-xs font-medium text-[#172B3A]">
+                                  {pickText(cond.observedValue)}
+                                </p>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+            
+                      {/* Sources & Cross-Navigation */}
+                      <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 space-y-4">
+                        <h2 className="text-sm font-bold text-[#10243A]">
+                          {t.eligibility.sourcesTitle}
+                        </h2>
+                        <ul className="space-y-3 text-xs sm:text-sm">
+                          {assessment.sources.map((src) => (
+                            <li
+                              key={src.id}
+                              className="flex flex-col gap-1 border-b border-[#EEF2F6] pb-3 last:border-b-0 last:pb-0"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                {src.url ? (
+                                  <a
+                                    href={src.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 font-medium text-[#176B87] underline-offset-4 hover:underline"
+                                  >
+                                    <span>{pickText(src.title)}</span>
+                                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  </a>
+                                ) : (
+                                  <span className="font-medium text-[#10243A]">
+                                    {pickText(src.title)}
+                                  </span>
+                                )}
+                                <span className="font-numeric text-xs text-[#9A6700]">
+                                  {t.common.effectiveDateLabel}:{' '}
+                                  {src.effectiveDate ?? t.common.pendingVerificationLabel}
+                                </span>
+                              </div>
+                              <p className="text-xs leading-relaxed text-[#4B6073]">
+                                {pickText(src.articleOrSection)}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+            
+                        {onNavigate && (
+                          <div className="flex flex-wrap items-center gap-4 border-t border-[#EEF2F6] pt-3">
+                            <button
+                              type="button"
+                              onClick={() => onNavigate('guide')}
+                              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-[#176B87] hover:text-[#10243A]"
+                            >
+                              <span>{t.eligibility.nextStepGuideCta}</span>
+                              <DirectionalArrow className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onNavigate('planner')}
+                              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-[#176B87] hover:text-[#10243A]"
+                            >
+                              <span>{t.eligibility.nextStepPlannerCta}</span>
+                              <DirectionalArrow className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+          )}
+
         </section>
       </div>
 

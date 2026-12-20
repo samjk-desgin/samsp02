@@ -598,6 +598,72 @@ export function assessPreliminaryEligibility(
     }
   }
 
+  // Transitional Article 64(b) routes use age completed before 1 March 2014.
+  // 64(b)(1)-(3) need current actual contributions; 64(b)(4) also needs the
+  // actual contribution count as at the law's effective date.
+  const lawEffectiveDate = new Date(Date.UTC(2014, 2, 1));
+  const ageBeforeLaw = input.dateOfBirth
+    ? computeAgeParts(input.dateOfBirth.trim(), new Date(Date.UTC(2014, 1, 28)))
+    : null;
+  const historicalMonthsValidation = validateSubscribedMonthsInput(
+    input.actualServiceMonthsBefore20140301Input ?? '',
+    ELIGIBILITY_PLAUSIBILITY_BOUNDS.maxCareerMonths
+  );
+  const historicalActualMonths = historicalMonthsValidation.isValid
+    ? historicalMonthsValidation.parsedMonths
+    : null;
+  const historicalMonthsConsistent = historicalActualMonths !== null &&
+    actualServiceMonths !== null && historicalActualMonths <= actualServiceMonths;
+
+  if (
+    input.serviceEnded === true && computedAgeYears !== null && ageBeforeLaw !== null &&
+    ageBeforeLaw.years >= 0 && genderKnown && actualMonthsAvailable
+  ) {
+    const currentThresholds = input.gender === GenderOption.MALE
+      ? [228, 240, 252]
+      : [192, 204, 216];
+    const transitionalTracks = [
+      { priorAge: 44, currentAge: 46, months: currentThresholds[0], clause: '1' },
+      { priorAge: 43, currentAge: 47, months: currentThresholds[1], clause: '2' },
+      { priorAge: 42, currentAge: 48, months: currentThresholds[2], clause: '3' },
+    ];
+    for (const track of transitionalTracks) {
+      if (ageBeforeLaw.years >= track.priorAge && computedAgeYears >= track.currentAge && actualServiceMonths! >= track.months) {
+        preliminaryRouteMatches.push({
+          ar: `تطابق أولي محتمل مع المسار الانتقالي للمادة 64/ب/${track.clause}: العمر قبل نفاذ القانون ${ageBeforeLaw.years} سنة، والعمر الحالي ${computedAgeYears}، والاشتراكات الفعلية ${actualServiceMonths} شهر. يلزم تأكيد السجل لدى الضمان.`,
+          en: `Preliminary possible match for Article 64(b)(${track.clause}): age before the law took effect was ${ageBeforeLaw.years}, current age is ${computedAgeYears}, and actual contributions are ${actualServiceMonths} months. SSC must verify the official record.`,
+        });
+      }
+    }
+
+    // Article 64(b)(4): age 45 before the effective date, below the gender-specific
+    // contribution threshold at that date, then the higher threshold at application.
+    const priorThreshold = input.gender === GenderOption.MALE ? 216 : 180;
+    const currentThreshold = input.gender === GenderOption.MALE ? 228 : 192;
+    if (
+      ageBeforeLaw.years >= 45 && computedAgeYears >= 45 &&
+      actualServiceMonths! >= currentThreshold && historicalMonthsConsistent &&
+      historicalActualMonths! < priorThreshold
+    ) {
+      preliminaryRouteMatches.push({
+        ar: `تطابق أولي محتمل مع المادة 64/ب/4: كان العمر 45 سنة فأكثر قبل 1 آذار 2014، وكانت الاشتراكات الفعلية حينها أقل من ${priorThreshold}، وأصبحت ${actualServiceMonths} عند التقييم. يجب مطابقة الأرقام مع كشف الضمان.`,
+        en: `Preliminary possible match for Article 64(b)(4): age was at least 45 before 1 March 2014, actual contributions then were below ${priorThreshold}, and current actual contributions are ${actualServiceMonths}. Verify both historical figures with SSC.`,
+      });
+    }
+
+    // Article 64(g) is a special pension-calculation provision, not a standalone
+    // eligibility route. Display it separately to avoid implying entitlement.
+    if (
+      computedAgeYears >= 45 && historicalMonthsConsistent &&
+      historicalActualMonths! >= priorThreshold
+    ) {
+      preliminaryRouteMatches.push({
+        ar: `قد ينطبق حكم احتساب خاص وفق المادة 64/ز: كان لديك ${historicalActualMonths} اشتراكاً فعلياً قبل 1 آذار 2014 وبلغت 45 سنة. هذا الحكم يتعلق بطريقة احتساب الراتب ولا ينشئ استحقاقاً مستقلاً؛ يجب تحقق أحد مسارات التقاعد المبكر الأخرى.`,
+        en: `The special pension-calculation provision in Article 64(g) may be relevant: ${historicalActualMonths} actual contributions existed before 1 March 2014 and age 45 has been reached. This affects calculation and is not an independent eligibility route; another early-retirement route must also be met.`,
+      });
+    }
+  }
+
   const isInputValid = validationErrors.length === 0;
 
   const historyLabels: Record<InsuranceHistoryContext, BilingualText> = {

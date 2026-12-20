@@ -136,6 +136,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     setOfficiallyClassifiedHazardousOccupation(false);
     setHazardousOccupationMonthsLast10YearsInput('');
     setActualServiceMonthsBefore20140301Input('');
+    setFirstCoverageDateInput('');
     setInsuranceHistory(EMPTY_ELIGIBILITY_INPUT.insuranceHistory);
     setSubmittedInput(EMPTY_ELIGIBILITY_INPUT);
   };

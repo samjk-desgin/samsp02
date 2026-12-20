@@ -616,6 +616,19 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
     });
     assert.ok(maleMatch.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(h)')));
 
+    const maleStillWorking = assessPreliminaryEligibility({
+      dateOfBirth: '1970-01-01',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '252',
+      actualServiceMonthsInput: '252',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      firstCoverageDateInput: '2019-10-02',
+      serviceEnded: false,
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.ok(maleStillWorking.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(h)')));
+
     const femaleMatch = assessPreliminaryEligibility({
       dateOfBirth: '1974-01-01',
       gender: GenderOption.FEMALE,

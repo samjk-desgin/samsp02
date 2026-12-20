@@ -609,6 +609,7 @@ export function assessPreliminaryEligibility(
   if (
     firstCoverageDateValid &&
     firstCoverageDate > '2019-10-01' &&
+    input.serviceEnded === true &&
     computedAgeYears !== null && genderKnown && actualMonthsAvailable
   ) {
     const requiredAge = input.gender === GenderOption.MALE ? 55 : 52;

@@ -569,7 +569,7 @@ export const enDictionary: TranslationDictionary = {
     scopeItems: [
       'Built specifically for individual employees (mandatory coverage) and voluntary subscribers in Jordan.',
       'Contribution calculations cover only the isolated Old-Age, Disability & Death branch (6.5% employee, 11.0% employer, 17.5% voluntary) and exclude Work Injuries, Maternity, and Unemployment branches.',
-      'Unverified statutory wage ceilings, minimums, exact retirement age/month thresholds, and pension payout formulas are clearly marked "Pending legal verification".',
+      'Published standard old-age baseline conditions are checked transparently; transitional exceptions, early-retirement tracks, category-specific wage applicability and final pension determinations still require official verification.',
     ],
     privacyTitle: 'Privacy & Data Boundaries',
     privacyItems: [
@@ -584,7 +584,7 @@ export const enDictionary: TranslationDictionary = {
     officialSourcesLinkLabel: 'Visit the Social Security Corporation Official Portal (ssc.gov.jo)',
     pendingVerificationSummaryTitle: 'Items Clearly Marked "Pending Legal Verification"',
     pendingVerificationItems: [
-      'Active statutory minimum insurable wage and inflation-indexed wage ceiling.',
+      'Applicability of general minimum-wage and insurable-ceiling figures across coverage categories and legacy exceptions.',
       'Transitional rules, hazardous-occupation routes, and final entitlement matching against official SSC records.',
       'Official monthly pension payout formulas and rates for other SSC branches.',
     ],

@@ -508,6 +508,22 @@ export const enDictionary: TranslationDictionary = {
         sourceUrl: 'https://www.ssc.gov.jo',
       },
       {
+        id: 'return-lump-sum-compensation',
+        category: 'retirement',
+        title: 'Returning a Previous Lump-Sum Compensation',
+        summary:
+          'If an insured person previously received a lump-sum compensation under Article 70(b) and later became covered by the Law again, Article 70(c) allows the compensation to be returned with the interest prescribed by the applicable bylaws.',
+        keyPoints: [
+          'The returned compensation period is treated as actual service for calculating an old-age or disability pension.',
+          'If the insured person dies, eligible survivors may return the compensation and accrued interest under the Article.',
+          'The SSC must confirm the amount, interest and settlement procedure; SOCIVA does not calculate the payable amount.',
+        ],
+        legalNote:
+          'The prior compensation decision, subsequent coverage record and interest calculation must be verified by the Corporation under the bylaws in force.',
+        sourceTitle: 'Social Security Law — Article 70(c)',
+        sourceUrl: 'https://www.ssc.gov.jo/wp-content/uploads/2025/02/law-26.1.2025-compressed.pdf#page=58',
+      },
+      {
         id: 'old-age-retirement',
         category: 'retirement',
         title: 'Old-Age Retirement',

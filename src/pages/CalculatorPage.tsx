@@ -246,7 +246,7 @@ export function CalculatorPage({
         `${isArabic ? 'إجمالي حصة الموظف لجميع الفروع شهرياً' : 'All-branch employee monthly share'}: ${formatAmount(fullEmployeeMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployeeRate)})`,
         `${isArabic ? 'إجمالي حصة صاحب العمل لجميع الفروع شهرياً' : 'All-branch employer monthly share'}: ${formatAmount(fullEmployerMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployerRate)})`,
         `${isArabic ? 'إجمالي الاشتراك لجميع الفروع شهرياً' : 'All-branch monthly contribution total'}: ${formatAmount(fullTotalMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployeeRate + fullEmployerRate)})`,
-        isArabic ? 'تنبيه: إجمالي الفروع اعتيادي للقطاع الخاص، وتطبق استثناءات بحسب الفئة ودرجة مخاطر المنشأة.' : 'Notice: This is the standard private-sector branch total; category and establishment-risk exceptions apply.',
+        isArabic ? 'تنبيه: إجمالي الفروع تقدير اعتيادي للقطاع الخاص ولا يطبق الاستثناءات القانونية، ومنها تخفيض حصة المنشأة من فرع الشيخوخة لبعض الأردنيين دون 30 عاماً ممن لم يسبق شمولهم؛ وتختلف النسب أيضاً بحسب الفئة ودرجة مخاطر المنشأة.' : 'Notice: This is the standard private-sector branch total; category and establishment-risk exceptions apply.',
       ] : [
         isArabic ? 'تنبيه: الاشتراك الاختياري هنا لفرع الشيخوخة والعجز والوفاة فقط بنسبة 17.5%.' : 'Notice: Voluntary coverage here is OADD-only at 17.5%.',
       ]),

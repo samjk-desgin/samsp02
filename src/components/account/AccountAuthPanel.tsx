@@ -238,7 +238,7 @@ export function AccountAuthPanel() {
     try {
       const { error: authError } = await client.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: window.location.origin },
+        options: { redirectTo: `${window.location.origin}/#account` },
       });
       if (authError) throw authError;
     } catch (err) {

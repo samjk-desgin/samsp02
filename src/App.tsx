@@ -46,10 +46,7 @@ function isPasswordRecoveryRedirect(): boolean {
   return hasPendingPasswordRecovery()
     || searchParams.get('sociva_recovery') === '1'
     || hashParams.get('type') === 'recovery'
-    || searchParams.get('type') === 'recovery'
-    // Supabase PKCE redirects can return a one-time code instead of type=recovery.
-    || hashParams.has('code')
-    || searchParams.has('code');
+    || searchParams.get('type') === 'recovery';
 }
 
 function isKaviqBrandRoute(): boolean {

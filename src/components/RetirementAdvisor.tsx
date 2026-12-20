@@ -28,7 +28,7 @@ export function RetirementAdvisor() {
   const ar = language === 'ar';
   const [input, setInput] = useState<EligibilityAssessmentInput>(EMPTY_INPUT);
   const [result, setResult] = useState<ReturnType<typeof assessPreliminaryEligibility> | null>(null);
-  const update = <K extends keyof EligibilityAssessmentInput>(key: K, value: EligibilityAssessmentInput[K]) =>
+  const update = <K extends keyof EligibilityAssessmentInput,>(key: K, value: EligibilityAssessmentInput[K]) =>
     setInput((current) => ({ ...current, [key]: value }));
   const draft = useMemo(() => assessPreliminaryEligibility(input), [input]);
 

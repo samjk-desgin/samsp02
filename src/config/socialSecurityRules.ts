@@ -26,7 +26,7 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'Jordanian Social Security Law No. (1) of 2014 & Amendments',
     },
     articleOrSection: {
-      ar: 'المواد 24 و33 و42 و48 و59 — إصابات العمل (2% على المنشأة، وقد ترتفع حسب المخاطر)، والأمومة (0.75% على المنشأة)، والتعطل (1% على المؤمن عليه و0.5% على المنشأة)، والشيخوخة والعجز والوفاة (6.5% على المؤمن عليه و11% على المنشأة و17.5% للمشترك الاختياري). النسب القياسية لا تلغي الاستثناءات القانونية حسب الفئة والمنشأة.',
+      ar: 'المواد 24 و33 و42 و48 و59 — إصابات العمل (2% على المنشأة، وقد ترتفع حسب المخاطر)، والأمومة (0.75% على المنشأة)، والتعطل (1% على المؤمن عليه و0.5% على المنشأة)، والشيخوخة والعجز والوفاة (6.5% على المؤمن عليه و11% على المنشأة و17.5% للمشترك الاختياري). النسب القياسية لا تلغي الاستثناءات القانونية حسب الفئة والمنشأة. وتجيز المادة 59/ج تخفيض حصة المنشأة من اشتراك الشيخوخة والعجز والوفاة لبعض الأردنيين دون سن 30 ممن لم يسبق شمولهم، وفق شروط ونسب يحددها النظام، وبحد أقصى 50% من حصة المنشأة؛ ولا يطبق SOCIVA هذا التخفيض.',
       en: 'Articles 24, 33, 42, 48 and 59 — Work Injury (2% employer rate, potentially higher by risk), Maternity (0.75% employer), Unemployment (1% insured and 0.5% employer), and Old-Age, Disability & Death (6.5% insured, 11% employer, 17.5% voluntary). Standard rates remain subject to statutory category and establishment exceptions.',
     },
     effectiveDate: null, // Article 59 is identified; effective date of the currently amended text is not asserted.

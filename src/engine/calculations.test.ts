@@ -427,6 +427,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       gender: GenderOption.UNSPECIFIED,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
       subscribedMonthsInput: '',
+      actualServiceMonthsInput: '',
       insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
       referenceDate: refDate,
     });
@@ -440,6 +441,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       gender: GenderOption.MALE,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
       subscribedMonthsInput: '12',
+      actualServiceMonthsInput: '12',
       insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
       referenceDate: refDate,
     });
@@ -452,6 +454,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       gender: GenderOption.FEMALE,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
       subscribedMonthsInput: '120',
+      actualServiceMonthsInput: '120',
       insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
       referenceDate: refDate,
     });
@@ -466,6 +469,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       gender: GenderOption.MALE,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
       subscribedMonthsInput: '6',
+      actualServiceMonthsInput: '6',
       insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
       referenceDate: refDate,
     });
@@ -476,12 +480,51 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
     assert.ok(youngProfile.missingRequirements.length >= 1);
   });
 
+  it('checks the standard old-age baseline using age, total months and actual-service months', () => {
+    const eligibleBaseline = assessPreliminaryEligibility({
+      dateOfBirth: '1960-05-15',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '180',
+      actualServiceMonthsInput: '84',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      referenceDate: refDate,
+    });
+    assert.equal(eligibleBaseline.preliminaryStatus, 'preliminary_records_complete_pending_legal');
+    assert.equal(eligibleBaseline.conditions.find((c) => c.conditionId === 'age-and-gender-track')?.outcome, 'met_preliminary');
+    assert.equal(eligibleBaseline.conditions.find((c) => c.conditionId === 'minimum-contribution-months')?.outcome, 'met_preliminary');
+
+    const insufficientActual = assessPreliminaryEligibility({
+      dateOfBirth: '1960-05-15',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '180',
+      actualServiceMonthsInput: '83',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      referenceDate: refDate,
+    });
+    assert.equal(insufficientActual.preliminaryStatus, 'missing_basic_prerequisites');
+    assert.equal(insufficientActual.conditions.find((c) => c.conditionId === 'minimum-contribution-months')?.outcome, 'missing_requirement');
+
+    const tooYoung = assessPreliminaryEligibility({
+      dateOfBirth: '1970-05-15',
+      gender: GenderOption.FEMALE,
+      membershipType: MembershipType.VOLUNTARY_SUBSCRIBER,
+      subscribedMonthsInput: '240',
+      actualServiceMonthsInput: '120',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      referenceDate: refDate,
+    });
+    assert.equal(tooYoung.conditions.find((c) => c.conditionId === 'age-and-gender-track')?.outcome, 'missing_requirement');
+  });
+
   it('handles zero months & unspecified gender, and marks complete profile thresholds pending legal verification', () => {
     const zeroMonths = assessPreliminaryEligibility({
       dateOfBirth: '1990-01-01',
       gender: GenderOption.UNSPECIFIED,
       membershipType: MembershipType.VOLUNTARY_SUBSCRIBER,
       subscribedMonthsInput: '0',
+      actualServiceMonthsInput: '0',
       insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
       referenceDate: refDate,
     });
@@ -491,22 +534,23 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
     assert.ok(zeroMonths.missingRequirements.length >= 2);
 
     const complete = assessPreliminaryEligibility({
-      dateOfBirth: '1975-05-15',
+      dateOfBirth: '1960-05-15',
       gender: GenderOption.MALE,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
       subscribedMonthsInput: '216',
+      actualServiceMonthsInput: '84',
       insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
       referenceDate: refDate,
     });
     assert.equal(complete.isInputValid, true);
-    assert.equal(complete.computedAgeYears, 51);
+    assert.equal(complete.computedAgeYears, 66);
+    assert.equal(complete.actualServiceMonths, 84);
     assert.equal(complete.preliminaryStatus, 'preliminary_records_complete_pending_legal');
     assert.ok(complete.satisfiedConditions.length >= 4);
     assert.equal(complete.unsatisfiedConditions.length, 0);
-    for (const cond of complete.conditions) {
-      assert.equal(cond.verificationStatus, 'pending_legal_verification');
-    }
-    assert.ok(complete.conditions.every((c) => c.outcome === 'pending_legal_verification'));
+    assert.equal(complete.conditions.find((c) => c.conditionId === 'age-and-gender-track')?.outcome, 'met_preliminary');
+    assert.equal(complete.conditions.find((c) => c.conditionId === 'minimum-contribution-months')?.outcome, 'met_preliminary');
+    assert.equal(complete.conditions.find((c) => c.conditionId === 'enrollment-history-and-amendments')?.outcome, 'pending_legal_verification');
   });
 });
 

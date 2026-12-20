@@ -96,10 +96,10 @@ export const enDictionary: TranslationDictionary = {
       {
         page: 'planner',
         index: '03',
-        title: 'Retirement Planner',
+        title: 'Personal Retirement Advisor',
         description:
-          'Compare illustrative retirement dates and wage paths to see how added months affect cumulative branch contributions—without showing estimates as official pensions.',
-        actionLabel: 'Open Retirement Planner',
+          'Review potential retirement routes based on your age and contribution history, then compare future coverage scenarios without presenting them as official decisions or pension amounts.',
+        actionLabel: 'Open Retirement Advisor',
       },
       {
         page: 'guide',

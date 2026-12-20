@@ -29,3 +29,15 @@ Do not store National IDs, government credentials, authentication secrets, or of
 ## Verification status
 
 GitHub Actions validates automated tests, TypeScript, and the production build. This does not prove that OAuth redirects, email recovery, live Supabase persistence, or cross-user isolation work in a deployed browser. Those require real signed-in end-to-end tests. Password recovery configuration and final legal verification remain separate outstanding tasks.
+
+## Google sign-in configuration
+
+The interface includes Google OAuth, but the button works only after the provider is enabled in the Supabase project:
+
+1. In Supabase, open **Authentication → Providers → Google** and enable Google.
+2. Create or select an OAuth 2.0 Web application in Google Cloud Console. Add the exact Supabase callback URL shown in the Google provider panel (normally `https://<project-ref>.supabase.co/auth/v1/callback`) to Google's **Authorized redirect URIs**. Do not use the SOCIVA site URL as Google's callback URI.
+3. Copy the Google Client ID and Client Secret into the Supabase Google provider settings and save.
+4. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://samsp02.vercel.app` and add the exact deployed origin to Redirect URLs. Add local development origins only if they are used for testing.
+5. After changing provider settings, test Google sign-in from the deployed site and confirm that the returned account has a profile row. Never place the Google Client Secret or Supabase service-role key in Vite frontend environment variables.
+
+Google OAuth readiness is configuration-dependent and is not proven by the GitHub CI workflow. The CI checks code tests, TypeScript, and the production build only.

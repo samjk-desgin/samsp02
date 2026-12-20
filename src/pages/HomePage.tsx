@@ -226,9 +226,15 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
               </div>
             </div>
 
-            <p className="text-[11px] leading-relaxed text-[#5A6F82]">
-              {t.home.quickCalcScopeNote}
-            </p>
+            <div
+              role="note"
+              className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-xs font-semibold leading-relaxed text-amber-950"
+            >
+              <p className="mb-1 font-bold">
+                {language === 'ar' ? 'تنبيه مهم: النسب المعروضة جزئية' : 'Important: These are partial branch rates'}
+              </p>
+              <p>{t.home.quickCalcScopeNote}</p>
+            </div>
           </div>
 
           <div className="mt-5 border-t border-[#EEF2F6] pt-4">

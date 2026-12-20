@@ -31,6 +31,9 @@ const SAMPLE_ELIGIBILITY_INPUT: EligibilityAssessmentInput = {
   membershipType: MembershipType.MANDATORY_EMPLOYEE,
   subscribedMonthsInput: '192',
   actualServiceMonthsInput: '192',
+  serviceEnded: true,
+  officiallyClassifiedHazardousOccupation: false,
+  hazardousOccupationMonthsLast10YearsInput: '0',
   insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
 };
 
@@ -40,6 +43,9 @@ const EMPTY_ELIGIBILITY_INPUT: EligibilityAssessmentInput = {
   membershipType: MembershipType.MANDATORY_EMPLOYEE,
   subscribedMonthsInput: '',
   actualServiceMonthsInput: '',
+  serviceEnded: false,
+  officiallyClassifiedHazardousOccupation: false,
+  hazardousOccupationMonthsLast10YearsInput: '',
   insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
 };
 
@@ -54,6 +60,9 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
   const [membershipType, setMembershipType] = useState<MembershipType>(EMPTY_ELIGIBILITY_INPUT.membershipType);
   const [subscribedMonthsInput, setSubscribedMonthsInput] = useState<string>(EMPTY_ELIGIBILITY_INPUT.subscribedMonthsInput);
   const [actualServiceMonthsInput, setActualServiceMonthsInput] = useState<string>(EMPTY_ELIGIBILITY_INPUT.actualServiceMonthsInput);
+  const [serviceEnded, setServiceEnded] = useState<boolean>(false);
+  const [officiallyClassifiedHazardousOccupation, setOfficiallyClassifiedHazardousOccupation] = useState<boolean>(false);
+  const [hazardousOccupationMonthsLast10YearsInput, setHazardousOccupationMonthsLast10YearsInput] = useState<string>('');
   const [insuranceHistory, setInsuranceHistory] = useState<InsuranceHistoryContext>(EMPTY_ELIGIBILITY_INPUT.insuranceHistory);
   const [submittedInput, setSubmittedInput] = useState<EligibilityAssessmentInput>(EMPTY_ELIGIBILITY_INPUT);
 
@@ -64,9 +73,12 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
       membershipType,
       subscribedMonthsInput,
       actualServiceMonthsInput,
+      serviceEnded,
+      officiallyClassifiedHazardousOccupation,
+      hazardousOccupationMonthsLast10YearsInput,
       insuranceHistory,
     }),
-    [dateOfBirth, gender, membershipType, subscribedMonthsInput, actualServiceMonthsInput, insuranceHistory]
+    [dateOfBirth, gender, membershipType, subscribedMonthsInput, actualServiceMonthsInput, serviceEnded, officiallyClassifiedHazardousOccupation, hazardousOccupationMonthsLast10YearsInput, insuranceHistory]
   );
 
   const draftValidation = useMemo(
@@ -85,6 +97,9 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     draftInput.membershipType !== submittedInput.membershipType ||
     draftInput.subscribedMonthsInput !== submittedInput.subscribedMonthsInput ||
     draftInput.actualServiceMonthsInput !== submittedInput.actualServiceMonthsInput ||
+    draftInput.serviceEnded !== submittedInput.serviceEnded ||
+    draftInput.officiallyClassifiedHazardousOccupation !== submittedInput.officiallyClassifiedHazardousOccupation ||
+    draftInput.hazardousOccupationMonthsLast10YearsInput !== submittedInput.hazardousOccupationMonthsLast10YearsInput ||
     draftInput.insuranceHistory !== submittedInput.insuranceHistory;
 
   const handleLoadSample = () => {
@@ -93,6 +108,9 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     setMembershipType(SAMPLE_ELIGIBILITY_INPUT.membershipType);
     setSubscribedMonthsInput(SAMPLE_ELIGIBILITY_INPUT.subscribedMonthsInput);
     setActualServiceMonthsInput(SAMPLE_ELIGIBILITY_INPUT.actualServiceMonthsInput);
+    setServiceEnded(true);
+    setOfficiallyClassifiedHazardousOccupation(false);
+    setHazardousOccupationMonthsLast10YearsInput('0');
     setInsuranceHistory(SAMPLE_ELIGIBILITY_INPUT.insuranceHistory);
     setSubmittedInput(SAMPLE_ELIGIBILITY_INPUT);
   };
@@ -103,6 +121,9 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     setMembershipType(EMPTY_ELIGIBILITY_INPUT.membershipType);
     setSubscribedMonthsInput(EMPTY_ELIGIBILITY_INPUT.subscribedMonthsInput);
     setActualServiceMonthsInput(EMPTY_ELIGIBILITY_INPUT.actualServiceMonthsInput);
+    setServiceEnded(false);
+    setOfficiallyClassifiedHazardousOccupation(false);
+    setHazardousOccupationMonthsLast10YearsInput('');
     setInsuranceHistory(EMPTY_ELIGIBILITY_INPUT.insuranceHistory);
     setSubmittedInput(EMPTY_ELIGIBILITY_INPUT);
   };
@@ -161,8 +182,8 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
 
       <div className="rounded-xl border border-[#DCE4EC] bg-[#F7FAFC] px-4 py-3 text-xs leading-relaxed text-[#40566B]">
         {dir === 'rtl'
-          ? 'يفحص النموذج الشروط الأساسية لمسار تقاعد الشيخوخة الاعتيادي: السن القانوني، و180 اشتراكاً مدفوعاً منها 84 عن خدمة فعلية. المسارات الانتقالية والمهن الخطرة والاستثناءات تحتاج مراجعة مستقلة.'
-          : 'The form checks the baseline standard old-age route: statutory age and 180 paid contributions including 84 actual-service months. Transitional routes, hazardous occupations and exceptions require separate review.'}
+          ? 'يفحص النموذج شروط الشيخوخة الاعتيادية، ويعرض تطابقاً أولياً لمسار التقاعد المبكر العام والمهن الخطرة عند إدخال البيانات اللازمة. الأحكام الانتقالية والقرار النهائي يتطلبان مطابقة كشف الضمان.'
+          : 'The form checks standard old-age thresholds and preliminary matches for general early retirement and hazardous-occupation routes when the required inputs are provided. Transitional clauses and final entitlement require official SSC record verification.'}
       </div>
       <p className="text-xs">
         <a href="https://petra.gov.jo/Kaltura/stent/index.php/ar/news/%D9%84%D8%AC%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D9%86%D9%8A%D8%A7%D8%A8%D9%8A%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D9%81%D9%82-%D8%B9%D9%84%D9%89-44-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84%D8%A7-%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%B6%D9%85%D8%A7%D9%86-%D8%A7%D9%84%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%D9%8A-1" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#176B87] underline underline-offset-2">
@@ -330,6 +351,28 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
             </p>
           </div>
 
+          <div className="rounded-lg border border-[#DCE4EC] bg-[#F7FAFC] p-3 space-y-3">
+            <label className="flex items-start gap-2 text-sm text-[#10243A]">
+              <input type="checkbox" checked={serviceEnded} onChange={(e) => setServiceEnded(e.target.checked)} className="mt-1" />
+              <span>{dir === 'rtl' ? 'انتهت خدمتي / توقفت عن العمل المشمول' : 'My covered service has ended'}</span>
+            </label>
+            {insuranceHistory === InsuranceHistoryContext.HAZARDOUS_OCCUPATION && (
+              <>
+                <label className="flex items-start gap-2 text-sm text-[#10243A]">
+                  <input type="checkbox" checked={officiallyClassifiedHazardousOccupation} onChange={(e) => setOfficiallyClassifiedHazardousOccupation(e.target.checked)} className="mt-1" />
+                  <span>{dir === 'rtl' ? 'المهنة مصنفة رسمياً كمهنة خطرة لدى الضمان' : 'The occupation is officially classified as hazardous by SSC'}</span>
+                </label>
+                <div className="space-y-1">
+                  <label htmlFor="hazardous-months" className="block text-sm font-semibold text-[#10243A]">
+                    {dir === 'rtl' ? 'اشتراكات المهنة الخطرة خلال آخر 10 سنوات (بالأشهر)' : 'Hazardous-occupation contributions in the last 10 years (months)'}
+                  </label>
+                  <input id="hazardous-months" type="number" min="0" max="120" value={hazardousOccupationMonthsLast10YearsInput} onChange={(e) => setHazardousOccupationMonthsLast10YearsInput(e.target.value)} className="w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm" />
+                  <p className="text-xs text-[#5A6F82]">{dir === 'rtl' ? 'المطلوب مبدئياً 60 شهراً ضمن آخر 10 سنوات، ويجب أن يظهر ذلك في كشف الضمان.' : 'The preliminary threshold is 60 months within the last 10 years, as recorded by SSC.'}</p>
+                </div>
+              </>
+            )}
+          </div>
+
           {/* Relevant Insurance History */}
           <div className="space-y-1.5">
             <label
@@ -449,6 +492,15 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                 </span>
               </div>
             </div>
+
+            {assessment.preliminaryRouteMatches.length > 0 && (
+              <div className="rounded-md border border-[#BFE3DA] bg-[#F2FBF8] p-3 space-y-2">
+                <p className="text-xs font-bold">{dir === 'rtl' ? 'مسارات تقاعد مبكر قد تنطبق مبدئياً' : 'Potential preliminary early-retirement route matches'}</p>
+                {assessment.preliminaryRouteMatches.map((route, index) => (
+                  <p key={index} className="text-xs leading-relaxed">{pickText(route)}</p>
+                ))}
+              </div>
+            )}
 
             <div className="border-t border-black/10 pt-3">
               <p className="text-xs font-semibold opacity-85">

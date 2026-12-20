@@ -417,7 +417,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 border-t border-black/10 pt-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 border-t border-black/10 pt-4 sm:grid-cols-3">
               <div>
                 <span className="block text-xs opacity-80">
                   {t.eligibility.computedAgeLabel}
@@ -435,6 +435,16 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                 <span className="font-numeric mt-0.5 block text-lg font-bold">
                   {assessment.subscribedMonths !== null
                     ? `${assessment.subscribedMonths} ${t.common.monthsUnit} (${assessment.subscribedYearsFormatted} ${t.common.yearsUnit})`
+                    : '—'}
+                </span>
+              </div>
+              <div>
+                <span className="block text-xs opacity-80">
+                  {dir === 'rtl' ? 'أشهر الخدمة الفعلية' : 'Actual-Service Months'}
+                </span>
+                <span className="font-numeric mt-0.5 block text-lg font-bold">
+                  {assessment.actualServiceMonths !== null
+                    ? `${assessment.actualServiceMonths} ${t.common.monthsUnit}`
                     : '—'}
                 </span>
               </div>

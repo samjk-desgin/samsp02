@@ -12,7 +12,7 @@ import {
 function parseJordanianDate(value: string): string | null {
   const trimmed = value.trim();
   if (!trimmed) return '';
-  const match = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/.exec(trimmed);
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(trimmed);
   if (!match) return trimmed;
   const day = Number(match[1]);
   const month = Number(match[2]);
@@ -94,7 +94,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <label className={labelClass}>
             {ar ? 'تاريخ الميلاد' : 'Date of birth'}
-            <input className={fieldClass} type="text" required inputMode="numeric" placeholder="DD/MM/YYYY" pattern="\\d{1,2}/\\d{1,2}/\\d{4}" value={dateOfBirthDisplay} onChange={(e) => setDateOfBirthDisplay(e.target.value)} aria-label={ar ? 'تاريخ الميلاد باليوم ثم الشهر ثم السنة' : 'Date of birth in day, month, year order'} />
+            <input className={fieldClass} type="text" required inputMode="numeric" placeholder="DD/MM/YYYY" pattern="\d{1,2}/\d{1,2}/\d{4}" value={dateOfBirthDisplay} onChange={(e) => setDateOfBirthDisplay(e.target.value)} aria-label={ar ? 'تاريخ الميلاد باليوم ثم الشهر ثم السنة' : 'Date of birth in day, month, year order'} />
           </label>
           <label className={labelClass}>
             {ar ? 'الجنس لأغراض تطبيق شروط القانون' : 'Gender for statutory thresholds'}

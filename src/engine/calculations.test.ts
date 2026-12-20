@@ -553,7 +553,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       insuranceHistory: InsuranceHistoryContext.HAZARDOUS_OCCUPATION,
       serviceEnded: true,
       officiallyClassifiedHazardousOccupation: true,
-      hazardousOccupationMonthsLast10YearsInput: '24',
+      hazardousOccupationMonthsLast10YearsInput: '60',
       referenceDate: new Date(Date.UTC(2026, 11, 20)),
     });
     assert.equal(hazardous.preliminaryRouteMatches.length, 1);
@@ -568,7 +568,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       insuranceHistory: InsuranceHistoryContext.HAZARDOUS_OCCUPATION,
       serviceEnded: true,
       officiallyClassifiedHazardousOccupation: true,
-      hazardousOccupationMonthsLast10YearsInput: '23',
+      hazardousOccupationMonthsLast10YearsInput: '59',
       referenceDate: new Date(Date.UTC(2026, 11, 20)),
     });
     assert.equal(belowHazardousMinimum.preliminaryRouteMatches.length, 0);
@@ -582,7 +582,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       insuranceHistory: InsuranceHistoryContext.HAZARDOUS_OCCUPATION,
       serviceEnded: true,
       officiallyClassifiedHazardousOccupation: false,
-      hazardousOccupationMonthsLast10YearsInput: '24',
+      hazardousOccupationMonthsLast10YearsInput: '60',
       referenceDate: new Date(Date.UTC(2026, 11, 20)),
     });
     assert.equal(unclassified.preliminaryRouteMatches.length, 0);
@@ -596,7 +596,7 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       insuranceHistory: InsuranceHistoryContext.HAZARDOUS_OCCUPATION,
       serviceEnded: false,
       officiallyClassifiedHazardousOccupation: true,
-      hazardousOccupationMonthsLast10YearsInput: '24',
+      hazardousOccupationMonthsLast10YearsInput: '60',
       referenceDate: new Date(Date.UTC(2026, 11, 20)),
     });
     assert.equal(hazardousServiceActive.preliminaryRouteMatches.length, 0);

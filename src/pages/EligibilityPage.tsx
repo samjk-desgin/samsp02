@@ -26,7 +26,7 @@ interface EligibilityPageProps {
 }
 
 const SAMPLE_ELIGIBILITY_INPUT: EligibilityAssessmentInput = {
-  dateOfBirth: '1976-04-12',
+  dateOfBirth: '1960-04-12',
   gender: GenderOption.MALE,
   membershipType: MembershipType.MANDATORY_EMPLOYEE,
   subscribedMonthsInput: '192',

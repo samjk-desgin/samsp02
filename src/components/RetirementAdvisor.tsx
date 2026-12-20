@@ -24,7 +24,7 @@ const EMPTY_INPUT: EligibilityAssessmentInput = {
 };
 
 export function RetirementAdvisor() {
-  const { language, formatCurrency } = useLanguage();
+  const { language } = useLanguage();
   const ar = language === 'ar';
   const [input, setInput] = useState<EligibilityAssessmentInput>(EMPTY_INPUT);
   const [result, setResult] = useState<ReturnType<typeof assessPreliminaryEligibility> | null>(null);

@@ -611,6 +611,7 @@ export const enDictionary: TranslationDictionary = {
     privacyItems: [
       'Never requests National ID numbers, social security numbers, phone numbers, or government login passwords.',
       'Runs locally in your browser using sample values or test figures you enter yourself.',
+      'When signed in, only results you explicitly choose to save are stored in your account. Older local results remain on this device and are not transferred automatically.',
       'Does not claim or simulate any live integration with Social Security Corporation databases.',
       'Clearly separates illustrative planning figures from official SSC records and decisions.',
     ],

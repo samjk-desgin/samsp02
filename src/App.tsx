@@ -40,6 +40,14 @@ function hasPendingPasswordRecovery(): boolean {
   }
 }
 
+function hasPendingGoogleAuth(): boolean {
+  try {
+    return window.localStorage.getItem('sociva_google_auth_pending') === '1';
+  } catch {
+    return false;
+  }
+}
+
 function isPasswordRecoveryRedirect(): boolean {
   const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
   const searchParams = new URLSearchParams(window.location.search);
@@ -56,7 +64,7 @@ function isKaviqBrandRoute(): boolean {
 }
 
 function getInitialPage(): PageId {
-  if (isPasswordRecoveryRedirect()) return 'account';
+  if (isPasswordRecoveryRedirect() || hasPendingGoogleAuth()) return 'account';
   const hash = getNormalizedHash() as PageId;
   return VALID_PAGES.includes(hash) ? hash : 'home';
 }
@@ -77,7 +85,7 @@ function AppShell() {
         return;
       }
       setShowKaviqBrand(false);
-      if (isPasswordRecoveryRedirect()) {
+      if (isPasswordRecoveryRedirect() || hasPendingGoogleAuth()) {
         setCurrentPage('account');
         return;
       }

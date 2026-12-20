@@ -26,8 +26,8 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'Jordanian Social Security Law No. (1) of 2014 & Amendments',
     },
     articleOrSection: {
-      ar: 'المادة 59 — قانون الضمان الاجتماعي رقم (1) لسنة 2014 وتعديلاته؛ النسب تخص فرع الشيخوخة والعجز والوفاة فقط.',
-      en: 'Article 59 — Social Security Law No. (1) of 2014 and its amendments; rates apply only to the Old-Age, Disability & Death branch.',
+      ar: 'المواد 24 و33 و42 و48 و59 — إصابات العمل (2% على المنشأة، وقد ترتفع حسب المخاطر)، والأمومة (0.75% على المنشأة)، والتعطل (1% على المؤمن عليه و0.5% على المنشأة)، والشيخوخة والعجز والوفاة (6.5% على المؤمن عليه و11% على المنشأة و17.5% للمشترك الاختياري). النسب القياسية لا تلغي الاستثناءات القانونية حسب الفئة والمنشأة.',
+      en: 'Articles 24, 33, 42, 48 and 59 — Work Injury (2% employer rate, potentially higher by risk), Maternity (0.75% employer), Unemployment (1% insured and 0.5% employer), and Old-Age, Disability & Death (6.5% insured, 11% employer, 17.5% voluntary). Standard rates remain subject to statutory category and establishment exceptions.',
     },
     effectiveDate: null, // Article 59 is identified; effective date of the currently amended text is not asserted.
     url: 'https://www.ssc.gov.jo/wp-content/uploads/2025/02/law-26.1.2025-compressed.pdf',
@@ -40,8 +40,8 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'Jordanian Social Security Law No. (1) of 2014 & Amendments — Retirement Provisions',
     },
     articleOrSection: {
-      ar: 'المادة 62 من النص الرسمي المنشور: تقاعد الشيخوخة الاعتيادي عند إكمال 60 سنة للذكر و55 سنة للأنثى، مع 180 اشتراكاً مدفوعاً على الأقل، منها 84 عن فترات خدمة فعلية. المادة 64 تنظم التقاعد المبكر بشروط مختلفة؛ ولا تغطي هذه الأداة جميع الاستثناءات والأحكام الانتقالية أو المهن الخطرة.',
-      en: 'Article 62 of the published official law: standard old-age pension at age 60 for men and 55 for women, with at least 180 paid contributions, including 84 actual-service contributions. Article 64 governs early retirement under different conditions; this tool does not cover every exception, transitional clause, or hazardous-occupation route.',
+      ar: 'المادة 62: تقاعد الشيخوخة الاعتيادي عند سن 60 للذكر و55 للأنثى، مع 180 اشتراكاً مدفوعاً على الأقل، منها 84 اشتراكاً عن خدمة فعلية. ويحسب الراتب وفق متوسط أجر آخر 36 اشتراكاً: 2.5% عن كل سنة من المتوسط لأول 1,500 دينار و2% عن كل سنة عن الجزء الزائد. المادة 64 تنظم مسارات التقاعد المبكر، بما فيها مسارات تتأثر بتاريخ الشمول والمهن الخطرة. لا يستطيع الفحص الحالي تأكيد شرط 84 اشتراك خدمة فعلية أو الاستثناءات دون بيانات إضافية وسجل المؤسسة.',
+      en: 'Article 62: standard old-age pension at age 60 for men and 55 for women, with at least 180 paid contributions, including 84 actual-service contributions. The pension formula uses the average wage of the last 36 contributions: 2.5% per year on the first JOD 1,500 of the average and 2% per year on the excess. Article 64 governs early-retirement routes, including tracks affected by initial coverage date and hazardous occupations. The current checker cannot confirm the 84 actual-service-month condition or exceptions without additional inputs and the official SSC record.',
     },
     effectiveDate: null,
     url: 'https://www.ssc.gov.jo/wp-content/uploads/2025/02/law-26.1.2025-compressed.pdf',
@@ -50,8 +50,8 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
   wageLimitsSchedule: {
     id: 'ssc-wage-ceiling-minimum-schedule',
     title: {
-      ar: 'جداول الحد الأدنى والحد الأعلى للأجر الخاضع للضمان الاجتماعي',
-      en: 'Statutory Minimum Wage & Insurable Wage Ceiling Schedules',
+      ar: 'الحد الأدنى العام للأجور وسقف الأجر الخاضع لاشتراكات الضمان لعام 2026',
+      en: 'General Minimum Wage & 2026 SSC Insurable Wage Ceiling',
     },
     articleOrSection: {
       ar: 'الحد الأدنى العام للأجور 290 ديناراً من 1/1/2025 إلى 31/12/2027 وفق قرار وزارة العمل؛ وسقف الأجر الخاضع لاشتراكات الضمان لعام 2026 هو 3,733 ديناراً وفق إعلان المؤسسة المنشور عبر بترا. توجد استثناءات على الحد الأدنى لبعض الفئات والقطاعات، ومنها قطاع الألبسة وبعض العاملين في المنازل غير الأردنيين؛ كما توجد استثناءات تاريخية لسقف الأجر لبعض حالات الشمول قبل 15/10/2009. لا يُعامل الرقمان كحدين شاملين لكل حالة.',
@@ -69,6 +69,7 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
  * - They do NOT represent full multi-branch Social Security deductions.
  * - General wage figures are displayed for reference; applicability depends on insured category.
  * - The 3,733 JOD 2026 general ceiling is an advisory trigger, not an input cap.
+ * - The consolidated official law PDF is amended through 16 April 2023; the 2026 amendment bill is not treated as enacted law.
  */
 export const ACTIVE_CONTRIBUTION_RULES: ContributionRuleSet = {
   ruleId: 'JO-SSC-OADD-ILLUSTRATIVE-2014',
@@ -119,8 +120,8 @@ export const ELIGIBILITY_RULE_DEFINITIONS: EligibilityRuleDefinition[] = [
       en: 'Statutory Age Threshold & Gender-Specific Track',
     },
     description: {
-      ar: 'لتقاعد الشيخوخة الاعتيادي، تحدد المادة 62 السن بـ60 سنة للذكر و55 سنة للأنثى. قد تختلف شروط التقاعد المبكر والمهن الخطرة والأحكام الانتقالية، لذلك يبقى التقييم الفردي بحاجة إلى مطابقة السجل والنصوص المنطبقة.',
-      en: 'For standard old-age pension, Article 62 sets age 60 for men and 55 for women. Early-retirement, hazardous-work and transitional routes may differ, so individual assessment still requires matching the applicable record and provisions.',
+      ar: 'لتقاعد الشيخوخة الاعتيادي، تحدد المادة 62 السن بـ60 سنة للذكر و55 سنة للأنثى. ويشترط أيضاً 180 اشتراكاً مدفوعاً منها 84 عن خدمة فعلية. لا يجمع النموذج الحالي أشهر الخدمة الفعلية بشكل مستقل، لذلك لا يصدر حكماً نهائياً بالأهلية. تختلف شروط التقاعد المبكر والمهن الخطرة والأحكام الانتقالية.',
+      en: 'For standard old-age pension, Article 62 sets age 60 for men and 55 for women, plus 180 paid contributions including 84 actual-service contributions. The current form does not separately collect actual-service months, so it cannot issue a final eligibility determination. Early-retirement, hazardous-work and transitional routes differ.',
     },
     verificationStatus: 'pending_legal_verification',
     sourceReference: OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,
@@ -132,8 +133,8 @@ export const ELIGIBILITY_RULE_DEFINITIONS: EligibilityRuleDefinition[] = [
       en: 'Minimum Required Monthly Contributions',
     },
     description: {
-      ar: 'تشترط المادة 62 لتقاعد الشيخوخة الاعتيادي 180 اشتراكاً مدفوعاً على الأقل، منها 84 اشتراكاً عن خدمة فعلية. تختلف مسارات التقاعد الأخرى وتحتاج إلى تحقق مستقل.',
-      en: 'Article 62 requires at least 180 paid contributions for standard old-age pension, including 84 actual-service contributions. Other retirement routes require separate verification.',
+      ar: 'تشترط المادة 62 لتقاعد الشيخوخة الاعتيادي 180 اشتراكاً مدفوعاً على الأقل، منها 84 اشتراكاً عن خدمة فعلية. النموذج يسجل إجمالي الأشهر فقط ولا يفصل أشهر الخدمة الفعلية، لذا يبقى هذا الشرط غير محسوم آلياً.',
+      en: 'Article 62 requires at least 180 paid contributions for standard old-age pension, including 84 actual-service contributions. The form records total months only and does not separate actual-service months, so this condition cannot yet be verified automatically.',
     },
     verificationStatus: 'pending_legal_verification',
     sourceReference: OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,

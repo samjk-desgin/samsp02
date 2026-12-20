@@ -151,6 +151,12 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
         body={t.eligibility.proposedLawNoticeBody}
         tone="warning"
       />
+
+      <div className="rounded-xl border border-[#E6C98B] bg-[#FFFBEB] px-4 py-3 text-xs leading-relaxed text-[#5B4618]">
+        {dir === 'rtl'
+          ? 'مهم: تقاعد الشيخوخة الاعتيادي يتطلب 180 اشتراكاً مدفوعاً على الأقل، منها 84 عن خدمة فعلية. هذا النموذج يسجل إجمالي الأشهر فقط ولا يفصل أشهر الخدمة الفعلية، لذلك يعرض فحصاً أولياً ولا يستطيع تأكيد الاستحقاق النهائي.'
+          : 'Important: Standard old-age retirement requires at least 180 paid contributions, including 84 actual-service contributions. This form records total months only and does not separate actual-service months, so it provides a preliminary check and cannot confirm final entitlement.'}
+      </div>
       <p className="text-xs">
         <a href="https://petra.gov.jo/Kaltura/stent/index.php/ar/news/%D9%84%D8%AC%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D9%86%D9%8A%D8%A7%D8%A8%D9%8A%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D9%81%D9%82-%D8%B9%D9%84%D9%89-44-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84%D8%A7-%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%B6%D9%85%D8%A7%D9%86-%D8%A7%D9%84%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%D9%8A-1" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#176B87] underline underline-offset-2">
           {t.eligibility.proposedLawNoticeLink}

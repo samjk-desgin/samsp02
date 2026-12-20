@@ -727,8 +727,8 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
   });
 
 
-  it('uses the day before the 2014-02-28 effective date for Article 64(b) age cohorts', () => {
-    const beforeEffectiveDate = assessPreliminaryEligibility({
+  it('uses 2014-02-28 as the final day before the Law took effect on 2014-03-01 for Article 64(b) age cohorts', () => {
+    const february27Birthday = assessPreliminaryEligibility({
       dateOfBirth: '1970-02-27',
       gender: GenderOption.MALE,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
@@ -738,9 +738,9 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       serviceEnded: true,
       referenceDate: new Date(Date.UTC(2026, 11, 20)),
     });
-    assert.ok(beforeEffectiveDate.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(b)(1)')));
+    assert.ok(february27Birthday.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(b)(1)')));
 
-    const onEffectiveDate = assessPreliminaryEligibility({
+    const february28Birthday = assessPreliminaryEligibility({
       dateOfBirth: '1970-02-28',
       gender: GenderOption.MALE,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
@@ -750,7 +750,19 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       serviceEnded: true,
       referenceDate: new Date(Date.UTC(2026, 11, 20)),
     });
-    assert.ok(!onEffectiveDate.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(b)(1)')));
+    assert.ok(february28Birthday.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(b)(1)')));
+
+    const march1Birthday = assessPreliminaryEligibility({
+      dateOfBirth: '1970-03-01',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '228',
+      actualServiceMonthsInput: '228',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      serviceEnded: true,
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.ok(!march1Birthday.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(b)(1)')));
   });
 
   it('does not show an early-retirement route match as a failure of basic old-age prerequisites', () => {

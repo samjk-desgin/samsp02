@@ -502,7 +502,7 @@ export function assessPreliminaryEligibility(
     }
   }
 
-  if (subscribedMonths !== null && subscribedMonths > 0 && subscribedMonths < 180) {
+  if (input.insuranceHistory === InsuranceHistoryContext.STANDARD_GENERAL && subscribedMonths !== null && subscribedMonths > 0 && subscribedMonths < 180) {
     missingRequirements.push({
       ar: `إجمالي الاشتراكات المدخل ${subscribedMonths} شهر؛ الحد المطلوب لمسار تقاعد الشيخوخة الاعتيادي 180 شهراً.`,
       en: `The entered total is ${subscribedMonths} months; the standard old-age route requires 180 months.`,
@@ -512,7 +512,7 @@ export function assessPreliminaryEligibility(
       en: 'The minimum of 180 paid contributions has not been met.',
     });
   }
-  if (actualServiceMonths !== null && actualServiceMonths < 84) {
+  if (input.insuranceHistory === InsuranceHistoryContext.STANDARD_GENERAL && actualServiceMonths !== null && actualServiceMonths < 84) {
     missingRequirements.push({
       ar: `أشهر الخدمة الفعلية ${actualServiceMonths}؛ المطلوب 84 شهراً على الأقل لمسار تقاعد الشيخوخة الاعتيادي.`,
       en: `Actual-service months: ${actualServiceMonths}; at least 84 are required for the standard old-age route.`,
@@ -611,11 +611,13 @@ export function assessPreliminaryEligibility(
         description: def.description,
         verificationStatus: def.verificationStatus,
         outcome:
-          subscribedMonths === null || actualServiceMonths === null || subscribedMonths < 180 || actualServiceMonths < 84
+          subscribedMonths === null || actualServiceMonths === null
             ? 'missing_requirement'
             : input.insuranceHistory !== InsuranceHistoryContext.STANDARD_GENERAL
             ? 'pending_legal_verification'
-            : 'met_preliminary',
+            : subscribedMonths >= 180 && actualServiceMonths >= 84
+            ? 'met_preliminary'
+            : 'missing_requirement',
         observedValue:
           subscribedMonths !== null
             ? {

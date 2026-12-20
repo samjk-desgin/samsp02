@@ -145,7 +145,9 @@ export type EligibilityValidationErrorCode =
   | 'EXCESSIVE_MONTHS'
   | 'MISSING_ACTUAL_MONTHS'
   | 'INVALID_ACTUAL_MONTHS'
-  | 'ACTUAL_EXCEEDS_TOTAL';
+  | 'ACTUAL_EXCEEDS_TOTAL'
+  | 'INVALID_HISTORICAL_ACTUAL_MONTHS'
+  | 'HISTORICAL_ACTUAL_EXCEEDS_TOTAL';
 
 export type MonthsValidationErrorCode =
   | 'EMPTY_MONTHS'

@@ -825,9 +825,15 @@ export function assessPreliminaryEligibility(
   let preliminaryStatus: EligibilityAssessmentResult['preliminaryStatus'] =
     'incomplete_input';
 
+  const hasBasicPrerequisiteGap =
+    input.gender === GenderOption.UNSPECIFIED ||
+    subscribedMonths === null ||
+    subscribedMonths === 0 ||
+    actualServiceMonths === null;
+
   if (!isInputValid) {
     preliminaryStatus = 'incomplete_input';
-  } else if (missingRequirements.length > 0 && preliminaryRouteMatches.length === 0) {
+  } else if (hasBasicPrerequisiteGap && preliminaryRouteMatches.length === 0) {
     preliminaryStatus = 'missing_basic_prerequisites';
   } else {
     preliminaryStatus = 'preliminary_records_complete_pending_legal';
@@ -848,6 +854,11 @@ export function assessPreliminaryEligibility(
     resultExplanation = {
       ar: 'توجد مطابقة أولية مع مسار تقاعد مبكر أو مسار خاص مذكور أدناه، رغم عدم اكتمال شروط تقاعد الشيخوخة الاعتيادي. هذه ليست موافقة رسمية، ويجب مطابقة السجل والشروط مع المؤسسة العامة للضمان الاجتماعي.',
       en: 'A preliminary match was found for an early-retirement or special route listed below, even though the standard old-age requirements are not met. This is not an official approval; the insured record and statutory conditions must be verified with the Social Security Corporation.',
+    };
+  } else if (missingRequirements.length > 0) {
+    resultExplanation = {
+      ar: 'تم إدخال البيانات الأساسية بنجاح، والأرقام صالحة حسابياً. لكن الشروط المطلوبة لمسار تقاعد الشيخوخة الاعتيادي لم تكتمل بعد. راجع النواقص المحددة أدناه؛ ولا تعني هذه النتيجة وجود نقص في الجنس أو بيانات الاشتراك التي أدخلتها.',
+      en: 'Your required profile data was entered successfully and the figures are mathematically valid. However, the standard old-age retirement thresholds have not yet been met. Review the specific unmet conditions below; this does not mean your supplied gender or contribution data is missing.',
     };
   } else {
     resultExplanation = {

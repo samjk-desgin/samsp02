@@ -9,6 +9,23 @@ import {
   type EligibilityAssessmentInput,
 } from '../types/socialSecurity';
 
+function parseJordanianDate(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  const match = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/.exec(trimmed);
+  if (!match) return trimmed;
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) return trimmed;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
 const EMPTY_INPUT: EligibilityAssessmentInput = {
   dateOfBirth: '',
   gender: GenderOption.UNSPECIFIED,
@@ -33,9 +50,13 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
   const [input, setInput] = useState<EligibilityAssessmentInput>(EMPTY_INPUT);
   const [result, setResult] = useState<ReturnType<typeof assessPreliminaryEligibility> | null>(null);
   const [monthlyWage, setMonthlyWage] = useState('');
+  const [dateOfBirthDisplay, setDateOfBirthDisplay] = useState('');
   const update = <K extends keyof EligibilityAssessmentInput,>(key: K, value: EligibilityAssessmentInput[K]) =>
     setInput((current) => ({ ...current, [key]: value }));
-  const draft = useMemo(() => assessPreliminaryEligibility(input), [input]);
+  const draft = useMemo(
+    () => assessPreliminaryEligibility({ ...input, dateOfBirth: parseJordanianDate(dateOfBirthDisplay) ?? '' }),
+    [input, dateOfBirthDisplay]
+  );
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -73,7 +94,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <label className={labelClass}>
             {ar ? 'تاريخ الميلاد' : 'Date of birth'}
-            <input className={fieldClass} type="date" required value={input.dateOfBirth} onChange={(e) => update('dateOfBirth', e.target.value)} />
+            <input className={fieldClass} type="text" required inputMode="numeric" placeholder="DD/MM/YYYY" pattern="\\d{1,2}/\\d{1,2}/\\d{4}" value={dateOfBirthDisplay} onChange={(e) => setDateOfBirthDisplay(e.target.value)} aria-label={ar ? 'تاريخ الميلاد باليوم ثم الشهر ثم السنة' : 'Date of birth in day, month, year order'} />
           </label>
           <label className={labelClass}>
             {ar ? 'الجنس لأغراض تطبيق شروط القانون' : 'Gender for statutory thresholds'}
@@ -118,7 +139,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
             <Compass className="h-4 w-4" aria-hidden="true" />
             {ar ? 'حلّل مساري التقاعدي' : 'Analyze my retirement path'}
           </button>
-          <button type="button" onClick={() => { setInput(EMPTY_INPUT); setResult(null); setMonthlyWage(''); }} className="min-h-11 rounded-lg border border-[#CBD6E2] px-4 py-2.5 text-sm font-semibold text-[#40566B] hover:bg-[#F4F7FA]">
+          <button type="button" onClick={() => { setInput(EMPTY_INPUT); setDateOfBirthDisplay(''); setResult(null); setMonthlyWage(''); }} className="min-h-11 rounded-lg border border-[#CBD6E2] px-4 py-2.5 text-sm font-semibold text-[#40566B] hover:bg-[#F4F7FA]">
             {ar ? 'مسح البيانات' : 'Clear inputs'}
           </button>
         </div>

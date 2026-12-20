@@ -1,0 +1,163 @@
+import { useMemo, useState, type FormEvent } from 'react';
+import { AlertCircle, CheckCircle2, Clock, Compass, ShieldCheck } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { assessPreliminaryEligibility } from '../engine/calculations';
+import {
+  GenderOption,
+  InsuranceHistoryContext,
+  MembershipType,
+  type EligibilityAssessmentInput,
+} from '../types/socialSecurity';
+
+const EMPTY_INPUT: EligibilityAssessmentInput = {
+  dateOfBirth: '',
+  gender: GenderOption.UNSPECIFIED,
+  membershipType: MembershipType.MANDATORY_EMPLOYEE,
+  subscribedMonthsInput: '',
+  actualServiceMonthsInput: '',
+  insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+  serviceEnded: false,
+  officiallyClassifiedHazardousOccupation: false,
+  hazardousOccupationMonthsLast10YearsInput: '',
+  actualServiceMonthsBefore20140301Input: '',
+  firstCoverageDateInput: '',
+};
+
+export function RetirementAdvisor() {
+  const { language, formatCurrency } = useLanguage();
+  const ar = language === 'ar';
+  const [input, setInput] = useState<EligibilityAssessmentInput>(EMPTY_INPUT);
+  const [result, setResult] = useState<ReturnType<typeof assessPreliminaryEligibility> | null>(null);
+  const update = <K extends keyof EligibilityAssessmentInput>(key: K, value: EligibilityAssessmentInput[K]) =>
+    setInput((current) => ({ ...current, [key]: value }));
+  const draft = useMemo(() => assessPreliminaryEligibility(input), [input]);
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setResult(draft);
+  };
+
+  const fieldClass = 'mt-1 w-full rounded-lg border border-[#CBD6E2] bg-white px-3 py-2.5 text-sm text-[#10243A] focus:border-[#176B87] focus:outline-none focus:ring-2 focus:ring-[#176B87]/15';
+  const labelClass = 'block text-xs font-semibold text-[#30485E]';
+
+  return (
+    <section className="overflow-hidden rounded-2xl border border-[#CFE0EC] bg-white shadow-[0_8px_30px_rgba(16,36,58,0.06)]">
+      <div className="bg-gradient-to-br from-[#10243A] to-[#176B87] px-5 py-6 text-white sm:px-7">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[#BDE7FF]">
+          <Compass className="h-4 w-4" aria-hidden="true" />
+          {ar ? 'مستشار SOCIVA' : 'SOCIVA ADVISOR'}
+        </div>
+        <h2 className="mt-2 text-2xl font-extrabold">
+          {ar ? 'المستشار التقاعدي الشخصي' : 'Personal Retirement Advisor'}
+        </h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/80">
+          {ar
+            ? 'أدخل بيانات اشتراكك لتحصل على قراءة أولية لمسارات التقاعد، والشروط التي تبدو مستوفاة، وما يزال بحاجة إلى استكمال أو تحقق.'
+            : 'Enter your coverage details to review preliminary retirement routes, conditions that appear met, and what still needs completion or verification.'}
+        </p>
+      </div>
+
+      <form onSubmit={submit} className="space-y-5 p-5 sm:p-7">
+        <div className="flex items-start gap-2 rounded-xl border border-[#DCE8F0] bg-[#F5FAFD] p-3 text-xs leading-relaxed text-[#40566B]">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#176B87]" aria-hidden="true" />
+          <span>{ar
+            ? 'للخصوصية: لا تدخل الرقم الوطني أو بيانات الدخول الحكومية. تُستخدم البيانات هنا لإجراء تقييم إرشادي داخل المتصفح، ولا يوجد اتصال بسجل المؤسسة.'
+            : 'Privacy: do not enter a National ID or government login details. These inputs are used for an in-browser guidance assessment; no SSC record is accessed.'}</span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <label className={labelClass}>
+            {ar ? 'تاريخ الميلاد' : 'Date of birth'}
+            <input className={fieldClass} type="date" required value={input.dateOfBirth} onChange={(e) => update('dateOfBirth', e.target.value)} />
+          </label>
+          <label className={labelClass}>
+            {ar ? 'الجنس لأغراض تطبيق شروط القانون' : 'Gender for statutory thresholds'}
+            <select className={fieldClass} value={input.gender} onChange={(e) => update('gender', e.target.value as GenderOption)}>
+              <option value={GenderOption.UNSPECIFIED}>{ar ? 'غير محدد' : 'Not specified'}</option>
+              <option value={GenderOption.MALE}>{ar ? 'ذكر' : 'Male'}</option>
+              <option value={GenderOption.FEMALE}>{ar ? 'أنثى' : 'Female'}</option>
+            </select>
+          </label>
+          <label className={labelClass}>
+            {ar ? 'نوع الاشتراك' : 'Membership type'}
+            <select className={fieldClass} value={input.membershipType} onChange={(e) => update('membershipType', e.target.value as MembershipType)}>
+              <option value={MembershipType.MANDATORY_EMPLOYEE}>{ar ? 'موظف مشمول إلزامياً' : 'Mandatory employee'}</option>
+              <option value={MembershipType.VOLUNTARY_SUBSCRIBER}>{ar ? 'مشترك اختيارياً' : 'Voluntary subscriber'}</option>
+            </select>
+          </label>
+          <label className={labelClass}>
+            {ar ? 'إجمالي أشهر الاشتراك المسجلة' : 'Total recorded contribution months'}
+            <input className={fieldClass} type="number" min="0" max="900" step="1" required inputMode="numeric" placeholder={ar ? 'مثال: 180' : 'e.g. 180'} value={input.subscribedMonthsInput} onChange={(e) => update('subscribedMonthsInput', e.target.value)} />
+          </label>
+          <label className={labelClass}>
+            {ar ? 'أشهر الخدمة الفعلية' : 'Actual service months'}
+            <input className={fieldClass} type="number" min="0" max="900" step="1" required inputMode="numeric" placeholder={ar ? 'مثال: 120' : 'e.g. 120'} value={input.actualServiceMonthsInput} onChange={(e) => update('actualServiceMonthsInput', e.target.value)} />
+          </label>
+          <label className={labelClass}>
+            {ar ? 'تاريخ أول شمول بالضمان (إن عُرف)' : 'First coverage date (if known)'}
+            <input className={fieldClass} type="date" value={input.firstCoverageDateInput || ''} onChange={(e) => update('firstCoverageDateInput', e.target.value)} />
+          </label>
+        </div>
+
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-[#30485E]">
+          <input type="checkbox" checked={Boolean(input.serviceEnded)} onChange={(e) => update('serviceEnded', e.target.checked)} className="h-4 w-4 accent-[#176B87]" />
+          {ar ? 'انتهت خدمتي / توقفت عن الاشتراك حالياً' : 'My employment/coverage has ended'}
+        </label>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#176B87] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#10243A]">
+            <Compass className="h-4 w-4" aria-hidden="true" />
+            {ar ? 'حلّل مساري التقاعدي' : 'Analyze my retirement path'}
+          </button>
+          <button type="button" onClick={() => { setInput(EMPTY_INPUT); setResult(null); }} className="min-h-11 rounded-lg border border-[#CBD6E2] px-4 py-2.5 text-sm font-semibold text-[#40566B] hover:bg-[#F4F7FA]">
+            {ar ? 'مسح البيانات' : 'Clear inputs'}
+          </button>
+        </div>
+
+        {result && (
+          <div className="space-y-4 border-t border-[#E5EDF3] pt-5" aria-live="polite">
+            <div className={`rounded-xl border p-4 ${result.isInputValid ? 'border-[#BFE3DA] bg-[#F2FBF8]' : 'border-[#E6C98B] bg-[#FFFBEB]'}`}>
+              <div className="flex items-center gap-2 font-bold text-[#10243A]">
+                {result.isInputValid ? <CheckCircle2 className="h-5 w-5 text-[#167A66]" /> : <AlertCircle className="h-5 w-5 text-[#9A6700]" />}
+                {ar ? 'ملخص وضعك الحالي' : 'Your current position'}
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div><p className="text-xs text-[#607286]">{ar ? 'العمر المحسوب' : 'Calculated age'}</p><p className="mt-1 font-numeric text-lg font-bold text-[#10243A]">{result.computedAgeYears === null ? '—' : `${result.computedAgeYears} ${ar ? 'سنة' : 'years'}`}</p></div>
+                <div><p className="text-xs text-[#607286]">{ar ? 'مدة الاشتراك' : 'Contribution period'}</p><p className="mt-1 font-numeric text-lg font-bold text-[#10243A]">{result.subscribedMonths === null ? '—' : `${result.subscribedMonths} ${ar ? 'شهر' : 'months'}`}</p></div>
+                <div><p className="text-xs text-[#607286]">{ar ? 'الخدمة الفعلية' : 'Actual service'}</p><p className="mt-1 font-numeric text-lg font-bold text-[#10243A]">{result.actualServiceMonths === null ? '—' : `${result.actualServiceMonths} ${ar ? 'شهر' : 'months'}`}</p></div>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-[#30485E]">{ar ? result.resultExplanation.ar : result.resultExplanation.en}</p>
+            </div>
+
+            {result.preliminaryRouteMatches.length > 0 && <div className="rounded-xl border border-[#DCE4EC] p-4">
+              <h3 className="font-bold text-[#10243A]">{ar ? 'المسارات التي قد تنطبق مبدئياً' : 'Potential preliminary routes'}</h3>
+              <ul className="mt-2 space-y-2 text-sm text-[#30485E]">{result.preliminaryRouteMatches.map((item, index) => <li key={index} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#167A66]" /><span>{ar ? item.ar : item.en}</span></li>)}</ul>
+            </div>}
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-[#DCE4EC] p-4">
+                <h3 className="font-bold text-[#10243A]">{ar ? 'ما يبدو مستوفى' : 'Conditions that appear met'}</h3>
+                {result.satisfiedConditions.length ? <ul className="mt-2 space-y-2 text-sm text-[#30485E]">{result.satisfiedConditions.map((item, index) => <li key={index} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#167A66]" /><span>{ar ? item.ar : item.en}</span></li>)}</ul> : <p className="mt-2 text-sm text-[#607286]">{ar ? 'لا توجد شروط مؤكدة من البيانات المدخلة بعد.' : 'No conditions can be confirmed from the current inputs yet.'}</p>}
+              </div>
+              <div className="rounded-xl border border-[#DCE4EC] p-4">
+                <h3 className="font-bold text-[#10243A]">{ar ? 'ما يحتاج استكمالاً أو تحققاً' : 'What needs completion or verification'}</h3>
+                {result.missingRequirements.length || result.unsatisfiedConditions.length ? <ul className="mt-2 space-y-2 text-sm text-[#805B16]">{[...result.missingRequirements, ...result.unsatisfiedConditions].map((item, index) => <li key={index} className="flex gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0" /><span>{ar ? item.ar : item.en}</span></li>)}</ul> : <p className="mt-2 text-sm text-[#607286]">{ar ? 'لا توجد نواقص ظاهرة ضمن البيانات المدخلة.' : 'No missing items are apparent in the supplied data.'}</p>}
+              </div>
+            </div>
+
+            {result.specialCalculationNotes.length > 0 && <div className="rounded-xl border border-[#E6C98B] bg-[#FFFBEB] p-4">
+              <h3 className="font-bold text-[#664B19]">{ar ? 'ملاحظات مهمة على حالتك' : 'Important notes for your case'}</h3>
+              <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-[#664B19]">{result.specialCalculationNotes.map((item, index) => <li key={index}>{ar ? item.ar : item.en}</li>)}</ul>
+            </div>}
+
+            <p className="text-xs leading-relaxed text-[#607286]">
+              {ar
+                ? 'هذا تحليل أولي مبني على المعلومات التي أدخلتها وعلى قواعد مبرمجة محددة. لا يضمن الاستحقاق ولا يحسب راتب التقاعد، ولا يغطي جميع الأحكام الانتقالية أو الاستثناءات. يجب مطابقة كشف الاشتراكات والوثائق مع المؤسسة العامة للضمان الاجتماعي.'
+                : 'This is a preliminary analysis based on your inputs and a defined set of programmed rules. It does not guarantee entitlement or calculate a pension, and it does not cover every transitional provision or exception. Confirm your contribution statement and documents with the Social Security Corporation.'}
+            </p>
+          </div>
+        )}
+      </form>
+    </section>
+  );
+}

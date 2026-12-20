@@ -131,6 +131,7 @@ export interface EligibilityAssessmentInput {
   officiallyClassifiedHazardousOccupation?: boolean;
   hazardousOccupationMonthsLast10YearsInput?: string;
   actualServiceMonthsBefore20140301Input?: string;
+  firstCoverageDateInput?: string;
   referenceDate?: Date;
 }
 

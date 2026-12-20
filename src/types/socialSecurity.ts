@@ -125,6 +125,7 @@ export interface EligibilityAssessmentInput {
   gender: GenderOption;
   membershipType: MembershipType;
   subscribedMonthsInput: string;
+  actualServiceMonthsInput: string;
   insuranceHistory: InsuranceHistoryContext;
   referenceDate?: Date;
 }
@@ -137,7 +138,10 @@ export type EligibilityValidationErrorCode =
   | 'MISSING_MONTHS'
   | 'INVALID_MONTHS'
   | 'NEGATIVE_MONTHS'
-  | 'EXCESSIVE_MONTHS';
+  | 'EXCESSIVE_MONTHS'
+  | 'MISSING_ACTUAL_MONTHS'
+  | 'INVALID_ACTUAL_MONTHS'
+  | 'ACTUAL_EXCEEDS_TOTAL';
 
 export type MonthsValidationErrorCode =
   | 'EMPTY_MONTHS'
@@ -161,6 +165,7 @@ export interface EligibilityAssessmentResult {
   computedAgeYears: number | null;
   computedAgeMonthsRemainder: number | null;
   subscribedMonths: number | null;
+  actualServiceMonths: number | null;
   subscribedYearsFormatted: number | null;
   satisfiedConditions: BilingualText[];
   unsatisfiedConditions: BilingualText[];

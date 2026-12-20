@@ -34,6 +34,7 @@ const SAMPLE_ELIGIBILITY_INPUT: EligibilityAssessmentInput = {
   serviceEnded: true,
   officiallyClassifiedHazardousOccupation: false,
   hazardousOccupationMonthsLast10YearsInput: '0',
+  actualServiceMonthsBefore20140301Input: '',
   insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
 };
 
@@ -46,6 +47,7 @@ const EMPTY_ELIGIBILITY_INPUT: EligibilityAssessmentInput = {
   serviceEnded: false,
   officiallyClassifiedHazardousOccupation: false,
   hazardousOccupationMonthsLast10YearsInput: '',
+  actualServiceMonthsBefore20140301Input: '',
   insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
 };
 
@@ -63,6 +65,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
   const [serviceEnded, setServiceEnded] = useState<boolean>(false);
   const [officiallyClassifiedHazardousOccupation, setOfficiallyClassifiedHazardousOccupation] = useState<boolean>(false);
   const [hazardousOccupationMonthsLast10YearsInput, setHazardousOccupationMonthsLast10YearsInput] = useState<string>('');
+  const [actualServiceMonthsBefore20140301Input, setActualServiceMonthsBefore20140301Input] = useState<string>('');
   const [insuranceHistory, setInsuranceHistory] = useState<InsuranceHistoryContext>(EMPTY_ELIGIBILITY_INPUT.insuranceHistory);
   const [submittedInput, setSubmittedInput] = useState<EligibilityAssessmentInput>(EMPTY_ELIGIBILITY_INPUT);
 
@@ -76,9 +79,10 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
       serviceEnded,
       officiallyClassifiedHazardousOccupation,
       hazardousOccupationMonthsLast10YearsInput,
+      actualServiceMonthsBefore20140301Input,
       insuranceHistory,
     }),
-    [dateOfBirth, gender, membershipType, subscribedMonthsInput, actualServiceMonthsInput, serviceEnded, officiallyClassifiedHazardousOccupation, hazardousOccupationMonthsLast10YearsInput, insuranceHistory]
+    [dateOfBirth, gender, membershipType, subscribedMonthsInput, actualServiceMonthsInput, serviceEnded, officiallyClassifiedHazardousOccupation, hazardousOccupationMonthsLast10YearsInput, actualServiceMonthsBefore20140301Input, insuranceHistory]
   );
 
   const draftValidation = useMemo(
@@ -100,6 +104,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     draftInput.serviceEnded !== submittedInput.serviceEnded ||
     draftInput.officiallyClassifiedHazardousOccupation !== submittedInput.officiallyClassifiedHazardousOccupation ||
     draftInput.hazardousOccupationMonthsLast10YearsInput !== submittedInput.hazardousOccupationMonthsLast10YearsInput ||
+    draftInput.actualServiceMonthsBefore20140301Input !== submittedInput.actualServiceMonthsBefore20140301Input ||
     draftInput.insuranceHistory !== submittedInput.insuranceHistory;
 
   const handleLoadSample = () => {
@@ -111,6 +116,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     setServiceEnded(true);
     setOfficiallyClassifiedHazardousOccupation(false);
     setHazardousOccupationMonthsLast10YearsInput('0');
+    setActualServiceMonthsBefore20140301Input('');
     setInsuranceHistory(SAMPLE_ELIGIBILITY_INPUT.insuranceHistory);
     setSubmittedInput(SAMPLE_ELIGIBILITY_INPUT);
   };
@@ -124,6 +130,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     setServiceEnded(false);
     setOfficiallyClassifiedHazardousOccupation(false);
     setHazardousOccupationMonthsLast10YearsInput('');
+    setActualServiceMonthsBefore20140301Input('');
     setInsuranceHistory(EMPTY_ELIGIBILITY_INPUT.insuranceHistory);
     setSubmittedInput(EMPTY_ELIGIBILITY_INPUT);
   };
@@ -348,6 +355,16 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
               {dir === 'rtl'
                 ? 'أدخل الأشهر التي تُحتسب خدمة فعلية وفق كشف الضمان. يجب ألا تتجاوز إجمالي أشهر الاشتراك.'
                 : 'Enter the months recorded as actual service on your SSC statement. This value cannot exceed total subscribed months.'}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="historical-actual-months" className="block text-sm font-semibold text-[#10243A]">
+              {dir === 'rtl' ? 'الاشتراكات الفعلية حتى 28 شباط 2014 (إن وجدت)' : 'Actual contributions up to 28 February 2014 (if any)'}
+            </label>
+            <input id="historical-actual-months" type="text" inputMode="numeric" value={actualServiceMonthsBefore20140301Input} onChange={(e) => setActualServiceMonthsBefore20140301Input(e.target.value)} placeholder={dir === 'rtl' ? 'مثال: 180' : 'e.g., 180'} className="font-numeric w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A]" />
+            <p className="text-xs leading-relaxed text-[#5A6F82]">
+              {dir === 'rtl' ? 'أدخل عدد أشهر الخدمة الفعلية قبل 1 آذار 2014 كما يظهر في كشف الضمان. اتركه فارغاً إذا لم تكن لديك اشتراكات قبل هذا التاريخ أو لا تعرف العدد.' : 'Enter actual-service months before 1 March 2014 as shown on your SSC statement. Leave blank if none or unknown.'}
             </p>
           </div>
 

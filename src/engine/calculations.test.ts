@@ -602,6 +602,56 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
     assert.equal(hazardousServiceActive.preliminaryRouteMatches.length, 0);
   });
 
+  it('checks Article 64(h) first-coverage date and gender-specific thresholds', () => {
+    const maleMatch = assessPreliminaryEligibility({
+      dateOfBirth: '1970-01-01',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '252',
+      actualServiceMonthsInput: '252',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      firstCoverageDateInput: '2019-10-02',
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.ok(maleMatch.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(h)')));
+
+    const femaleMatch = assessPreliminaryEligibility({
+      dateOfBirth: '1974-01-01',
+      gender: GenderOption.FEMALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '228',
+      actualServiceMonthsInput: '228',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      firstCoverageDateInput: '2019-10-02',
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.ok(femaleMatch.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(h)')));
+
+    const coverageOnEffectiveDate = assessPreliminaryEligibility({
+      dateOfBirth: '1970-01-01',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '252',
+      actualServiceMonthsInput: '252',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      firstCoverageDateInput: '2019-10-01',
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.ok(!coverageOnEffectiveDate.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(h)')));
+
+    const belowThreshold = assessPreliminaryEligibility({
+      dateOfBirth: '1970-01-01',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '251',
+      actualServiceMonthsInput: '251',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      firstCoverageDateInput: '2019-10-02',
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.ok(!belowThreshold.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(h)')));
+  });
+
   it('checks Article 64(b) transitional cohorts and distinguishes Article 64(g) calculation treatment', () => {
     const refDate = new Date(Date.UTC(2026, 11, 20));
     const b1 = assessPreliminaryEligibility({

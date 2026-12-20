@@ -825,7 +825,7 @@ export function assessPreliminaryEligibility(
       ar: 'توجد مطابقة أولية مع مسار تقاعد مبكر أو مسار خاص مذكور أدناه، رغم عدم اكتمال شروط تقاعد الشيخوخة الاعتيادي. هذه ليست موافقة رسمية، ويجب مطابقة السجل والشروط مع المؤسسة العامة للضمان الاجتماعي.',
       en: 'A preliminary match was found for an early-retirement or special route listed below, even though the standard old-age requirements are not met. This is not an official approval; the insured record and statutory conditions must be verified with the Social Security Corporation.',
     };
-n  } else {
+  } else {
     resultExplanation = {
       ar: `تم التحقق من اكتمال المعطيات الاختبارية الأولية (العمر: ${computedAgeYears} سنة، مدة الاشتراك: ${subscribedMonths} شهر). ولأن عتبات السن والمدة الدقيقة تخضع لتاريخ بدء الاشتراك وتعديلات قانون الضمان الاجتماعي، تبقى النتيجة النهائية للاستحقاق «قيد التحقق القانوني» لحين مطابقتها مع الجداول الرسمية المعتمدة لدى المؤسسة العامة للضمان الاجتماعي.`,
       en: `Your preliminary test profile is complete (Age: ${computedAgeYears} years, Recorded tenure: ${subscribedMonths} months). Because exact statutory age and minimum contribution thresholds depend on initial coverage dates and active legislative amendments, final pension entitlement remains "Pending legal verification" against official Social Security Corporation schedules.`,

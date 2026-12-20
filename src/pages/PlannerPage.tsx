@@ -1,6 +1,7 @@
 import { AlertCircle, Eraser, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
+import { RetirementAdvisor } from '../components/RetirementAdvisor';
 import { ACTIVE_CONTRIBUTION_RULES } from '../config/socialSecurityRules';
 import { useLanguage } from '../context/LanguageContext';
 import { createUserSavedItem, deleteUserSavedItem, loadUserSavedItems } from '../lib/savedItems';

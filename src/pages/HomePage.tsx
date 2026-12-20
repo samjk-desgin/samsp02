@@ -179,7 +179,7 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
                       : ACTIVE_CONTRIBUTION_RULES.voluntarySubscriberOldAgeDisabilityDeathRate
                   )})
                 </span>
-                <span className="font-numeric font-bold text-[#10243A]">
+                <span className="font-numeric shrink-0 whitespace-nowrap font-bold text-[#10243A]">
                   {previewResult
                     ? formatJodAmount(
                         previewResult.monthlyEmployeeContributionJOD,
@@ -199,7 +199,7 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
                       : 0
                   )})
                 </span>
-                <span className="font-numeric font-bold text-[#10243A]">
+                <span className="font-numeric shrink-0 whitespace-nowrap font-bold text-[#10243A]">
                   {previewResult
                     ? formatJodAmount(
                         previewResult.monthlyEmployerContributionJOD,
@@ -214,7 +214,7 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
                 <span className="font-semibold text-[#10243A]">
                   {t.calculator.monthlySummaryTitle}
                 </span>
-                <span className="font-numeric text-sm font-bold text-[#20A58A]">
+                <span className="font-numeric shrink-0 whitespace-nowrap text-sm font-bold text-[#20A58A]">
                   {previewResult
                     ? formatJodAmount(
                         previewResult.monthlyTotalContributionJOD,

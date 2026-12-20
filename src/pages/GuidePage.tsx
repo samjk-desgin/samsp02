@@ -137,6 +137,29 @@ export function GuidePage({
         </p>
       </div>
 
+      <section
+        className="rounded-2xl border border-[#E7D7B4] bg-[#FFFBF2] p-4 text-sm leading-relaxed text-[#594A2D]"
+        aria-labelledby="legislative-status-title"
+      >
+        <h2 id="legislative-status-title" className="font-bold">
+          {language === 'ar' ? 'تنبيه تشريعي — 20 كانون الأول 2026' : 'Legislative status — 20 December 2026'}
+        </h2>
+        <p className="mt-1">
+          {language === 'ar'
+            ? 'المعلومات المنشورة عن تعديلات قانون الضمان لعام 2026 تتعلق بمقترحات وتوافقات نيابية ما زالت ضمن المسار التشريعي، وليست بحد ذاتها قانوناً نافذاً. تعتمد SOCIVA الأحكام النافذة المنشورة فقط، ولا تطبق أي تغيير على شروط الأهلية أو الحسابات قبل إقرار التعديل ونشره في الجريدة الرسمية.'
+            : 'Reports about the 2026 Social Security amendments describe proposals and parliamentary committee agreements that remain within the legislative process; they are not, by themselves, an enacted law. SOCIVA uses published laws in force and will not change eligibility or calculations until an amendment is enacted and published in the Official Gazette.'}
+        </p>
+        <a
+          href="https://www.petra.gov.jo/en/news/social-security-amendments-strengthen-social-protection-insurance-system-sustainability-says-official"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 inline-flex items-center gap-1.5 font-semibold text-[#76551A] underline underline-offset-4 hover:text-[#4E3912]"
+        >
+          {language === 'ar' ? 'متابعة آخر توضيحات وكالة الأنباء الأردنية' : 'Read the latest Jordan News Agency update'}
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
+      </section>
+
       {/* Filter & Search Toolbar */}
       <div className="flex flex-col gap-4 rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-4 sm:flex-row sm:items-center sm:justify-between">
         <div

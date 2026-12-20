@@ -386,7 +386,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                     {dir === 'rtl' ? 'اشتراكات المهنة الخطرة خلال آخر 10 سنوات (بالأشهر)' : 'Hazardous-occupation contributions in the last 10 years (months)'}
                   </label>
                   <input id="hazardous-months" type="number" min="0" max="120" value={hazardousOccupationMonthsLast10YearsInput} onChange={(e) => setHazardousOccupationMonthsLast10YearsInput(e.target.value)} className="w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm" />
-                  <p className="text-xs text-[#5A6F82]">{dir === 'rtl' ? 'المطلوب مبدئياً 24 شهراً (سنتان اشتراك) ضمن آخر 10 سنوات، ويجب أن يظهر ذلك في كشف الضمان.' : 'The preliminary threshold is 24 months (two years of contributions) within the last 10 years, as recorded by SSC.'}</p>
+                  <p className="text-xs text-[#5A6F82]">{dir === 'rtl' ? 'المطلوب مبدئياً 60 اشتراكاً ضمن آخر 10 سنوات، ويجب أن يظهر ذلك في كشف الضمان.' : 'The preliminary threshold is 60 contributions within the last 10 years, as recorded by SSC.'}</p>
                 </div>
               </>
             )}

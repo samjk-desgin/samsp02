@@ -623,7 +623,7 @@ export function assessPreliminaryEligibility(
     }
   }
 
-  // Transitional Article 64(b) routes use age completed before the Law took effect on 2014-03-01 (as of 2014-02-28).
+  // The effective date is 2014-03-01; birthdays through 2014-02-28 belong to the pre-effective-date cohort.
   // 64(b)(1)-(3) need current actual contributions; 64(b)(4) also needs the
   // actual contribution count as at the law's effective date.
   const ageBeforeLaw = input.dateOfBirth

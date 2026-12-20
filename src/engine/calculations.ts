@@ -599,11 +599,11 @@ export function assessPreliminaryEligibility(
     }
   }
 
-  // Transitional Article 64(b) routes use age completed before 1 March 2014.
+  // Transitional Article 64(b) routes use age completed before the Law's 2014-02-28 effective date (as of 2014-02-27).
   // 64(b)(1)-(3) need current actual contributions; 64(b)(4) also needs the
   // actual contribution count as at the law's effective date.
   const ageBeforeLaw = input.dateOfBirth
-    ? computeAgeParts(input.dateOfBirth.trim(), new Date(Date.UTC(2014, 1, 28)))
+    ? computeAgeParts(input.dateOfBirth.trim(), new Date(Date.UTC(2014, 1, 27)))
     : null;
   const historicalMonthsValidation = validateSubscribedMonthsInput(
     input.actualServiceMonthsBefore20140301Input ?? '',
@@ -803,7 +803,7 @@ export function assessPreliminaryEligibility(
 
   if (!isInputValid) {
     preliminaryStatus = 'incomplete_input';
-  } else if (missingRequirements.length > 0) {
+  } else if (missingRequirements.length > 0 && preliminaryRouteMatches.length === 0) {
     preliminaryStatus = 'missing_basic_prerequisites';
   } else {
     preliminaryStatus = 'preliminary_records_complete_pending_legal';
@@ -820,7 +820,12 @@ export function assessPreliminaryEligibility(
       ar: 'المعطيات المدخلة صالحة حسابياً، لكنها تشير إلى نقص في متطلبات أولية أساسية (مثل عدم تحديد الجنس أو وجود 0 شهر اشتراك). استكمل هذه المتطلبات ثم راجع المرجع الرسمي للعتبات التقاعدية.',
       en: 'Your inputs are technically valid, but basic prerequisite gaps were detected (such as unspecified gender or zero subscribed months). Completing these prerequisites is necessary before reviewing statutory retirement thresholds.',
     };
-  } else {
+  } else if (preliminaryRouteMatches.length > 0 && missingRequirements.length > 0) {
+    resultExplanation = {
+      ar: 'توجد مطابقة أولية مع مسار تقاعد مبكر أو مسار خاص مذكور أدناه، رغم عدم اكتمال شروط تقاعد الشيخوخة الاعتيادي. هذه ليست موافقة رسمية، ويجب مطابقة السجل والشروط مع المؤسسة العامة للضمان الاجتماعي.',
+      en: 'A preliminary match was found for an early-retirement or special route listed below, even though the standard old-age requirements are not met. This is not an official approval; the insured record and statutory conditions must be verified with the Social Security Corporation.',
+    };
+n  } else {
     resultExplanation = {
       ar: `تم التحقق من اكتمال المعطيات الاختبارية الأولية (العمر: ${computedAgeYears} سنة، مدة الاشتراك: ${subscribedMonths} شهر). ولأن عتبات السن والمدة الدقيقة تخضع لتاريخ بدء الاشتراك وتعديلات قانون الضمان الاجتماعي، تبقى النتيجة النهائية للاستحقاق «قيد التحقق القانوني» لحين مطابقتها مع الجداول الرسمية المعتمدة لدى المؤسسة العامة للضمان الاجتماعي.`,
       en: `Your preliminary test profile is complete (Age: ${computedAgeYears} years, Recorded tenure: ${subscribedMonths} months). Because exact statutory age and minimum contribution thresholds depend on initial coverage dates and active legislative amendments, final pension entitlement remains "Pending legal verification" against official Social Security Corporation schedules.`,

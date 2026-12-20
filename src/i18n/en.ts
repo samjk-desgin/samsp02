@@ -329,7 +329,7 @@ export const enDictionary: TranslationDictionary = {
     subtitle:
       'Explore and compare two or three illustrative retirement dates and monthly wage assumptions to understand future options and cumulative Old-Age, Disability & Death (OADD) branch contributions.',
     notOfficialDecisionWarning:
-      'Important Notice: Scenarios are illustrative, not official decisions. No pension estimate is displayed because this planner does not collect the average wage across the last 36 contributions or distinguish legally required actual-service months. Do not treat cumulative contributions as a pension amount.',
+      'Important Notice: Scenarios are illustrative, not official decisions. This planner does not calculate a pension: that requires the applicable statutory average wage period (the last 36 contributions for old-age retirement or the last 60 for early retirement), actual-service details, and applicable reductions and increases. Do not treat cumulative contributions as a pension amount.',
     sampleAssumptionsNotice:
       'Editable Sample Assumptions: All pre-loaded scenarios, wages, dates, and growth percentages are fictional test assumptions—not real records—and can be freely edited or cleared.',
     scenarioALabel: 'Scenario A',
@@ -501,7 +501,7 @@ export const enDictionary: TranslationDictionary = {
           'Early retirement reductions adjust monthly benefit amounts depending on retirement age.',
         ],
         legalNote:
-          'Article 64 includes multiple early-retirement tracks, including 252 actual contributions for men or 228 for women at age 50, or 300 actual contributions at age 45, alongside transitional, hazardous-occupation and other exception routes. This guide does not cover every case; initial coverage date and the official SSC record must be checked.',
+          'Article 64 includes multiple early-retirement tracks: the general route at age 50 with 252 actual contributions for men or 228 for women, or at age 45 with 300 actual contributions; transitional routes based on age and prior records; and a hazardous-occupation route at age 45 with 216 actual contributions for men or 180 for women, including 60 hazardous-work contributions in the preceding 10 years. Paragraph (H) also sets a special route for people first covered after the 2019 amendment took effect: age 55 for men and 52 for women, with 252 and 228 actual contributions respectively. Early-retirement pension uses the average of the last 60 contributions and age-based reductions. This guide does not cover every case; initial coverage date, occupation and the official SSC record must be checked.',
         sourceTitle: 'Social Security Law No. (1) of 2014 & Amendments',
         sourceUrl: 'https://www.ssc.gov.jo',
       },

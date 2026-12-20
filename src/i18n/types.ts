@@ -60,6 +60,8 @@ export interface TranslationDictionary {
     kicker: string;
     heroTitle: string;
     heroSubtitle: string;
+    independentNoticeTitle: string;
+    independentNotice: string;
     primaryCta: string;
     secondaryCta: string;
     quickCalcTitle: string;

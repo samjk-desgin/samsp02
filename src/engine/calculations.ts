@@ -601,7 +601,6 @@ export function assessPreliminaryEligibility(
   // Transitional Article 64(b) routes use age completed before 1 March 2014.
   // 64(b)(1)-(3) need current actual contributions; 64(b)(4) also needs the
   // actual contribution count as at the law's effective date.
-  const lawEffectiveDate = new Date(Date.UTC(2014, 2, 1));
   const ageBeforeLaw = input.dateOfBirth
     ? computeAgeParts(input.dateOfBirth.trim(), new Date(Date.UTC(2014, 1, 28)))
     : null;

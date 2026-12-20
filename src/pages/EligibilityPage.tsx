@@ -520,6 +520,14 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                 ))}
               </div>
             )}
+            {assessment.specialCalculationNotes.length > 0 && (
+              <div className="rounded-md border border-[#E8D7A8] bg-[#FFFAEB] p-3 space-y-2">
+                <p className="text-xs font-bold">{dir === 'rtl' ? 'ملاحظة حول طريقة احتساب الراتب' : 'Pension calculation note'}</p>
+                {assessment.specialCalculationNotes.map((note, index) => (
+                  <p key={index} className="text-xs leading-relaxed">{pickText(note)}</p>
+                ))}
+              </div>
+            )}
 
             <div className="border-t border-black/10 pt-3">
               <p className="text-xs font-semibold opacity-85">

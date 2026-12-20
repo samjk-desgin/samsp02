@@ -521,7 +521,8 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
               </div>
             </div>
           ) : (
-                      {/* Status & Explanation Card */}
+            <>
+              {/* Status & Explanation Card */}
                       <div className={`rounded-lg border p-5 space-y-4 ${statusTone}`}>
                         <div>
                           <p className="text-xs font-medium opacity-80">
@@ -783,6 +784,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                           </div>
                         )}
                       </div>
+            </>
           )}
 
         </section>

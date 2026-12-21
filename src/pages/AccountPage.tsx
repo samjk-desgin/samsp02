@@ -8,10 +8,29 @@ import { useLanguage } from '../context/LanguageContext';
 import { isValidYearMonth } from '../engine/calculations';
 import { MembershipType, PageId, UserRole } from '../types/socialSecurity';
 import { initializeSupabase } from '../lib/supabase';
+import { loadUserSavedItems } from '../lib/savedItems';
 
 interface AccountPageProps {
   onNavigate: (page: PageId) => void;
   onOpenCalculatorWith: (membership: MembershipType, wageInput: string) => void;
+}
+
+
+interface SavedContributionHistoryItem {
+  id: string;
+  membershipType: MembershipType;
+  wageJOD: number;
+  monthlyTotalJOD: number;
+  annualTotalJOD: number;
+  savedAt: string;
+  source: 'account' | 'device';
+}
+
+interface SavedPlannerHistoryItem {
+  id: string;
+  title: string;
+  savedAt: string;
+  source: 'account' | 'device';
 }
 
 const ROLE_STORAGE_KEY = 'sociva_selected_role';
@@ -130,9 +149,90 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
   const [reminders, setReminders] = useState<boolean[]>(() => {
     try { const raw = window.localStorage.getItem(REMINDER_KEY); const parsed = raw ? JSON.parse(raw) : [false, false, false]; return Array.isArray(parsed) ? [0, 1, 2].map((i) => parsed[i] === true) : [false, false, false]; } catch { return [false, false, false]; }
   });
+  const [savedContributionHistory, setSavedContributionHistory] = useState<SavedContributionHistoryItem[]>(() => {
+    try {
+      const raw = window.localStorage.getItem('sociva_saved_contribution_calculations');
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((item): item is SavedContributionHistoryItem =>
+        Boolean(item && typeof item === 'object' && typeof item.id === 'string' &&
+          (item.membershipType === MembershipType.MANDATORY_EMPLOYEE || item.membershipType === MembershipType.VOLUNTARY_SUBSCRIBER) &&
+          typeof item.wageJOD === 'number' && typeof item.monthlyTotalJOD === 'number' &&
+          typeof item.annualTotalJOD === 'number' && typeof item.savedAt === 'string')
+      ).map((item) => ({ ...item, source: 'device' as const })).slice(0, 5) : [];
+    } catch { return []; }
+  });
+  const [savedPlannerHistory, setSavedPlannerHistory] = useState<SavedPlannerHistoryItem[]>(() => {
+    try {
+      const raw = window.localStorage.getItem('sociva_saved_planner_comparisons');
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((item) =>
+        Boolean(item && typeof item === 'object' && typeof item.id === 'string' &&
+          typeof item.savedAt === 'string' && item.scenarioA && item.scenarioB)
+      ).map((item) => ({
+        id: item.id,
+        title: [item.scenarioA?.name, item.scenarioB?.name].filter((name: unknown) => typeof name === 'string' && name.trim()).join(' · ') || (isAr ? 'مقارنة تقاعدية' : 'Retirement comparison'),
+        savedAt: item.savedAt,
+        source: 'device' as const,
+      })).slice(0, 5) : [];
+    } catch { return []; }
+  });
+  const [savedHistoryMessage, setSavedHistoryMessage] = useState('');
+  useEffect(() => {
+    let active = true;
+    const loadHistory = async () => {
+      try {
+        const [contributionItems, plannerItems] = await Promise.all([
+          loadUserSavedItems<Record<string, unknown>>('contribution_calculation'),
+          loadUserSavedItems<Record<string, unknown>>('retirement_scenario'),
+        ]);
+        if (!active) return;
+        if (contributionItems) {
+          const cloudItems = contributionItems.filter((item) =>
+            (item.payload.membershipType === MembershipType.MANDATORY_EMPLOYEE || item.payload.membershipType === MembershipType.VOLUNTARY_SUBSCRIBER) &&
+            typeof item.payload.wageJOD === 'number' &&
+            typeof item.payload.monthlyTotalJOD === 'number' &&
+            typeof item.payload.annualTotalJOD === 'number'
+          ).map((item): SavedContributionHistoryItem => ({
+            id: item.id,
+            membershipType: item.payload.membershipType as MembershipType,
+            wageJOD: item.payload.wageJOD as number,
+            monthlyTotalJOD: item.payload.monthlyTotalJOD as number,
+            annualTotalJOD: item.payload.annualTotalJOD as number,
+            savedAt: typeof item.payload.savedAt === 'string' ? item.payload.savedAt : item.created_at,
+            source: 'account',
+          })).slice(0, 5);
+          setSavedContributionHistory((current) => [
+            ...cloudItems,
+            ...current.filter((local) => !cloudItems.some((cloud) => cloud.membershipType === local.membershipType && cloud.wageJOD === local.wageJOD)),
+          ].slice(0, 5));
+        }
+        if (plannerItems) {
+          const cloudItems = plannerItems.filter((item) =>
+            item.payload.scenarioA && typeof item.payload.scenarioA === 'object' &&
+            item.payload.scenarioB && typeof item.payload.scenarioB === 'object'
+          ).map((item): SavedPlannerHistoryItem => ({
+            id: item.id,
+            title: item.title || (isAr ? 'مقارنة تقاعدية' : 'Retirement comparison'),
+            savedAt: typeof item.payload.savedAt === 'string' ? item.payload.savedAt : item.created_at,
+            source: 'account',
+          })).slice(0, 5);
+          setSavedPlannerHistory((current) => [
+            ...cloudItems,
+            ...current.filter((local) => !cloudItems.some((cloud) => cloud.id === local.id)),
+          ].slice(0, 5));
+        }
+      } catch {
+        if (active) setSavedHistoryMessage(isAr
+          ? 'تعذّر تحميل بعض المحفوظات من الحساب؛ ما هو محفوظ على هذا الجهاز ما زال ظاهراً.'
+          : 'Some account-saved items could not be loaded; items stored on this device are still shown.');
+      }
+    };
+    void loadHistory();
+    return () => { active = false; };
+  }, [isAr]);
   const wageShareRate = role === 'voluntary_subscriber' ? 0.175 : 0.065;
-  const savedCalculationsCount = (() => { try { const raw = window.localStorage.getItem('sociva_saved_contribution_calculations'); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed.length : 0; } catch { return 0; } })();
-  const savedPlansCount = (() => { try { const raw = window.localStorage.getItem('sociva_saved_planner_comparisons'); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed.length : 0; } catch { return 0; } })();
+  const savedCalculationsCount = savedContributionHistory.length;
+  const savedPlansCount = savedPlannerHistory.length;
 
   const saveWageEntry = () => {
     const wage = Number(wageValue);
@@ -537,6 +637,54 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
         <div className="space-y-1"><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'ملخص مساحتك' : 'YOUR OVERVIEW'}</p><h2 className="text-lg font-bold text-[#10243A]">{isAr ? 'نظرة سريعة على نشاطك' : 'A quick view of your activity'}</h2><p className="text-xs leading-6 text-[#607286]">{isAr ? 'يعرض هذا الملخص البيانات المحلية على هذا الجهاز فقط؛ وقد تظهر العناصر المحفوظة في حسابك داخل أدواتها. ليس سجلاً رسمياً لدى المؤسسة.' : 'This summary counts local information on this device only; account-saved items appear in their respective tools. It is not an official SSC record.'}</p></div>
         <div className="grid gap-3 sm:grid-cols-3">
           {[{ label: isAr ? 'نتائج اشتراكات محفوظة' : 'Saved contribution results', value: savedCalculationsCount }, { label: isAr ? 'مقارنات تخطيط محفوظة' : 'Saved planning comparisons', value: savedPlansCount }, { label: isAr ? 'أشهر أجور مسجلة يدوياً' : 'Manually logged wage months', value: wageEntries.length }].map((item) => <div key={item.label} className="rounded-xl bg-[#F4F8FB] p-4"><p className="text-2xl font-bold tabular-nums text-[#10243A]">{item.value}</p><p className="mt-1 text-xs text-[#607286]">{item.label}</p></div>)}
+        </div>
+      </section>
+
+      <section className="space-y-4 rounded-2xl border border-[#DCE6EE] bg-white p-5 shadow-[0_4px_18px_rgba(16,36,58,0.035)] sm:p-6">
+        <div className="space-y-1">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'محفوظاتك' : 'YOUR SAVED ITEMS'}</p>
+          <h2 className="text-lg font-bold text-[#10243A]">{isAr ? 'ارجع إلى حساباتك ومقارناتك السابقة' : 'Return to your saved calculations and plans'}</h2>
+          <p className="text-xs leading-6 text-[#607286]">{isAr ? 'تظهر هنا النتائج والمقارنات التي حفظتها في حساب SOCIVA أو على هذا الجهاز. هذه تقديرات وأدوات تخطيط وليست سجلات رسمية لدى المؤسسة.' : 'Find calculations and comparisons saved to your SOCIVA account or this device. These are estimates and planning tools, not official SSC records.'}</p>
+        </div>
+        {savedHistoryMessage && <p role="status" className="rounded-xl bg-[#FFF9ED] px-3 py-2 text-xs text-[#8A6B32]">{savedHistoryMessage}</p>}
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="space-y-3 rounded-xl bg-[#F7FAFC] p-4">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-[#10243A]">{isAr ? 'نتائج حاسبة الاشتراكات' : 'Contribution calculations'}</h3>
+              <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-[#607286]">{savedContributionHistory.length}</span>
+            </div>
+            {savedContributionHistory.length ? savedContributionHistory.map((item) => (
+              <div key={item.id} className="rounded-xl border border-[#E2EAF0] bg-white p-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-bold text-[#10243A]">{item.membershipType === MembershipType.VOLUNTARY_SUBSCRIBER ? (isAr ? 'مشترك اختيارياً' : 'Voluntary subscriber') : (isAr ? 'موظف' : 'Employee')}</p>
+                    <p className="mt-1 text-[11px] text-[#718294]">{isAr ? 'الأجر' : 'Wage'}: {item.wageJOD.toFixed(2)} {isAr ? 'د.أ' : 'JOD'}</p>
+                  </div>
+                  <span className="rounded-full bg-[#EAF4F8] px-2 py-1 text-[10px] font-semibold text-[#176B87]">{item.source === 'account' ? (isAr ? 'حسابك' : 'Account') : (isAr ? 'هذا الجهاز' : 'This device')}</span>
+                </div>
+                <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
+                  <div><p className="text-[10px] text-[#718294]">{isAr ? 'الإجمالي الشهري المحفوظ' : 'Saved monthly total'}</p><p className="mt-1 text-sm font-bold tabular-nums text-[#10243A]">{item.monthlyTotalJOD.toFixed(2)} {isAr ? 'د.أ' : 'JOD'}</p></div>
+                  <button type="button" onClick={() => onOpenCalculatorWith(item.membershipType, String(item.wageJOD))} className="rounded-lg bg-[#10243A] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#183B59]">{isAr ? 'فتح الحاسبة' : 'Open calculator'}</button>
+                </div>
+                <p className="mt-2 text-[10px] text-[#8493A2]">{isAr ? 'تاريخ الحفظ' : 'Saved'}: {new Date(item.savedAt).toLocaleDateString(isAr ? 'ar-JO' : 'en-US')}</p>
+              </div>
+            )) : <p className="rounded-lg border border-dashed border-[#D5E0E9] bg-white p-4 text-xs text-[#718294]">{isAr ? 'لا توجد نتائج محفوظة بعد. احفظ نتيجة من حاسبة الاشتراكات لتظهر هنا.' : 'No saved results yet. Save a result from the contribution calculator to see it here.'}</p>}
+          </div>
+          <div className="space-y-3 rounded-xl bg-[#F7FAFC] p-4">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-[#10243A]">{isAr ? 'مقارنات التخطيط التقاعدي' : 'Retirement planning comparisons'}</h3>
+              <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-[#607286]">{savedPlannerHistory.length}</span>
+            </div>
+            {savedPlannerHistory.length ? savedPlannerHistory.map((item) => (
+              <div key={item.id} className="rounded-xl border border-[#E2EAF0] bg-white p-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div><p className="text-xs font-bold text-[#10243A]">{item.title}</p><p className="mt-1 text-[10px] text-[#8493A2]">{isAr ? 'تاريخ الحفظ' : 'Saved'}: {new Date(item.savedAt).toLocaleDateString(isAr ? 'ar-JO' : 'en-US')}</p></div>
+                  <span className="rounded-full bg-[#EAF4F8] px-2 py-1 text-[10px] font-semibold text-[#176B87]">{item.source === 'account' ? (isAr ? 'حسابك' : 'Account') : (isAr ? 'هذا الجهاز' : 'This device')}</span>
+                </div>
+                <div className="mt-3 flex justify-end"><button type="button" onClick={() => onNavigate('planner')} className="rounded-lg bg-[#10243A] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#183B59]">{isAr ? 'فتح التخطيط' : 'Open planner'}</button></div>
+              </div>
+            )) : <p className="rounded-lg border border-dashed border-[#D5E0E9] bg-white p-4 text-xs text-[#718294]">{isAr ? 'لا توجد مقارنات محفوظة بعد. احفظ مقارنة من أداة التخطيط لتظهر هنا.' : 'No saved comparisons yet. Save a comparison in the planner to see it here.'}</p>}
+          </div>
         </div>
       </section>
 

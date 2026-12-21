@@ -152,18 +152,31 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
             <div className="rounded-xl bg-[#F7FAFC] p-3 text-xs text-[#607286] sm:col-span-2"><p>{isAr ? 'تاريخ إنشاء الحساب:' : 'Account created:'} {user.created_at ? new Date(user.created_at).toLocaleDateString(isAr ? 'ar-JO' : 'en-GB') : '—'}</p><p className="mt-1">{isAr ? 'طريقة الدخول:' : 'Sign-in method:'} {provider === 'google' ? 'Google' : (isAr ? 'البريد الإلكتروني وكلمة المرور' : 'Email and password')}</p></div>
             <div className="sm:col-span-2"><button disabled={busy} type="submit" className="inline-flex items-center gap-2 rounded-xl bg-[#10243A] px-5 py-3 text-sm font-bold text-white hover:bg-[#183B59] disabled:opacity-50"><Save className="h-4 w-4" />{busy ? (isAr ? 'جارٍ الحفظ...' : 'Saving...') : (isAr ? 'حفظ التغييرات' : 'Save changes')}</button></div>
           </form> : <div className="grid gap-6 px-5 py-5 sm:px-7 lg:grid-cols-2">
-            <form onSubmit={updateEmail} className="space-y-3">
-              <div className="flex items-center gap-2 text-sm font-bold text-[#10243A]"><Mail className="h-4 w-4 text-[#168BC5]" />{isAr ? 'تغيير البريد الإلكتروني' : 'Change email address'}</div>
-              <p className="text-xs leading-5 text-[#718296]">{isAr ? 'سيُطلب تأكيد البريد الجديد قبل اعتماد التغيير.' : 'You will need to confirm the new address before the change takes effect.'}</p>
-              <label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'البريد الجديد' : 'New email'}<input className={fieldClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></label>
-              <button disabled={busy || email.trim().toLowerCase() === (user.email || '').toLowerCase()} className="rounded-xl border border-[#C9DCE8] px-4 py-2.5 text-xs font-bold text-[#176B87] hover:bg-[#F4FAFD] disabled:opacity-40">{isAr ? 'إرسال طلب التغيير' : 'Request email change'}</button>
-            </form>
-            <form onSubmit={updatePassword} className="space-y-3">
-              <div className="flex items-center gap-2 text-sm font-bold text-[#10243A]"><KeyRound className="h-4 w-4 text-[#168BC5]" />{isAr ? 'تغيير كلمة المرور' : 'Change password'}</div>
-              <label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'كلمة المرور الجديدة' : 'New password'}<input className={fieldClass} type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" required /></label>
-              <label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'تأكيد كلمة المرور' : 'Confirm password'}<input className={fieldClass} type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} minLength={8} autoComplete="new-password" required /></label>
-              <button disabled={busy} className="rounded-xl bg-[#10243A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#183B59] disabled:opacity-50">{isAr ? 'تحديث كلمة المرور' : 'Update password'}</button>
-            </form>
+            <details className="group rounded-2xl border border-[#E0EAF0] p-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-[#10243A] [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center gap-2"><Mail className="h-4 w-4 text-[#168BC5]" />{isAr ? 'تغيير البريد الإلكتروني' : 'Change email address'}</span>
+                <span className="text-xs font-semibold text-[#176B87] group-open:hidden">{isAr ? 'تغيير' : 'Change'}</span>
+                <span className="hidden text-xs font-semibold text-[#718296] group-open:inline">{isAr ? 'إغلاق' : 'Close'}</span>
+              </summary>
+              <form onSubmit={updateEmail} className="mt-4 space-y-3">
+                <p className="text-xs leading-5 text-[#718296]">{isAr ? 'سيُطلب تأكيد البريد الجديد قبل اعتماد التغيير.' : 'You will need to confirm the new address before the change takes effect.'}</p>
+                <label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'البريد الجديد' : 'New email'}<input className={fieldClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></label>
+                <button disabled={busy || email.trim().toLowerCase() === (user.email || '').toLowerCase()} className="rounded-xl border border-[#C9DCE8] px-4 py-2.5 text-xs font-bold text-[#176B87] hover:bg-[#F4FAFD] disabled:opacity-40">{isAr ? 'إرسال طلب التغيير' : 'Request email change'}</button>
+              </form>
+            </details>
+            <details className="group rounded-2xl border border-[#E0EAF0] p-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-[#10243A] [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center gap-2"><KeyRound className="h-4 w-4 text-[#168BC5]" />{isAr ? 'تغيير كلمة المرور' : 'Change password'}</span>
+                <span className="text-xs font-semibold text-[#176B87] group-open:hidden">{isAr ? 'تغيير' : 'Change'}</span>
+                <span className="hidden text-xs font-semibold text-[#718296] group-open:inline">{isAr ? 'إغلاق' : 'Close'}</span>
+              </summary>
+              <form onSubmit={updatePassword} className="mt-4 space-y-3">
+                <p className="text-xs leading-5 text-[#718296]">{isAr ? 'استخدمي كلمة مرور من 8 أحرف على الأقل.' : 'Use a password with at least 8 characters.'}</p>
+                <label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'كلمة المرور الجديدة' : 'New password'}<input className={fieldClass} type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" required /></label>
+                <label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'تأكيد كلمة المرور' : 'Confirm password'}<input className={fieldClass} type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} minLength={8} autoComplete="new-password" required /></label>
+                <button disabled={busy} className="rounded-xl bg-[#10243A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#183B59] disabled:opacity-50">{isAr ? 'تحديث كلمة المرور' : 'Update password'}</button>
+              </form>
+            </details>
             <div className="rounded-xl border border-[#E0EAF0] bg-[#F7FAFC] p-4 text-xs leading-6 text-[#607286] lg:col-span-2"><div className="mb-1 flex items-center gap-2 font-bold text-[#10243A]"><ShieldCheck className="h-4 w-4 text-[#168BC5]" />{isAr ? 'حالة التحقق' : 'Verification status'}</div><p>{isAr ? 'البريد الإلكتروني:' : 'Email:'} {user.email_confirmed_at ? (isAr ? 'موثّق' : 'Verified') : (isAr ? 'بانتظار التأكيد' : 'Pending confirmation')}</p><p>{isAr ? 'لا تشاركي كلمة المرور مع أي شخص. لا تطلبي من SOCIVA رقمك الوطني أو بيانات دخولك الحكومية.' : 'Never share your password. SOCIVA will never ask for your national ID or government portal credentials.'}</p></div>
           </div>}
           {(message || error) && <div role={error ? 'alert' : 'status'} className={`mx-5 mb-5 rounded-xl p-3 text-sm sm:mx-7 ${error ? 'bg-[#FFF4F2] text-[#A04444]' : 'bg-[#F1F8F5] text-[#287451]'}`}>{error || message}</div>}

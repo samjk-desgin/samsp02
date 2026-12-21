@@ -81,10 +81,12 @@ export function Header({
   }, []);
 
   const handleSignOut = async () => {
+    const confirmed = window.confirm(language === 'ar' ? 'هل تريدين تسجيل الخروج من SOCIVA؟' : 'Are you sure you want to sign out of SOCIVA?');
+    if (!confirmed) return;
     const client = await initializeSupabase();
     if (!client) return;
-    await client.auth.signOut();
-    setAccountMenuOpen(false);
+    const { error } = await client.auth.signOut();
+    if (!error) setAccountMenuOpen(false);
   };
 
   const roleLabel = profileRole === 'employee'

@@ -13,6 +13,7 @@ import { AccountPage } from './pages/AccountPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
 import { AccountAuthPanel } from './components/account/AccountAuthPanel';
+import { AccountManagementPanel } from './components/account/AccountManagementPanel';
 import { AuthenticationGate } from './components/account/AuthenticationGate';
 import { MembershipType, PageId } from './types/socialSecurity';
 
@@ -189,6 +190,7 @@ function AppShell() {
         {currentPage === 'account' && (
           <>
           <AccountAuthPanel />
+          <AccountManagementPanel />
           <AccountPage
             onNavigate={handleNavigate}
             onOpenCalculatorWith={handleOpenCalculatorWith}

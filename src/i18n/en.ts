@@ -6,14 +6,12 @@ import {
 
 export const enDictionary: TranslationDictionary = {
   meta: {
-    parentBrandName: 'KAVIQ',
+    parentBrandName: '',
     parentTagline: "Built for What's Next.",
     parentDescriptor: 'Technology · Intelligence · Innovation',
     brandName: 'SOCIVA',
     productDescriptor: 'Jordan Social Security Services',
     productTagline: 'Your Social Security, Simplified.',
-    productEndorsement: 'by KAVIQ',
-    kaviqIdentityLink: 'Brand Identity',
     currencyCode: 'JOD',
     currencyName: 'Jordanian Dinar',
     switchToLanguageLabel: 'العربية',
@@ -638,6 +636,6 @@ export const enDictionary: TranslationDictionary = {
     officialPortalLink: 'Social Security Corporation Official Portal (ssc.gov.jo)',
     disclaimerNote:
       'Independent helper for individuals — not an official Social Security Corporation (SSC) system.',
-    copyright: '© 2026 SOCIVA · by KAVIQ.',
+    copyright: '© 2026 SOCIVA.',
   },
 };

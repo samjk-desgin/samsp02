@@ -8,7 +8,6 @@ import { PageId } from '../../types/socialSecurity';
 interface HeaderProps {
   currentPage: PageId;
   onNavigate: (page: PageId) => void;
-  onOpenKaviqBrand?: () => void;
 }
 
 const NAV_ITEMS: PageId[] = [
@@ -24,7 +23,6 @@ const NAV_ITEMS: PageId[] = [
 export function Header({
   currentPage,
   onNavigate,
-  onOpenKaviqBrand,
 }: HeaderProps) {
   const { t, dir, toggleLanguage, language } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -113,19 +111,10 @@ export function Header({
     setMobileMenuOpen(false);
   };
 
-  const handleOpenKaviq = () => {
-    setMobileMenuOpen(false);
-    if (onOpenKaviqBrand) {
-      onOpenKaviqBrand();
-    } else {
-      window.location.hash = 'kaviq';
-    }
-  };
-
   return (
     <header className="sticky top-0 z-40 border-b border-[#DCE4EC] bg-white/95 shadow-[0_4px_24px_rgba(16,36,58,0.045)] backdrop-blur-xl">
       <div className="mx-auto flex h-[76px] max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:gap-8 lg:px-8">
-        {/* Zone 1: Primary Product Identity (SOCIVA) with subtle KAVIQ endorsement */}
+        {/* Primary product identity */}
         <button
           type="button"
           onClick={() => handleSelectPage('home')}
@@ -144,9 +133,6 @@ export function Header({
             <span className="flex items-baseline gap-1.5">
               <span className="text-lg font-extrabold tracking-[0.04em] text-[#10243A] whitespace-nowrap">
                 {t.meta.brandName}
-              </span>
-              <span className="hidden text-[11px] font-medium text-[#168BC5] whitespace-nowrap sm:inline">
-                · {t.meta.productEndorsement}
               </span>
             </span>
             <span className="max-w-[175px] truncate text-[11px] text-[#4B6073] sm:max-w-[230px] lg:max-w-[210px] xl:max-w-none">
@@ -282,9 +268,6 @@ export function Header({
           <div className="mb-3 border-b border-[#EEF2F6] pb-3 text-xs">
             <p className="font-semibold text-[#10243A]">
               {t.meta.brandName}{' '}
-              <span className="font-normal text-[#168BC5]">
-                · {t.meta.productEndorsement}
-              </span>
             </p>
             <p className="mt-0.5 text-[11px] text-[#4B6073]">
               {t.meta.productDescriptor} · {t.meta.productTagline}
@@ -317,21 +300,6 @@ export function Header({
               );
             })}
 
-            {onOpenKaviqBrand && (
-              <div className="mt-2 border-t border-[#EEF2F6] pt-2">
-                <a
-                  href="#kaviq"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleOpenKaviq();
-                  }}
-                  className="flex min-h-[40px] w-full items-center justify-between rounded-md px-3 py-2 text-xs font-medium text-[#4B6073] transition-colors hover:bg-[#F4F7FA] hover:text-[#10243A]"
-                >
-                  <span>KAVIQ — {t.meta.kaviqIdentityLink}</span>
-                  <DirectionalArrow className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                </a>
-              </div>
-            )}
           </div>
         </nav>
       )}

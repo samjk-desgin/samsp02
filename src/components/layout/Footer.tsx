@@ -4,7 +4,6 @@ import { PageId } from '../../types/socialSecurity';
 
 interface FooterProps {
   onNavigate: (page: PageId) => void;
-  onOpenKaviqBrand?: () => void;
 }
 
 const FOOTER_PAGES: PageId[] = [
@@ -17,7 +16,7 @@ const FOOTER_PAGES: PageId[] = [
   'contact',
 ];
 
-export function Footer({ onNavigate, onOpenKaviqBrand }: FooterProps) {
+export function Footer({ onNavigate }: FooterProps) {
   const { t } = useLanguage();
 
   return (
@@ -28,9 +27,6 @@ export function Footer({ onNavigate, onOpenKaviqBrand }: FooterProps) {
             <div className="flex flex-wrap items-baseline gap-2">
               <span className="text-xl font-bold tracking-tight text-white">
                 {t.meta.brandName}
-              </span>
-              <span className="text-xs font-medium text-[#8CCDF5]">
-                · {t.meta.productEndorsement}
               </span>
             </div>
             <p className="text-xs font-medium text-[#CBD6E2]">
@@ -80,20 +76,6 @@ export function Footer({ onNavigate, onOpenKaviqBrand }: FooterProps) {
                 <span>{t.footer.officialPortalLink}</span>
                 <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               </a>
-              {onOpenKaviqBrand && (
-                <div className="pt-1">
-                  <a
-                    href="#kaviq"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onOpenKaviqBrand();
-                    }}
-                    className="inline-flex items-center gap-2 text-xs font-medium text-[#8CCDF5] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8CCDF5]"
-                  >
-                    <span>KAVIQ — Brand Identity &amp; Guidelines</span>
-                  </a>
-                </div>
-              )}
               <p className="text-xs leading-relaxed text-[#9BB0C4]">
                 {t.common.privacyShortNotice}
               </p>

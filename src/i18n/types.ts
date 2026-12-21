@@ -26,8 +26,6 @@ export interface TranslationDictionary {
     brandName: string;
     productDescriptor: string;
     productTagline: string;
-    productEndorsement: string;
-    kaviqIdentityLink: string;
     currencyCode: string;
     currencyName: string;
     switchToLanguageLabel: string;

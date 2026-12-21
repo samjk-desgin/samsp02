@@ -7,7 +7,6 @@ import { CalculatorPage } from './pages/CalculatorPage';
 import { EligibilityPage } from './pages/EligibilityPage';
 import { GuidePage } from './pages/GuidePage';
 import { HomePage } from './pages/HomePage';
-import { KaviqBrandPage } from './pages/KaviqBrandPage';
 import { PlannerPage } from './pages/PlannerPage';
 import { AccountPage } from './pages/AccountPage';
 import { ContactPage } from './pages/ContactPage';
@@ -64,12 +63,6 @@ function isPasswordRecoveryRedirect(): boolean {
     || searchParams.get('type') === 'recovery';
 }
 
-function isKaviqBrandRoute(): boolean {
-  const hash = getNormalizedHash();
-  const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
-  return hash === 'kaviq' || path === '/kaviq';
-}
-
 function getInitialPage(): PageId {
   if (isPasswordRecoveryRedirect() || hasPendingGoogleAuth()) return 'account';
   const hash = getNormalizedHash() as PageId;
@@ -79,7 +72,6 @@ function getInitialPage(): PageId {
 function AppShell() {
   const { t } = useLanguage();
   const [currentPage, setCurrentPage] = useState<PageId>(getInitialPage);
-  const [showKaviqBrand, setShowKaviqBrand] = useState<boolean>(isKaviqBrandRoute);
   const [calcPresetMembership, setCalcPresetMembership] = useState<MembershipType>(
     MembershipType.MANDATORY_EMPLOYEE
   );
@@ -87,11 +79,6 @@ function AppShell() {
 
   useEffect(() => {
     const syncRoute = () => {
-      if (isKaviqBrandRoute()) {
-        setShowKaviqBrand(true);
-        return;
-      }
-      setShowKaviqBrand(false);
       if (isPasswordRecoveryRedirect() || hasPendingGoogleAuth()) {
         setCurrentPage('account');
         return;
@@ -110,7 +97,6 @@ function AppShell() {
   }, []);
 
   const handleNavigate = (page: PageId) => {
-    setShowKaviqBrand(false);
     setCurrentPage(page);
     if (window.location.pathname !== '/') {
       window.history.replaceState(null, '', `/#${page}`);
@@ -129,20 +115,6 @@ function AppShell() {
     handleNavigate('calculator');
   };
 
-  const handleOpenKaviqBrand = () => {
-    setShowKaviqBrand(true);
-    if (window.location.hash !== '#kaviq') {
-      window.location.hash = 'kaviq';
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  if (showKaviqBrand) {
-    return (
-      <KaviqBrandPage onBackToSociva={() => handleNavigate('home')} />
-    );
-  }
-
   return (
     <div className="flex min-h-screen flex-col bg-[#F4F7FA] text-[#172B3A]">
       <a
@@ -155,7 +127,6 @@ function AppShell() {
       <Header
         currentPage={currentPage}
         onNavigate={handleNavigate}
-        onOpenKaviqBrand={handleOpenKaviqBrand}
       />
 
       <main
@@ -198,10 +169,7 @@ function AppShell() {
         {currentPage === 'account-settings' && <AccountManagementPanel initialTab="settings" standalone onNavigate={handleNavigate} />}
       </main>
 
-      <Footer
-        onNavigate={handleNavigate}
-        onOpenKaviqBrand={handleOpenKaviqBrand}
-      />
+      <Footer onNavigate={handleNavigate} />
     </div>
   );
 }

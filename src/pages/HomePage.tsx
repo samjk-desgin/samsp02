@@ -58,7 +58,7 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
     <div className="space-y-10 sm:space-y-14">
       {/* Focused Hero: Intro + Interactive Quick Calculator Preview */}
       <section className="relative grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-        <div className="relative isolate flex min-h-[390px] flex-col justify-between overflow-hidden rounded-[28px] bg-gradient-to-br from-[#10243A] via-[#123B57] to-[#176B87] p-7 text-white shadow-[0_24px_60px_rgba(16,36,58,0.18)] sm:p-10 lg:col-span-7 lg:p-12">
+        <div className="relative isolate flex min-h-[430px] flex-col justify-between overflow-hidden rounded-[28px] bg-[#10243A] bg-cover bg-center p-7 text-white shadow-[0_24px_60px_rgba(16,36,58,0.22)] sm:p-10 lg:col-span-7 lg:p-12" style={{ backgroundImage: "linear-gradient(105deg, rgba(8, 25, 42, 0.94) 0%, rgba(8, 25, 42, 0.82) 48%, rgba(8, 25, 42, 0.48) 100%), url(https://images.unsplash.com/photo-1792680015988-8ffef719ae5a?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=85&w=1800)" }}>
           <div className="relative z-10 space-y-6">
             <p className="text-xs font-bold tracking-[0.12em] text-[#9DDAF5]">
               {t.meta.brandName} · {t.home.kicker} — {t.meta.productTagline}

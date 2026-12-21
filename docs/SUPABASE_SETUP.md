@@ -26,6 +26,17 @@ The profile schema stores a display name and one of three service roles: employe
 
 Do not store National IDs, government credentials, authentication secrets, or official SSC account data. Never put a service-role key in frontend code.
 
+## Account security and profile photos
+
+The account settings include these provider-backed features:
+
+- **Profile photo:** the app uploads JPG, PNG, or WebP images up to 3 MiB to a private `sociva-avatars` Storage bucket. Objects are stored under the authenticated user's ID and served with short-lived signed URLs. Run `supabase/avatar_storage_setup.sql` once in the Supabase SQL Editor to create the private bucket and owner-only Storage policies. The script is additive and does not touch profiles or existing user data.
+- **Two-factor authentication:** users can enroll a TOTP authenticator from Account Settings. The app verifies the six-digit code and then requires an AAL2 challenge on later sign-ins when a verified factor is present. Users should keep access to their authenticator app before disabling or replacing a factor.
+- **Other sessions:** the account page offers Supabase Auth's `signOut({ scope: 'others' })` action, which signs out other sessions while keeping the current device signed in.
+- **Last sign-in:** the account page displays the timestamp supplied by Supabase Auth.
+
+The photo bucket and its policies must be created before photo uploads work. TOTP and other-session actions require a configured, reachable Supabase Auth project. These UI/code paths are not proof of live provider configuration; test them with a dedicated test account before launch. Never put service-role keys in the browser.
+
 ## Verification status
 
 GitHub Actions validates automated tests, TypeScript, and the production build. This does not prove that OAuth redirects, email recovery, live Supabase persistence, or cross-user isolation work in a deployed browser. Those require real signed-in end-to-end tests. Password recovery configuration and final legal verification remain separate outstanding tasks.

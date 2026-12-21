@@ -7,7 +7,9 @@ export type PageId =
   | 'planner'
   | 'guide'
   | 'about'
-  | 'account';
+  | 'account'
+  | 'contact'
+  | 'admin';
 
 export type UserRole = 'employee' | 'retiree' | 'voluntary_subscriber';
 

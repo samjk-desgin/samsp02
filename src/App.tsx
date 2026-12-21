@@ -13,6 +13,7 @@ import { AccountPage } from './pages/AccountPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
 import { AccountAuthPanel } from './components/account/AccountAuthPanel';
+import { AuthenticationGate } from './components/account/AuthenticationGate';
 import { MembershipType, PageId } from './types/socialSecurity';
 
 const VALID_PAGES: PageId[] = [
@@ -207,7 +208,9 @@ function AppShell() {
 export default function App() {
   return (
     <LanguageProvider>
-      <AppShell />
+      <AuthenticationGate>
+        <AppShell />
+      </AuthenticationGate>
     </LanguageProvider>
   );
 }

@@ -1,5 +1,7 @@
-import { ArrowLeft, ArrowRight, Globe, Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, ArrowRight, ChevronDown, Globe, LogOut, Menu, Settings, UserRound, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { initializeSupabase } from '../../lib/supabase';
 import { useLanguage } from '../../context/LanguageContext';
 import { PageId } from '../../types/socialSecurity';
 
@@ -26,6 +28,72 @@ export function Header({
 }: HeaderProps) {
   const { t, dir, toggleLanguage, language } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
+  const [profileName, setProfileName] = useState('');
+  const [profileRole, setProfileRole] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+
+    initializeSupabase().then(async (client) => {
+      if (!active || !client) return;
+      const { data: listener } = client.auth.onAuthStateChange((_event, nextSession) => {
+        if (!active) return;
+        setSession(nextSession);
+        const metadata = nextSession?.user.user_metadata ?? {};
+        setProfileName(String(metadata.display_name || metadata.full_name || metadata.name || nextSession?.user.email?.split('@')[0] || ''));
+        setAvatarUrl(String(metadata.avatar_url || metadata.picture || ''));
+        setProfileRole(String(metadata.user_role || ''));
+      });
+      unsubscribe = () => listener.subscription.unsubscribe();
+
+      const { data } = await client.auth.getSession();
+      if (!active) return;
+      setSession(data.session);
+      const user = data.session?.user;
+      if (user) {
+        const metadata = user.user_metadata ?? {};
+        setProfileName(String(metadata.display_name || metadata.full_name || metadata.name || user.email?.split('@')[0] || ''));
+        setAvatarUrl(String(metadata.avatar_url || metadata.picture || ''));
+        setProfileRole(String(metadata.user_role || ''));
+        const { data: profile } = await client.from('profiles')
+          .select('display_name, user_role')
+          .eq('id', user.id)
+          .maybeSingle();
+        if (active && profile) {
+          if (profile.display_name) setProfileName(profile.display_name);
+          if (profile.user_role) setProfileRole(profile.user_role);
+        }
+      } else {
+        setProfileName('');
+        setAvatarUrl('');
+        setProfileRole('');
+      }
+    });
+
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }, []);
+
+  const handleSignOut = async () => {
+    const client = await initializeSupabase();
+    if (!client) return;
+    await client.auth.signOut();
+    setAccountMenuOpen(false);
+  };
+
+  const roleLabel = profileRole === 'employee'
+    ? (language === 'ar' ? 'موظف' : 'Employee')
+    : profileRole === 'voluntary_subscriber'
+      ? (language === 'ar' ? 'مشترك اختيارياً' : 'Voluntary subscriber')
+      : profileRole === 'retiree'
+        ? (language === 'ar' ? 'متقاعد' : 'Retiree')
+        : (language === 'ar' ? 'حساب شخصي' : 'Personal account');
   const DirectionalArrow = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
   const handleSelectPage = (page: PageId) => {
@@ -121,6 +189,58 @@ export function Header({
             <Globe className="h-4 w-4 text-[#176B87]" aria-hidden="true" />
             <span>{t.meta.switchToLanguageLabel}</span>
           </button>
+
+          {session?.user && (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setAccountMenuOpen((open) => !open)}
+                aria-expanded={accountMenuOpen}
+                aria-label={language === 'ar' ? 'قائمة الحساب' : 'Account menu'}
+                className="flex min-h-[44px] max-w-[210px] cursor-pointer items-center gap-2 rounded-full border border-[#DCE4EC] bg-white py-1 ps-1 pe-2.5 text-start shadow-sm transition hover:border-[#8CCDF5] hover:bg-[#F8FBFD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+              >
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt="" referrerPolicy="no-referrer" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+                ) : (
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DDF1FA] text-sm font-bold text-[#145477]">
+                    {(profileName || session.user.email || 'U').trim().charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <span className="hidden min-w-0 flex-col sm:flex">
+                  <span className="max-w-[112px] truncate text-xs font-bold text-[#10243A]">{profileName || session.user.email}</span>
+                  <span className="text-[10px] text-[#718296]">{roleLabel}</span>
+                </span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-[#718296]" aria-hidden="true" />
+              </button>
+
+              {accountMenuOpen && (
+                <div className="absolute end-0 top-[calc(100%+10px)] z-50 w-64 overflow-hidden rounded-2xl border border-[#DCE4EC] bg-white p-2 shadow-[0_18px_48px_rgba(16,36,58,0.16)]">
+                  <div className="flex items-center gap-3 border-b border-[#EEF2F6] px-3 py-3">
+                    {avatarUrl ? (
+                      <img src={avatarUrl} alt="" referrerPolicy="no-referrer" className="h-11 w-11 rounded-full object-cover" />
+                    ) : (
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#DDF1FA] font-bold text-[#145477]">
+                        {(profileName || session.user.email || 'U').trim().charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-bold text-[#10243A]">{profileName || session.user.email}</span>
+                      <span className="block truncate text-xs text-[#718296]">{session.user.email}</span>
+                    </span>
+                  </div>
+                  <button type="button" onClick={() => { handleSelectPage('account'); setAccountMenuOpen(false); }} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#40566A] hover:bg-[#F4F7FA]">
+                    <UserRound className="h-4 w-4" />{language === 'ar' ? 'الملف الشخصي' : 'My profile'}
+                  </button>
+                  <button type="button" onClick={() => { handleSelectPage('account'); setAccountMenuOpen(false); }} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#40566A] hover:bg-[#F4F7FA]">
+                    <Settings className="h-4 w-4" />{language === 'ar' ? 'إعدادات الحساب' : 'Account settings'}
+                  </button>
+                  <button type="button" onClick={handleSignOut} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#B42318] hover:bg-[#FFF4F2]">
+                    <LogOut className="h-4 w-4" />{language === 'ar' ? 'تسجيل الخروج' : 'Sign out'}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           <button
             type="button"

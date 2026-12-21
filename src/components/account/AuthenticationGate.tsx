@@ -8,6 +8,7 @@ interface AuthenticationGateProps { children: ReactNode; }
 interface AuthenticationGateContextValue {
   session: Session | null;
   ready: boolean;
+  authDialogOpen: boolean;
   requestAuthentication: () => void;
   closeAuthentication: () => void;
 }
@@ -33,7 +34,10 @@ export function AuthenticationGate({ children }: AuthenticationGateProps) {
   const [mfaError, setMfaError] = useState('');
 
   const requestAuthentication = useCallback(() => setAuthDialogOpen(true), []);
-  const closeAuthentication = useCallback(() => setAuthDialogOpen(false), []);
+  const closeAuthentication = useCallback(() => {
+    setAuthDialogOpen(false);
+    try { window.localStorage.removeItem('sociva_auth_return_to'); } catch { /* Storage may be unavailable. */ }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -107,8 +111,8 @@ export function AuthenticationGate({ children }: AuthenticationGateProps) {
   };
 
   const contextValue = useMemo(() => ({
-    session, ready, requestAuthentication, closeAuthentication,
-  }), [session, ready, requestAuthentication, closeAuthentication]);
+    session, ready, authDialogOpen, requestAuthentication, closeAuthentication,
+  }), [session, ready, authDialogOpen, requestAuthentication, closeAuthentication]);
 
   if (!ready) {
     return <main className="flex min-h-screen items-center justify-center bg-[#F4F7FA] px-4"><p className="text-sm font-medium text-[#496477]">{isAr ? 'جارٍ تجهيز SOCIVA...' : 'Preparing SOCIVA...'}</p></main>;

@@ -8,6 +8,8 @@ export type PageId =
   | 'guide'
   | 'about'
   | 'account'
+  | 'profile'
+  | 'account-settings'
   | 'contact'
   | 'admin';
 

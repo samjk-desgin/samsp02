@@ -27,6 +27,8 @@ export const enDictionary: TranslationDictionary = {
     guide: 'Guide',
     about: 'About Us',
     account: 'My Account',
+    profile: 'My Profile',
+    'account-settings': 'Account Settings',
     contact: 'Contact Us',
     admin: 'Admin Dashboard',
   },

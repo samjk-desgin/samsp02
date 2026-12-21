@@ -15,6 +15,7 @@ const FOOTER_PAGES: PageId[] = [
   'guide',
   'about',
   'contact',
+  'admin',
 ];
 
 export function Footer({ onNavigate, onOpenKaviqBrand }: FooterProps) {

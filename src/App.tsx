@@ -50,7 +50,7 @@ function getInitialPage(): PageId {
 
 function AppShell() {
   const { t } = useLanguage();
-  const { session, ready: authReady, requestAuthentication, closeAuthentication } = useAuthenticationGate();
+  const { session, ready: authReady, authDialogOpen, requestAuthentication, closeAuthentication } = useAuthenticationGate();
   const [currentPage, setCurrentPage] = useState<PageId>('home');
   const [pendingPage, setPendingPage] = useState<PageId | null>(null);
   const [calcPresetMembership, setCalcPresetMembership] = useState<MembershipType>(MembershipType.MANDATORY_EMPLOYEE);
@@ -96,6 +96,13 @@ function AppShell() {
   // Run once when the auth session is first resolved; subsequent sign-ins are handled below.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authReady]);
+
+  useEffect(() => {
+    if (!authDialogOpen && !session && pendingPage) {
+      setPendingPage(null);
+      try { window.localStorage.removeItem(AUTH_RETURN_PAGE_KEY); } catch { /* Ignore unavailable storage. */ }
+    }
+  }, [authDialogOpen, session, pendingPage]);
 
   useEffect(() => {
     if (!session || !pendingPage) return;

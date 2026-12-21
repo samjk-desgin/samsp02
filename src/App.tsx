@@ -194,8 +194,8 @@ function AppShell() {
             onOpenCalculatorWith={handleOpenCalculatorWith}
           />
         )}
-        {currentPage === 'profile' && <AccountManagementPanel initialTab="profile" standalone />}
-        {currentPage === 'account-settings' && <AccountManagementPanel initialTab="settings" standalone />}
+        {currentPage === 'profile' && <AccountManagementPanel initialTab="profile" standalone onNavigate={handleNavigate} />}
+        {currentPage === 'account-settings' && <AccountManagementPanel initialTab="settings" standalone onNavigate={handleNavigate} />}
       </main>
 
       <Footer

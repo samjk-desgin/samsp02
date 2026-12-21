@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { BadgeCheck, Camera, CircleUserRound, KeyRound, Mail, ShieldCheck, UserRound, Save, LoaderCircle } from 'lucide-react';
+import { BadgeCheck, KeyRound, Mail, ShieldCheck, UserRound, Save } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { initializeSupabase } from '../lib/supabase';
 import { useLanguage } from '../context/LanguageContext';

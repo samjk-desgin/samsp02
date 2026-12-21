@@ -13,6 +13,12 @@ export function AuthenticationGate({ children }: AuthenticationGateProps) {
   const isAr = language === 'ar';
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [factorId, setFactorId] = useState('');
+  const [challengeId, setChallengeId] = useState('');
+  const [code, setCode] = useState('');
+  const [mfaBusy, setMfaBusy] = useState(false);
+  const [mfaError, setMfaError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -26,10 +32,12 @@ export function AuthenticationGate({ children }: AuthenticationGateProps) {
       }
 
       const { data: listener } = client.auth.onAuthStateChange((_event, nextSession) => {
-        if (active) {
-          setSession(nextSession);
-          setReady(true);
-        }
+        if (!active) return;
+        setSession(nextSession);
+        setMfaRequired(false);
+        setFactorId('');
+        setChallengeId('');
+        setReady(true);
       });
       unsubscribe = () => listener.subscription.unsubscribe();
 
@@ -44,6 +52,68 @@ export function AuthenticationGate({ children }: AuthenticationGateProps) {
       unsubscribe?.();
     };
   }, []);
+
+  useEffect(() => {
+    if (!ready || !session) return;
+    let active = true;
+    const prepareMfaChallenge = async () => {
+      const client = await initializeSupabase();
+      if (!client) return;
+      const { data: assurance, error: assuranceError } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (!active) return;
+      if (assuranceError) {
+        setMfaError(assuranceError.message);
+        return;
+      }
+      if (assurance.nextLevel !== 'aal2' || assurance.currentLevel === 'aal2') {
+        setMfaRequired(false);
+        return;
+      }
+      const { data: factors, error: factorsError } = await client.auth.mfa.listFactors();
+      if (!active) return;
+      if (factorsError) {
+        setMfaError(factorsError.message);
+        return;
+      }
+      const verifiedFactor = (factors?.totp ?? []).find((factor) => factor.status === 'verified');
+      if (!verifiedFactor) return;
+      const { data: challenge, error: challengeError } = await client.auth.mfa.challenge({ factorId: verifiedFactor.id });
+      if (!active) return;
+      if (challengeError) {
+        setMfaError(challengeError.message);
+        setMfaRequired(true);
+        return;
+      }
+      setFactorId(verifiedFactor.id);
+      setChallengeId(challenge.id);
+      setMfaRequired(true);
+    };
+    void prepareMfaChallenge();
+    return () => { active = false; };
+  }, [ready, session?.user.id]);
+
+  const verifyMfa = async () => {
+    if (!/^\\d{6}$/.test(code)) {
+      setMfaError(isAr ? 'أدخلي رمزاً صحيحاً من 6 أرقام.' : 'Enter a valid 6-digit code.');
+      return;
+    }
+    setMfaBusy(true);
+    setMfaError('');
+    try {
+      const client = await initializeSupabase();
+      if (!client) throw new Error(isAr ? 'تعذّر الاتصال بالحساب.' : 'Could not connect to your account.');
+      const { error } = await client.auth.mfa.verify({ factorId, challengeId, code });
+      if (error) throw error;
+      const { data: assurance } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assurance?.currentLevel !== 'aal2') throw new Error(isAr ? 'لم يكتمل التحقق. حاولي مرة أخرى.' : 'Verification was not completed. Try again.');
+      setMfaRequired(false);
+      setCode('');
+    } catch (cause) {
+      setMfaError(cause instanceof Error ? cause.message : (isAr ? 'تعذّر التحقق من الرمز.' : 'Could not verify the code.'));
+    } finally {
+      setMfaBusy(false);
+    }
+  };
 
   if (!ready) {
     return (
@@ -61,6 +131,23 @@ export function AuthenticationGate({ children }: AuthenticationGateProps) {
         <div className="w-full max-w-2xl">
           <AccountAuthPanel />
         </div>
+      </main>
+    );
+  }
+
+  if (mfaRequired) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#F4F7FA] px-4 py-10">
+        <section className="w-full max-w-md rounded-2xl border border-[#DCE4EC] bg-white p-6 shadow-sm">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF4F8] text-[#168BC5]">2FA</div>
+          <h1 className="text-xl font-bold text-[#10243A]">{isAr ? 'تحقّقي من هويتك' : 'Verify it’s you'}</h1>
+          <p className="mt-2 text-sm leading-6 text-[#607286]">{isAr ? 'أدخلي الرمز المكوّن من 6 أرقام من تطبيق المصادقة للمتابعة إلى SOCIVA.' : 'Enter the 6-digit code from your authenticator app to continue to SOCIVA.'}</p>
+          <label className="mt-5 block text-sm font-semibold text-[#40566A]">{isAr ? 'رمز المصادقة' : 'Authenticator code'}
+            <input className="mt-1 w-full rounded-xl border border-[#CBD6E2] bg-white px-3 py-3 text-center text-lg tracking-[0.35em] text-[#172B3A] outline-none focus:border-[#168BC5] focus:ring-2 focus:ring-[#168BC5]/15" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\\D/g, '').slice(0, 6))} />
+          </label>
+          {mfaError && <p role="alert" className="mt-3 rounded-lg bg-[#FFF4F2] p-3 text-xs text-[#A04444]">{mfaError}</p>}
+          <button type="button" disabled={mfaBusy || code.length !== 6} onClick={() => void verifyMfa()} className="mt-4 w-full rounded-xl bg-[#10243A] px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{mfaBusy ? (isAr ? 'جارٍ التحقق...' : 'Verifying...') : (isAr ? 'تأكيد الرمز' : 'Verify code')}</button>
+        </section>
       </main>
     );
   }

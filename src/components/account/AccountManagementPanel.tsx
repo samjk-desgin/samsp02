@@ -9,7 +9,7 @@ type Tab = 'profile' | 'settings';
 const validRole = (value: unknown): value is UserRole =>
   value === 'employee' || value === 'retiree' || value === 'voluntary_subscriber';
 
-export function AccountManagementPanel({ initialTab = 'profile' }: { initialTab?: Tab }) {
+export function AccountManagementPanel({ initialTab = 'profile', standalone = false }: { initialTab?: Tab; standalone?: boolean }) {
   const { language } = useLanguage();
   const isAr = language === 'ar';
   const [tab, setTab] = useState<Tab>(initialTab);
@@ -139,10 +139,12 @@ export function AccountManagementPanel({ initialTab = 'profile' }: { initialTab?
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F8F5] px-3 py-1.5 text-[11px] font-semibold text-[#287451]"><ShieldCheck className="h-4 w-4" />{isAr ? 'حساب آمن' : 'Account protected'}</span>
           </div>
-          <div className="flex gap-2 border-b border-[#E8EEF3] px-5 pt-3 sm:px-7" role="tablist">
-            <button type="button" role="tab" aria-selected={tab === 'profile'} onClick={() => { setTab('profile'); setMessage(''); setError(''); }} className={`rounded-t-xl px-4 py-3 text-sm font-semibold ${tab === 'profile' ? 'border-b-2 border-[#168BC5] text-[#10243A]' : 'text-[#718296] hover:text-[#10243A]'}`}><UserRound className="me-2 inline h-4 w-4" />{isAr ? 'الملف الشخصي' : 'Profile'}</button>
-            <button type="button" role="tab" aria-selected={tab === 'settings'} onClick={() => { setTab('settings'); setMessage(''); setError(''); }} className={`rounded-t-xl px-4 py-3 text-sm font-semibold ${tab === 'settings' ? 'border-b-2 border-[#168BC5] text-[#10243A]' : 'text-[#718296] hover:text-[#10243A]'}`}><KeyRound className="me-2 inline h-4 w-4" />{isAr ? 'إعدادات الحساب' : 'Account settings'}</button>
-          </div>
+          {!standalone && (
+            <div className="flex gap-2 border-b border-[#E8EEF3] px-5 pt-3 sm:px-7" role="tablist">
+              <button type="button" role="tab" aria-selected={tab === 'profile'} onClick={() => { setTab('profile'); setMessage(''); setError(''); }} className={`rounded-t-xl px-4 py-3 text-sm font-semibold ${tab === 'profile' ? 'border-b-2 border-[#168BC5] text-[#10243A]' : 'text-[#718296] hover:text-[#10243A]'}`}><UserRound className="me-2 inline h-4 w-4" />{isAr ? 'الملف الشخصي' : 'Profile'}</button>
+              <button type="button" role="tab" aria-selected={tab === 'settings'} onClick={() => { setTab('settings'); setMessage(''); setError(''); }} className={`rounded-t-xl px-4 py-3 text-sm font-semibold ${tab === 'settings' ? 'border-b-2 border-[#168BC5] text-[#10243A]' : 'text-[#718296] hover:text-[#10243A]'}`}><KeyRound className="me-2 inline h-4 w-4" />{isAr ? 'إعدادات الحساب' : 'Account settings'}</button>
+            </div>
+            )}
           {tab === 'profile' ? <form onSubmit={saveProfile} className="grid gap-4 px-5 py-5 sm:grid-cols-2 sm:px-7">
             <label className="text-sm font-semibold text-[#40566A] sm:col-span-2">{isAr ? 'الاسم الظاهر' : 'Display name'}<input className={fieldClass} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required minLength={2} maxLength={80} /></label>
             <div className="text-sm font-semibold text-[#40566A]">{isAr ? 'البريد الإلكتروني' : 'Email address'}<div className={`${fieldClass} flex items-center gap-2 bg-[#F7FAFC] font-normal`}><Mail className="h-4 w-4 text-[#718296]" />{user.email}</div></div>

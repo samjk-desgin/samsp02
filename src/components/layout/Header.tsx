@@ -8,7 +8,6 @@ import { PageId } from '../../types/socialSecurity';
 interface HeaderProps {
   currentPage: PageId;
   onNavigate: (page: PageId) => void;
-  onNavigateAccountTab?: (tab: 'profile' | 'settings') => void;
   onOpenKaviqBrand?: () => void;
 }
 
@@ -25,7 +24,6 @@ const NAV_ITEMS: PageId[] = [
 export function Header({
   currentPage,
   onNavigate,
-  onNavigateAccountTab,
   onOpenKaviqBrand,
 }: HeaderProps) {
   const { t, dir, toggleLanguage, language } = useLanguage();
@@ -230,10 +228,13 @@ export function Header({
                       <span className="block truncate text-xs text-[#718296]">{session.user.email}</span>
                     </span>
                   </div>
-                  <button type="button" onClick={() => { onNavigateAccountTab ? onNavigateAccountTab('profile') : handleSelectPage('account'); setAccountMenuOpen(false); }} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#40566A] hover:bg-[#F4F7FA]">
-                    <UserRound className="h-4 w-4" />{language === 'ar' ? 'الملف الشخصي' : 'My profile'}
+                  <button type="button" onClick={() => { handleSelectPage('account'); setAccountMenuOpen(false); }} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#40566A] hover:bg-[#F4F7FA]">
+                    <UserRound className="h-4 w-4" />{language === 'ar' ? 'حسابي' : 'My account'}
                   </button>
-                  <button type="button" onClick={() => { onNavigateAccountTab ? onNavigateAccountTab('settings') : handleSelectPage('account'); setAccountMenuOpen(false); }} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#40566A] hover:bg-[#F4F7FA]">
+                  <button type="button" onClick={() => { handleSelectPage('profile'); setAccountMenuOpen(false); }} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#40566A] hover:bg-[#F4F7FA]">
+                    <Settings className="h-4 w-4" />{language === 'ar' ? 'الملف الشخصي' : 'My profile'}
+                  </button>
+                  <button type="button" onClick={() => { handleSelectPage('account-settings'); setAccountMenuOpen(false); }} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#40566A] hover:bg-[#F4F7FA]">
                     <Settings className="h-4 w-4" />{language === 'ar' ? 'إعدادات الحساب' : 'Account settings'}
                   </button>
                   <button type="button" onClick={handleSignOut} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#B42318] hover:bg-[#FFF4F2]">

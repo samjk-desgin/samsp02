@@ -6,7 +6,7 @@ import {
 
 export const enDictionary: TranslationDictionary = {
   meta: {
-    parentBrandName: 'KAVIQ',
+    parentBrandName: '',
     parentTagline: "Built for What's Next.",
     parentDescriptor: 'Technology · Intelligence · Innovation',
     brandName: 'SOCIVA',

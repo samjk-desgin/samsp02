@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { BadgeCheck, KeyRound, Mail, ShieldCheck, UserRound, Save } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
-import { initializeSupabase } from '../lib/supabase';
-import { useLanguage } from '../context/LanguageContext';
-import type { UserRole } from '../types/socialSecurity';
+import { initializeSupabase } from '../../lib/supabase';
+import { useLanguage } from '../../context/LanguageContext';
+import type { UserRole } from '../../types/socialSecurity';
 
 type Tab = 'profile' | 'settings';
 const validRole = (value: unknown): value is UserRole =>

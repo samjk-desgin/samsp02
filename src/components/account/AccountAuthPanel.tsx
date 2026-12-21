@@ -37,7 +37,7 @@ export function AccountAuthPanel() {
     const recoverySearchParams = new URLSearchParams(window.location.search);
     const oauthError = recoverySearchParams.get('error_description') || recoverySearchParams.get('error')
       || new URLSearchParams(window.location.hash.replace(/^#/, '')).get('error_description');
-    if (oauthError) setError(decodeURIComponent(oauthError.replace(/\\+/g, ' ')));
+    if (oauthError) setError(oauthError);
     const isRecoveryRedirect = (() => {
       try { return window.localStorage.getItem('sociva_password_recovery_pending') === '1'; }
       catch { return false; }

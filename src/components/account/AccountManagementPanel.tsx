@@ -1,15 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { BadgeCheck, KeyRound, Mail, ShieldCheck, UserRound, Save } from 'lucide-react';
+import { BadgeCheck, KeyRound, Mail, ShieldCheck, UserRound, Save, Camera, ShieldCheck as MfaIcon, LogOut } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { initializeSupabase } from '../../lib/supabase';
 import { useLanguage } from '../../context/LanguageContext';
-import type { UserRole } from '../../types/socialSecurity';
+import type { PageId, UserRole } from '../../types/socialSecurity';
 
 type Tab = 'profile' | 'settings';
 const validRole = (value: unknown): value is UserRole =>
   value === 'employee' || value === 'retiree' || value === 'voluntary_subscriber';
 
-export function AccountManagementPanel({ initialTab = 'profile', standalone = false }: { initialTab?: Tab; standalone?: boolean }) {
+export function AccountManagementPanel({ initialTab = 'profile', standalone = false, onNavigate }: { initialTab?: Tab; standalone?: boolean; onNavigate?: (page: PageId) => void }) {
   const { language } = useLanguage();
   const isAr = language === 'ar';
   const [tab, setTab] = useState<Tab>(initialTab);
@@ -24,6 +24,12 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [avatarPreview, setAvatarPreview] = useState('');
+  const [mfaFactors, setMfaFactors] = useState<Array<{ id: string; status: string; factor_type: string }>>([]);
+  const [mfaQrCode, setMfaQrCode] = useState('');
+  const [mfaFactorId, setMfaFactorId] = useState('');
+  const [mfaCode, setMfaCode] = useState('');
+  const [mfaBusy, setMfaBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -39,6 +45,15 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
         const metadata = currentUser.user_metadata ?? {};
         setName(String(metadata.display_name || metadata.full_name || metadata.name || ''));
         setEmail(currentUser.email ?? '');
+        const avatarPath = typeof metadata.avatar_path === 'string' ? metadata.avatar_path : '';
+        if (avatarPath) {
+          const { data: signedAvatar } = await client.storage.from('sociva-avatars').createSignedUrl(avatarPath, 3600);
+          if (active && signedAvatar?.signedUrl) setAvatarPreview(signedAvatar.signedUrl);
+        } else {
+          setAvatarPreview(String(metadata.avatar_url || metadata.picture || ''));
+        }
+        const { data: factors } = await client.auth.mfa.listFactors();
+        if (active && factors) setMfaFactors(factors.all ?? []);
         const { data: profile } = await client.from('profiles')
           .select('display_name, user_role')
           .eq('id', currentUser.id)
@@ -112,10 +127,98 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
     } finally { setBusy(false); }
   };
 
+  const uploadAvatar = async (file?: File) => {
+    if (!file || !user) return;
+    setMessage(''); setError('');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setError(isAr ? 'اختاري ملف صورة فقط.' : 'Choose an image file.'); return; }
+    if (file.size > 3 * 1024 * 1024) { setError(isAr ? 'حجم الصورة يجب ألا يتجاوز 3 ميغابايت.' : 'Image must be 3 MB or smaller.'); return; }
+    setBusy(true);
+    try {
+      const client = await initializeSupabase();
+      if (!client) throw new Error(isAr ? 'تعذّر الاتصال بالخدمة.' : 'Could not connect to storage.');
+      const extension = file.name.split('.').pop()?.replace(/[^a-zA-Z0-9]/g, '') || 'jpg';
+      const path = `${user.id}/avatar-${Date.now()}.${extension}`;
+      const { error: uploadError } = await client.storage.from('sociva-avatars').upload(path, file, { upsert: true, contentType: file.type });
+      if (uploadError) throw uploadError;
+      const { error: metadataError } = await client.auth.updateUser({ data: { avatar_path: path } });
+      if (metadataError) throw metadataError;
+      const { data: signed } = await client.storage.from('sociva-avatars').createSignedUrl(path, 3600);
+      if (signed?.signedUrl) setAvatarPreview(signed.signedUrl);
+      setMessage(isAr ? 'تم تحديث الصورة الشخصية.' : 'Profile photo updated.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : (isAr ? 'تعذّر رفع الصورة. تأكدي من إعداد مساحة الصور.' : 'Could not upload photo. Check the avatar storage setup.'));
+    } finally { setBusy(false); }
+  };
+
+  const startMfaEnrollment = async () => {
+    setMfaBusy(true); setMessage(''); setError('');
+    try {
+      const client = await initializeSupabase();
+      if (!client) throw new Error(isAr ? 'تعذّر الاتصال بالحساب.' : 'Could not connect to your account.');
+      const { data, error: enrollError } = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'SOCIVA authenticator' });
+      if (enrollError) throw enrollError;
+      setMfaFactorId(data.id);
+      setMfaQrCode(data.totp.qr_code);
+      setMessage(isAr ? 'امسحي رمز QR بتطبيق المصادقة، ثم أدخلي الرمز المكوّن من 6 أرقام.' : 'Scan the QR code with an authenticator app, then enter its 6-digit code.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : (isAr ? 'تعذّر إعداد التحقق بخطوتين.' : 'Could not start two-factor setup.'));
+    } finally { setMfaBusy(false); }
+  };
+
+  const verifyMfaEnrollment = async () => {
+    if (!mfaFactorId || !/^\\d{6}$/.test(mfaCode)) { setError(isAr ? 'أدخلي رمزاً صحيحاً من 6 أرقام.' : 'Enter a valid 6-digit code.'); return; }
+    setMfaBusy(true); setMessage(''); setError('');
+    try {
+      const client = await initializeSupabase();
+      if (!client) throw new Error(isAr ? 'تعذّر الاتصال بالحساب.' : 'Could not connect to your account.');
+      const { data: challenge, error: challengeError } = await client.auth.mfa.challenge({ factorId: mfaFactorId });
+      if (challengeError) throw challengeError;
+      const { error: verifyError } = await client.auth.mfa.verify({ factorId: mfaFactorId, challengeId: challenge.id, code: mfaCode });
+      if (verifyError) throw verifyError;
+      const { data: factors } = await client.auth.mfa.listFactors();
+      setMfaFactors(factors?.all ?? []);
+      setMfaQrCode(''); setMfaFactorId(''); setMfaCode('');
+      setMessage(isAr ? 'تم تفعيل التحقق بخطوتين.' : 'Two-factor authentication is enabled.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : (isAr ? 'الرمز غير صحيح أو انتهت صلاحيته.' : 'The code is invalid or expired.'));
+    } finally { setMfaBusy(false); }
+  };
+
+  const disableMfa = async () => {
+    if (!verifiedTotp || !window.confirm(isAr ? 'هل تريدين إيقاف التحقق بخطوتين؟' : 'Turn off two-factor authentication?')) return;
+    setMfaBusy(true); setMessage(''); setError('');
+    try {
+      const client = await initializeSupabase();
+      if (!client) throw new Error(isAr ? 'تعذّر الاتصال بالحساب.' : 'Could not connect to your account.');
+      const { error: unenrollError } = await client.auth.mfa.unenroll({ factorId: verifiedTotp.id });
+      if (unenrollError) throw unenrollError;
+      const { data: factors } = await client.auth.mfa.listFactors();
+      setMfaFactors(factors?.all ?? []);
+      setMessage(isAr ? 'تم إيقاف التحقق بخطوتين.' : 'Two-factor authentication is disabled.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : (isAr ? 'تعذّر إيقاف التحقق بخطوتين.' : 'Could not disable two-factor authentication.'));
+    } finally { setMfaBusy(false); }
+  };
+
+  const signOutOtherSessions = async () => {
+    if (!window.confirm(isAr ? 'سيتم تسجيل خروج حسابك من الأجهزة الأخرى فقط. متابعة؟' : 'Sign out this account from all other devices?')) return;
+    setBusy(true); setMessage(''); setError('');
+    try {
+      const client = await initializeSupabase();
+      if (!client) throw new Error(isAr ? 'تعذّر الاتصال بالحساب.' : 'Could not connect to your account.');
+      const { error: signOutError } = await client.auth.signOut({ scope: 'others' });
+      if (signOutError) throw signOutError;
+      setMessage(isAr ? 'تم تسجيل الخروج من الجلسات الأخرى.' : 'Other sessions have been signed out.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : (isAr ? 'تعذّر إنهاء الجلسات الأخرى.' : 'Could not sign out other sessions.'));
+    } finally { setBusy(false); }
+  };
+
   const roleLabel = role === 'employee' ? (isAr ? 'موظف' : 'Employee')
     : role === 'retiree' ? (isAr ? 'متقاعد' : 'Retiree')
     : (isAr ? 'مشترك اختيارياً' : 'Voluntary subscriber');
-  const avatar = user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
+  const avatar = avatarPreview || user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
+  const verifiedTotp = mfaFactors.find((factor) => factor.factor_type === 'totp' && factor.status === 'verified');
   const provider = String(user?.app_metadata?.provider || 'email');
   const fieldClass = 'mt-1 w-full rounded-xl border border-[#CBD6E2] bg-white px-3 py-2.5 text-sm text-[#172B3A] outline-none focus:border-[#168BC5] focus:ring-2 focus:ring-[#168BC5]/15';
 
@@ -132,6 +235,10 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
           <div className="flex flex-wrap items-center gap-4 border-b border-[#E8EEF3] px-5 py-5 sm:px-7">
             {avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" className="h-16 w-16 rounded-full border border-[#DCE4EC] object-cover" />
               : <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#DDF1FA] text-2xl font-bold text-[#145477]">{(name || user.email || 'U').trim().charAt(0).toUpperCase()}</span>}
+            <label className="cursor-pointer rounded-lg border border-[#C9DCE8] px-3 py-2 text-xs font-semibold text-[#176B87] hover:bg-[#F4FAFD]">
+              <Camera className="me-1 inline h-4 w-4" />{isAr ? 'تغيير الصورة' : 'Change photo'}
+              <input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={(event) => { void uploadAvatar(event.target.files?.[0]); event.currentTarget.value = ''; }} />
+            </label>
             <div className="min-w-0 flex-1">
               <p className="truncate text-lg font-bold text-[#10243A]">{name || (isAr ? 'مستخدم SOCIVA' : 'SOCIVA user')}</p>
               <p className="truncate text-sm text-[#718296]">{user.email}</p>
@@ -177,8 +284,28 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
                 <button disabled={busy} className="rounded-xl bg-[#10243A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#183B59] disabled:opacity-50">{isAr ? 'تحديث كلمة المرور' : 'Update password'}</button>
               </form>
             </details>
-            <div className="rounded-xl border border-[#E0EAF0] bg-[#F7FAFC] p-4 text-xs leading-6 text-[#607286] lg:col-span-2"><div className="mb-1 flex items-center gap-2 font-bold text-[#10243A]"><ShieldCheck className="h-4 w-4 text-[#168BC5]" />{isAr ? 'حالة التحقق' : 'Verification status'}</div><p>{isAr ? 'البريد الإلكتروني:' : 'Email:'} {user.email_confirmed_at ? (isAr ? 'موثّق' : 'Verified') : (isAr ? 'بانتظار التأكيد' : 'Pending confirmation')}</p><p>{isAr ? 'لا تشاركي كلمة المرور مع أي شخص. لا تطلبي من SOCIVA رقمك الوطني أو بيانات دخولك الحكومية.' : 'Never share your password. SOCIVA will never ask for your national ID or government portal credentials.'}</p></div>
+            <div className="rounded-xl border border-[#E0EAF0] bg-[#F7FAFC] p-4 text-xs leading-6 text-[#607286] lg:col-span-2"><div className="mb-1 flex items-center gap-2 font-bold text-[#10243A]"><ShieldCheck className="h-4 w-4 text-[#168BC5]" />{isAr ? 'حالة التحقق' : 'Verification status'}</div><p>{isAr ? 'البريد الإلكتروني:' : 'Email:'} {user.email_confirmed_at ? (isAr ? 'موثّق' : 'Verified') : (isAr ? 'بانتظار التأكيد' : 'Pending confirmation')}</p><p>{isAr ? 'آخر تسجيل دخول:' : 'Last sign-in:'} {user.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleString(isAr ? 'ar-JO' : 'en-GB') : '—'}</p><p>{isAr ? 'لا تشاركي كلمة المرور أو رمز المصادقة مع أي شخص.' : 'Never share your password or authenticator code.'}</p></div>
+            <section className="rounded-xl border border-[#E0EAF0] p-4 lg:col-span-2">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-[#10243A]"><MfaIcon className="h-4 w-4 text-[#168BC5]" />{isAr ? 'التحقق بخطوتين' : 'Two-factor authentication'}</h3>
+              <p className="mt-1 text-xs leading-5 text-[#718296]">{isAr ? 'أضيفي طبقة حماية باستخدام تطبيق مصادقة مثل Google Authenticator أو Microsoft Authenticator.' : 'Add another layer of protection with an authenticator app such as Google Authenticator or Microsoft Authenticator.'}</p>
+              {verifiedTotp ? <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><span className="text-xs font-semibold text-[#287451]">{isAr ? 'مفعّل' : 'Enabled'}</span><button type="button" disabled={mfaBusy} onClick={() => void disableMfa()} className="rounded-lg border border-[#E7C8C4] px-3 py-2 text-xs font-semibold text-[#A04444] disabled:opacity-50">{isAr ? 'إيقاف التحقق بخطوتين' : 'Disable two-factor'}</button></div>
+              : !mfaQrCode ? <button type="button" disabled={mfaBusy} onClick={() => void startMfaEnrollment()} className="mt-3 rounded-lg bg-[#10243A] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50">{mfaBusy ? (isAr ? 'جارٍ التجهيز...' : 'Preparing...') : (isAr ? 'إعداد التحقق بخطوتين' : 'Set up two-factor')}</button>
+              : <div className="mt-3 space-y-3"><p className="text-xs text-[#607286]">{isAr ? 'امسحي الرمز التالي من تطبيق المصادقة:' : 'Scan this QR code in your authenticator app:'}</p><img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(mfaQrCode)}`} alt={isAr ? 'رمز إعداد المصادقة' : 'Authenticator setup QR code'} className="h-44 w-44 rounded-lg border bg-white p-2" /><label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'رمز التحقق المكوّن من 6 أرقام' : '6-digit verification code'}<input className={fieldClass} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, '').slice(0, 6))} /></label><div className="flex gap-2"><button type="button" disabled={mfaBusy} onClick={() => void verifyMfaEnrollment()} className="rounded-lg bg-[#10243A] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50">{isAr ? 'تأكيد وتفعيل' : 'Verify and enable'}</button><button type="button" onClick={() => { setMfaQrCode(''); setMfaFactorId(''); setMfaCode(''); }} className="rounded-lg border px-4 py-2.5 text-xs font-semibold text-[#607286]">{isAr ? 'إلغاء' : 'Cancel'}</button></div></div>}
+            </section>
+            <section className="rounded-xl border border-[#E0EAF0] p-4 lg:col-span-2">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-[#10243A]"><LogOut className="h-4 w-4 text-[#168BC5]" />{isAr ? 'الجلسات النشطة' : 'Active sessions'}</h3>
+              <p className="mt-1 text-xs leading-5 text-[#718296]">{isAr ? 'يمكنك إنهاء جلسات SOCIVA على الأجهزة الأخرى مع إبقاء هذا الجهاز متصلاً.' : 'Sign out of SOCIVA on other devices while keeping this device signed in.'}</p>
+              <button type="button" disabled={busy} onClick={() => void signOutOtherSessions()} className="mt-3 rounded-lg border border-[#C9DCE8] px-4 py-2.5 text-xs font-semibold text-[#176B87] disabled:opacity-50">{isAr ? 'تسجيل الخروج من الأجهزة الأخرى' : 'Sign out other devices'}</button>
+            </section>
           </div>}
+          {onNavigate && <section className="mx-5 mb-5 rounded-xl border border-[#DCE6EE] bg-[#F7FAFC] p-4 sm:mx-7">
+            <h3 className="text-sm font-bold text-[#10243A]">{isAr ? 'تحتاجين مساعدة؟' : 'Need help?'}</h3>
+            <p className="mt-1 text-xs leading-5 text-[#718296]">{isAr ? 'راجعي دليل الخدمات أو تواصلي معنا للإبلاغ عن مشكلة في SOCIVA.' : 'Review the service guide or contact us to report an issue with SOCIVA.'}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={() => onNavigate('guide')} className="rounded-lg border border-[#C9DCE8] bg-white px-3 py-2 text-xs font-semibold text-[#176B87]">{isAr ? 'دليل الخدمات' : 'Service guide'}</button>
+              <button type="button" onClick={() => onNavigate('contact')} className="rounded-lg bg-[#10243A] px-3 py-2 text-xs font-semibold text-white">{isAr ? 'تواصل معنا / الإبلاغ عن مشكلة' : 'Contact / Report an issue'}</button>
+            </div>
+          </section>}
           {(message || error) && <div role={error ? 'alert' : 'status'} className={`mx-5 mb-5 rounded-xl p-3 text-sm sm:mx-7 ${error ? 'bg-[#FFF4F2] text-[#A04444]' : 'bg-[#F1F8F5] text-[#287451]'}`}>{error || message}</div>}
         </>}
     </section>

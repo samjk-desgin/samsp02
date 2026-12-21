@@ -40,13 +40,23 @@ export function Header({
 
     initializeSupabase().then(async (client) => {
       if (!active || !client) return;
+      const syncAvatar = async (user: Session['user'] | null) => {
+        const metadata = user?.user_metadata ?? {};
+        const avatarPath = typeof metadata.avatar_path === 'string' ? metadata.avatar_path : '';
+        if (avatarPath) {
+          const { data: signedAvatar } = await client.storage.from('sociva-avatars').createSignedUrl(avatarPath, 3600);
+          if (active) setAvatarUrl(signedAvatar?.signedUrl || '');
+        } else if (active) {
+          setAvatarUrl(String(metadata.avatar_url || metadata.picture || ''));
+        }
+      };
       const { data: listener } = client.auth.onAuthStateChange((_event, nextSession) => {
         if (!active) return;
         setSession(nextSession);
         const metadata = nextSession?.user.user_metadata ?? {};
         setProfileName(String(metadata.display_name || metadata.full_name || metadata.name || nextSession?.user.email?.split('@')[0] || ''));
-        setAvatarUrl(String(metadata.avatar_url || metadata.picture || ''));
         setProfileRole(String(metadata.user_role || ''));
+        queueMicrotask(() => { void syncAvatar(nextSession?.user ?? null); });
       });
       unsubscribe = () => listener.subscription.unsubscribe();
 
@@ -57,8 +67,8 @@ export function Header({
       if (user) {
         const metadata = user.user_metadata ?? {};
         setProfileName(String(metadata.display_name || metadata.full_name || metadata.name || user.email?.split('@')[0] || ''));
-        setAvatarUrl(String(metadata.avatar_url || metadata.picture || ''));
         setProfileRole(String(metadata.user_role || ''));
+        await syncAvatar(user);
         const { data: profile } = await client.from('profiles')
           .select('display_name, user_role')
           .eq('id', user.id)

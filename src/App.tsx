@@ -155,7 +155,6 @@ function AppShell() {
       <Header
         currentPage={currentPage}
         onNavigate={handleNavigate}
-        onOpenKaviqBrand={handleOpenKaviqBrand}
       />
 
       <main

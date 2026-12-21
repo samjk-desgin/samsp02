@@ -35,6 +35,9 @@ export function AccountAuthPanel() {
     // Capture it before Supabase consumes/clears the hash during session detection.
     const recoveryHashParams = new URLSearchParams(window.location.hash.slice(1));
     const recoverySearchParams = new URLSearchParams(window.location.search);
+    const oauthError = recoverySearchParams.get('error_description') || recoverySearchParams.get('error')
+      || new URLSearchParams(window.location.hash.replace(/^#/, '')).get('error_description');
+    if (oauthError) setError(decodeURIComponent(oauthError.replace(/\\+/g, ' ')));
     const isRecoveryRedirect = (() => {
       try { return window.localStorage.getItem('sociva_password_recovery_pending') === '1'; }
       catch { return false; }
@@ -243,9 +246,13 @@ export function AccountAuthPanel() {
     setMessage('');
     try {
       try { window.localStorage.setItem('sociva_google_auth_pending', '1'); } catch { /* Storage may be unavailable. */ }
+      const redirectTo = new URL('/', window.location.origin).toString();
       const { error: authError } = await client.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: `${window.location.origin}/#account` },
+        options: {
+          redirectTo,
+          queryParams: { prompt: 'select_account' },
+        },
       });
       if (authError) throw authError;
     } catch (err) {

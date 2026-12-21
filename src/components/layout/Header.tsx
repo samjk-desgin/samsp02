@@ -31,6 +31,8 @@ export function Header({
   const [profileName, setProfileName] = useState('');
   const [profileRole, setProfileRole] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
+  const [signOutBusy, setSignOutBusy] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -89,12 +91,28 @@ export function Header({
   }, []);
 
   const handleSignOut = async () => {
+    if (signOutBusy) return;
     const confirmed = window.confirm(language === 'ar' ? 'هل تريدين تسجيل الخروج من SOCIVA؟' : 'Are you sure you want to sign out of SOCIVA?');
     if (!confirmed) return;
-    const client = await initializeSupabase();
-    if (!client) return;
-    const { error } = await client.auth.signOut();
-    if (!error) setAccountMenuOpen(false);
+    setSignOutBusy(true);
+    setSignOutError('');
+    try {
+      const client = await initializeSupabase();
+      if (!client) throw new Error(language === 'ar' ? 'تعذّر الاتصال بخدمة تسجيل الدخول. حدّثي الصفحة وحاولي مرة أخرى.' : 'Could not connect to the sign-in service. Refresh and try again.');
+      // Clear only this browser's session; do not depend on revoking every device session.
+      const { error } = await client.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+      setSession(null);
+      setProfileName('');
+      setProfileRole('');
+      setAvatarUrl('');
+      setAccountMenuOpen(false);
+      onNavigate('home');
+    } catch (cause) {
+      setSignOutError(cause instanceof Error ? cause.message : (language === 'ar' ? 'تعذّر تسجيل الخروج. حاولي مرة أخرى.' : 'Could not sign out. Please try again.'));
+    } finally {
+      setSignOutBusy(false);
+    }
   };
 
   const roleLabel = profileRole === 'employee'
@@ -235,8 +253,9 @@ export function Header({
                   <button type="button" onClick={() => { handleSelectPage('account-settings'); setAccountMenuOpen(false); }} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#40566A] hover:bg-[#F4F7FA]">
                     <Settings className="h-4 w-4" />{language === 'ar' ? 'إعدادات الحساب' : 'Account settings'}
                   </button>
-                  <button type="button" onClick={handleSignOut} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#B42318] hover:bg-[#FFF4F2]">
-                    <LogOut className="h-4 w-4" />{language === 'ar' ? 'تسجيل الخروج' : 'Sign out'}
+                  {signOutError && <p role="alert" className="mx-2 my-1 rounded-lg bg-[#FFF4F2] px-3 py-2 text-xs leading-5 text-[#A04444]">{signOutError}</p>}
+                  <button type="button" onClick={() => void handleSignOut()} disabled={signOutBusy} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#B42318] hover:bg-[#FFF4F2] disabled:cursor-wait disabled:opacity-60">
+                    <LogOut className="h-4 w-4" />{signOutBusy ? (language === 'ar' ? 'جارٍ تسجيل الخروج...' : 'Signing out...') : (language === 'ar' ? 'تسجيل الخروج' : 'Sign out')}
                   </button>
                 </div>
               )}

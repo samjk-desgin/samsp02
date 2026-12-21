@@ -10,6 +10,8 @@ import { HomePage } from './pages/HomePage';
 import { KaviqBrandPage } from './pages/KaviqBrandPage';
 import { PlannerPage } from './pages/PlannerPage';
 import { AccountPage } from './pages/AccountPage';
+import { ContactPage } from './pages/ContactPage';
+import { AdminPage } from './pages/AdminPage';
 import { AccountAuthPanel } from './components/account/AccountAuthPanel';
 import { MembershipType, PageId } from './types/socialSecurity';
 
@@ -21,6 +23,8 @@ const VALID_PAGES: PageId[] = [
   'guide',
   'about',
   'account',
+  'contact',
+  'admin',
 ];
 
 function getNormalizedHash(): string {
@@ -179,6 +183,8 @@ function AppShell() {
           />
         )}
         {currentPage === 'about' && <AboutPage />}
+        {currentPage === 'contact' && <ContactPage />}
+        {currentPage === 'admin' && <AdminPage />}
         {currentPage === 'account' && (
           <>
           <AccountAuthPanel />

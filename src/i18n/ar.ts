@@ -6,7 +6,7 @@ import {
 
 export const arDictionary: TranslationDictionary = {
   meta: {
-    parentBrandName: 'KAVIQ',
+    parentBrandName: '',
     parentTagline: "Built for What's Next.",
     parentDescriptor: 'تقنية · ذكاء · ابتكار',
     brandName: 'SOCIVA',

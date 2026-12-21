@@ -143,7 +143,7 @@ export function AuthenticationGate({ children }: AuthenticationGateProps) {
           <h1 className="text-xl font-bold text-[#10243A]">{isAr ? 'تحقّقي من هويتك' : 'Verify it’s you'}</h1>
           <p className="mt-2 text-sm leading-6 text-[#607286]">{isAr ? 'أدخلي الرمز المكوّن من 6 أرقام من تطبيق المصادقة للمتابعة إلى SOCIVA.' : 'Enter the 6-digit code from your authenticator app to continue to SOCIVA.'}</p>
           <label className="mt-5 block text-sm font-semibold text-[#40566A]">{isAr ? 'رمز المصادقة' : 'Authenticator code'}
-            <input className="mt-1 w-full rounded-xl border border-[#CBD6E2] bg-white px-3 py-3 text-center text-lg tracking-[0.35em] text-[#172B3A] outline-none focus:border-[#168BC5] focus:ring-2 focus:ring-[#168BC5]/15" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\\D/g, '').slice(0, 6))} />
+            <input className="mt-1 w-full rounded-xl border border-[#CBD6E2] bg-white px-3 py-3 text-center text-lg tracking-[0.35em] text-[#172B3A] outline-none focus:border-[#168BC5] focus:ring-2 focus:ring-[#168BC5]/15" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} />
           </label>
           {mfaError && <p role="alert" className="mt-3 rounded-lg bg-[#FFF4F2] p-3 text-xs text-[#A04444]">{mfaError}</p>}
           <button type="button" disabled={mfaBusy || code.length !== 6} onClick={() => void verifyMfa()} className="mt-4 w-full rounded-xl bg-[#10243A] px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{mfaBusy ? (isAr ? 'جارٍ التحقق...' : 'Verifying...') : (isAr ? 'تأكيد الرمز' : 'Verify code')}</button>

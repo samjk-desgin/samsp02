@@ -30,6 +30,7 @@ $$;
 
 revoke all on function public.has_role(text) from public;
 grant execute on function public.has_role(text) to authenticated;
+grant select on table public.user_roles to authenticated;
 
 drop policy if exists "Admins can read user roles" on public.user_roles;
 create policy "Admins can read user roles"
@@ -52,6 +53,9 @@ create table if not exists public.contact_messages (
 );
 
 alter table public.contact_messages enable row level security;
+
+grant insert on table public.contact_messages to anon, authenticated;
+grant select, update on table public.contact_messages to authenticated;
 
 drop policy if exists "Anyone can submit contact messages" on public.contact_messages;
 create policy "Anyone can submit contact messages"

@@ -825,11 +825,11 @@ export function assessPreliminaryEligibility(
   let preliminaryStatus: EligibilityAssessmentResult['preliminaryStatus'] =
     'incomplete_input';
 
+  // A validly entered value can still fail a basic preliminary condition.
+  // Derive this from the evaluated conditions so shortfalls (e.g. <180 total
+  // months or <84 actual-service months) are not mislabeled as complete.
   const hasBasicPrerequisiteGap =
-    input.gender === GenderOption.UNSPECIFIED ||
-    subscribedMonths === null ||
-    subscribedMonths === 0 ||
-    actualServiceMonths === null;
+    conditions.some((condition) => condition.outcome === 'missing_requirement');
 
   if (!isInputValid) {
     preliminaryStatus = 'incomplete_input';

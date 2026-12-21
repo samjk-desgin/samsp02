@@ -24,6 +24,8 @@ const VALID_PAGES: PageId[] = [
   'guide',
   'about',
   'account',
+  'profile',
+  'account-settings',
   'contact',
   'admin',
 ];
@@ -77,7 +79,6 @@ function getInitialPage(): PageId {
 function AppShell() {
   const { t } = useLanguage();
   const [currentPage, setCurrentPage] = useState<PageId>(getInitialPage);
-  const [accountTab, setAccountTab] = useState<'profile' | 'settings'>('profile');
   const [showKaviqBrand, setShowKaviqBrand] = useState<boolean>(isKaviqBrandRoute);
   const [calcPresetMembership, setCalcPresetMembership] = useState<MembershipType>(
     MembershipType.MANDATORY_EMPLOYEE
@@ -119,11 +120,6 @@ function AppShell() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleNavigateAccountTab = (tab: 'profile' | 'settings') => {
-    setAccountTab(tab);
-    handleNavigate('account');
-  };
-
   const handleOpenCalculatorWith = (
     membership: MembershipType,
     wageInput: string
@@ -159,7 +155,6 @@ function AppShell() {
       <Header
         currentPage={currentPage}
         onNavigate={handleNavigate}
-        onNavigateAccountTab={handleNavigateAccountTab}
         onOpenKaviqBrand={handleOpenKaviqBrand}
       />
 
@@ -194,14 +189,13 @@ function AppShell() {
         {currentPage === 'contact' && <ContactPage />}
         {currentPage === 'admin' && <AdminPage />}
         {currentPage === 'account' && (
-          <>
-          <AccountManagementPanel initialTab={accountTab} />
           <AccountPage
             onNavigate={handleNavigate}
             onOpenCalculatorWith={handleOpenCalculatorWith}
           />
-          </>
         )}
+        {currentPage === 'profile' && <AccountManagementPanel initialTab="profile" standalone />}
+        {currentPage === 'account-settings' && <AccountManagementPanel initialTab="settings" standalone />}
       </main>
 
       <Footer

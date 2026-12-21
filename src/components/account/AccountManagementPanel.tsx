@@ -9,10 +9,11 @@ type Tab = 'profile' | 'settings';
 const validRole = (value: unknown): value is UserRole =>
   value === 'employee' || value === 'retiree' || value === 'voluntary_subscriber';
 
-export function AccountManagementPanel() {
+export function AccountManagementPanel({ initialTab = 'profile' }: { initialTab?: Tab }) {
   const { language } = useLanguage();
   const isAr = language === 'ar';
-  const [tab, setTab] = useState<Tab>('profile');
+  const [tab, setTab] = useState<Tab>(initialTab);
+  useEffect(() => { setTab(initialTab); }, [initialTab]);
   const [user, setUser] = useState<User | null>(null);
   const [name, setName] = useState('');
   const [role, setRole] = useState<UserRole>('employee');

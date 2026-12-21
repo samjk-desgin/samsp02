@@ -1,0 +1,170 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { BadgeCheck, KeyRound, Mail, ShieldCheck, UserRound, Save } from 'lucide-react';
+import type { User } from '@supabase/supabase-js';
+import { initializeSupabase } from '../../lib/supabase';
+import { useLanguage } from '../../context/LanguageContext';
+import type { UserRole } from '../../types/socialSecurity';
+
+type Tab = 'profile' | 'settings';
+const validRole = (value: unknown): value is UserRole =>
+  value === 'employee' || value === 'retiree' || value === 'voluntary_subscriber';
+
+export function AccountManagementPanel() {
+  const { language } = useLanguage();
+  const isAr = language === 'ar';
+  const [tab, setTab] = useState<Tab>('profile');
+  const [user, setUser] = useState<User | null>(null);
+  const [name, setName] = useState('');
+  const [role, setRole] = useState<UserRole>('employee');
+  const [email, setEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+    const load = async () => {
+      const client = await initializeSupabase();
+      if (!active || !client) { if (active) setLoading(false); return; }
+      const { data: authData } = await client.auth.getUser();
+      const currentUser = authData.user;
+      if (!active) return;
+      setUser(currentUser);
+      if (currentUser) {
+        const metadata = currentUser.user_metadata ?? {};
+        setName(String(metadata.display_name || metadata.full_name || metadata.name || ''));
+        setEmail(currentUser.email ?? '');
+        const { data: profile } = await client.from('profiles')
+          .select('display_name, user_role')
+          .eq('id', currentUser.id)
+          .maybeSingle();
+        if (!active) return;
+        if (profile?.display_name) setName(profile.display_name);
+        if (validRole(profile?.user_role)) setRole(profile.user_role);
+        else if (validRole(metadata.user_role)) setRole(metadata.user_role);
+      }
+      setLoading(false);
+    };
+    void load();
+    initializeSupabase().then((client) => {
+      if (!active || !client) return;
+      const { data } = client.auth.onAuthStateChange(() => { void load(); });
+      unsubscribe = () => data.subscription.unsubscribe();
+    });
+    return () => { active = false; unsubscribe?.(); };
+  }, []);
+
+  const saveProfile = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setBusy(true); setMessage(''); setError('');
+    try {
+      const client = await initializeSupabase();
+      if (!client || !user) throw new Error(isAr ? 'تعذّر الاتصال بالحساب.' : 'Could not connect to your account.');
+      const cleanName = name.trim();
+      if (cleanName.length < 2) throw new Error(isAr ? 'يرجى إدخال اسم صحيح.' : 'Please enter a valid name.');
+      const { error: authError } = await client.auth.updateUser({ data: { display_name: cleanName, user_role: role } });
+      if (authError) throw authError;
+      const { error: profileError } = await client.from('profiles').upsert({
+        id: user.id, display_name: cleanName, user_role: role, updated_at: new Date().toISOString(),
+      }, { onConflict: 'id' });
+      if (profileError) throw profileError;
+      setMessage(isAr ? 'تم حفظ بيانات الملف الشخصي.' : 'Your profile has been saved.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : (isAr ? 'تعذّر حفظ التغييرات.' : 'Could not save changes.'));
+    } finally { setBusy(false); }
+  };
+
+  const updateEmail = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setBusy(true); setMessage(''); setError('');
+    try {
+      const client = await initializeSupabase();
+      if (!client || !user) throw new Error(isAr ? 'تعذّر الاتصال بالحساب.' : 'Could not connect to your account.');
+      const nextEmail = email.trim();
+      if (!nextEmail || nextEmail === user.email) throw new Error(isAr ? 'أدخلي بريداً إلكترونياً جديداً.' : 'Enter a new email address.');
+      const { error: updateError } = await client.auth.updateUser({ email: nextEmail });
+      if (updateError) throw updateError;
+      setMessage(isAr ? 'أرسلنا رسالة تأكيد إلى البريد الجديد. سيبقى البريد الحالي فعالاً حتى تأكيد التغيير.' : 'A confirmation email was sent to the new address. Your current email remains active until the change is confirmed.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : (isAr ? 'تعذّر تحديث البريد.' : 'Could not update email.'));
+    } finally { setBusy(false); }
+  };
+
+  const updatePassword = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setBusy(true); setMessage(''); setError('');
+    try {
+      if (newPassword.length < 8) throw new Error(isAr ? 'كلمة المرور يجب أن تكون 8 أحرف على الأقل.' : 'Password must be at least 8 characters.');
+      if (newPassword !== confirmPassword) throw new Error(isAr ? 'كلمتا المرور غير متطابقتين.' : 'Passwords do not match.');
+      const client = await initializeSupabase();
+      if (!client || !user) throw new Error(isAr ? 'تعذّر الاتصال بالحساب.' : 'Could not connect to your account.');
+      const { error: updateError } = await client.auth.updateUser({ password: newPassword });
+      if (updateError) throw updateError;
+      setNewPassword(''); setConfirmPassword('');
+      setMessage(isAr ? 'تم تحديث كلمة المرور بنجاح.' : 'Your password has been updated.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : (isAr ? 'تعذّر تحديث كلمة المرور.' : 'Could not update password.'));
+    } finally { setBusy(false); }
+  };
+
+  const roleLabel = role === 'employee' ? (isAr ? 'موظف' : 'Employee')
+    : role === 'retiree' ? (isAr ? 'متقاعد' : 'Retiree')
+    : (isAr ? 'مشترك اختيارياً' : 'Voluntary subscriber');
+  const avatar = user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
+  const provider = String(user?.app_metadata?.provider || 'email');
+  const fieldClass = 'mt-1 w-full rounded-xl border border-[#CBD6E2] bg-white px-3 py-2.5 text-sm text-[#172B3A] outline-none focus:border-[#168BC5] focus:ring-2 focus:ring-[#168BC5]/15';
+
+  return (
+    <section className="mb-6 overflow-hidden rounded-2xl border border-[#DCE4EC] bg-white shadow-sm" aria-labelledby="account-management-title">
+      <div className="border-b border-[#E8EEF3] bg-gradient-to-l from-[#F2F9FC] to-white px-5 py-5 sm:px-7">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">SOCIVA · MY ACCOUNT</p>
+        <h1 id="account-management-title" className="mt-1 text-xl font-bold text-[#10243A]">{isAr ? 'إدارة حسابي' : 'Manage my account'}</h1>
+        <p className="mt-1 text-sm text-[#607286]">{isAr ? 'تحكّم ببياناتك الشخصية وإعدادات الدخول من مكان واحد.' : 'Manage your personal details and sign-in settings in one place.'}</p>
+      </div>
+      {loading ? <div className="p-6 text-sm text-[#718296]">{isAr ? 'جارٍ تحميل بيانات الحساب...' : 'Loading account details...'}</div>
+        : !user ? <div className="p-6 text-sm text-[#718296]">{isAr ? 'سجّل الدخول لعرض إعدادات حسابك.' : 'Sign in to view your account settings.'}</div>
+        : <>
+          <div className="flex flex-wrap items-center gap-4 border-b border-[#E8EEF3] px-5 py-5 sm:px-7">
+            {avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" className="h-16 w-16 rounded-full border border-[#DCE4EC] object-cover" />
+              : <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#DDF1FA] text-2xl font-bold text-[#145477]">{(name || user.email || 'U').trim().charAt(0).toUpperCase()}</span>}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-lg font-bold text-[#10243A]">{name || (isAr ? 'مستخدم SOCIVA' : 'SOCIVA user')}</p>
+              <p className="truncate text-sm text-[#718296]">{user.email}</p>
+              <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#EAF4F8] px-2.5 py-1 text-[11px] font-semibold text-[#176B87]"><BadgeCheck className="h-3.5 w-3.5" />{roleLabel}</span>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F8F5] px-3 py-1.5 text-[11px] font-semibold text-[#287451]"><ShieldCheck className="h-4 w-4" />{isAr ? 'حساب آمن' : 'Account protected'}</span>
+          </div>
+          <div className="flex gap-2 border-b border-[#E8EEF3] px-5 pt-3 sm:px-7" role="tablist">
+            <button type="button" role="tab" aria-selected={tab === 'profile'} onClick={() => { setTab('profile'); setMessage(''); setError(''); }} className={`rounded-t-xl px-4 py-3 text-sm font-semibold ${tab === 'profile' ? 'border-b-2 border-[#168BC5] text-[#10243A]' : 'text-[#718296] hover:text-[#10243A]'}`}><UserRound className="me-2 inline h-4 w-4" />{isAr ? 'الملف الشخصي' : 'Profile'}</button>
+            <button type="button" role="tab" aria-selected={tab === 'settings'} onClick={() => { setTab('settings'); setMessage(''); setError(''); }} className={`rounded-t-xl px-4 py-3 text-sm font-semibold ${tab === 'settings' ? 'border-b-2 border-[#168BC5] text-[#10243A]' : 'text-[#718296] hover:text-[#10243A]'}`}><KeyRound className="me-2 inline h-4 w-4" />{isAr ? 'إعدادات الحساب' : 'Account settings'}</button>
+          </div>
+          {tab === 'profile' ? <form onSubmit={saveProfile} className="grid gap-4 px-5 py-5 sm:grid-cols-2 sm:px-7">
+            <label className="text-sm font-semibold text-[#40566A] sm:col-span-2">{isAr ? 'الاسم الظاهر' : 'Display name'}<input className={fieldClass} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required minLength={2} maxLength={80} /></label>
+            <div className="text-sm font-semibold text-[#40566A]">{isAr ? 'البريد الإلكتروني' : 'Email address'}<div className={`${fieldClass} flex items-center gap-2 bg-[#F7FAFC] font-normal`}><Mail className="h-4 w-4 text-[#718296]" />{user.email}</div></div>
+            <label className="text-sm font-semibold text-[#40566A]">{isAr ? 'صفة الاشتراك' : 'Membership type'}<select className={fieldClass} value={role} onChange={(e) => setRole(e.target.value as UserRole)}><option value="employee">{isAr ? 'موظف' : 'Employee'}</option><option value="voluntary_subscriber">{isAr ? 'مشترك اختيارياً' : 'Voluntary subscriber'}</option><option value="retiree">{isAr ? 'متقاعد' : 'Retiree'}</option></select></label>
+            <div className="rounded-xl bg-[#F7FAFC] p-3 text-xs text-[#607286] sm:col-span-2"><p>{isAr ? 'تاريخ إنشاء الحساب:' : 'Account created:'} {user.created_at ? new Date(user.created_at).toLocaleDateString(isAr ? 'ar-JO' : 'en-GB') : '—'}</p><p className="mt-1">{isAr ? 'طريقة الدخول:' : 'Sign-in method:'} {provider === 'google' ? 'Google' : (isAr ? 'البريد الإلكتروني وكلمة المرور' : 'Email and password')}</p></div>
+            <div className="sm:col-span-2"><button disabled={busy} type="submit" className="inline-flex items-center gap-2 rounded-xl bg-[#10243A] px-5 py-3 text-sm font-bold text-white hover:bg-[#183B59] disabled:opacity-50"><Save className="h-4 w-4" />{busy ? (isAr ? 'جارٍ الحفظ...' : 'Saving...') : (isAr ? 'حفظ التغييرات' : 'Save changes')}</button></div>
+          </form> : <div className="grid gap-6 px-5 py-5 sm:px-7 lg:grid-cols-2">
+            <form onSubmit={updateEmail} className="space-y-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#10243A]"><Mail className="h-4 w-4 text-[#168BC5]" />{isAr ? 'تغيير البريد الإلكتروني' : 'Change email address'}</div>
+              <p className="text-xs leading-5 text-[#718296]">{isAr ? 'سيُطلب تأكيد البريد الجديد قبل اعتماد التغيير.' : 'You will need to confirm the new address before the change takes effect.'}</p>
+              <label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'البريد الجديد' : 'New email'}<input className={fieldClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></label>
+              <button disabled={busy || email.trim().toLowerCase() === (user.email || '').toLowerCase()} className="rounded-xl border border-[#C9DCE8] px-4 py-2.5 text-xs font-bold text-[#176B87] hover:bg-[#F4FAFD] disabled:opacity-40">{isAr ? 'إرسال طلب التغيير' : 'Request email change'}</button>
+            </form>
+            <form onSubmit={updatePassword} className="space-y-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#10243A]"><KeyRound className="h-4 w-4 text-[#168BC5]" />{isAr ? 'تغيير كلمة المرور' : 'Change password'}</div>
+              <label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'كلمة المرور الجديدة' : 'New password'}<input className={fieldClass} type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" required /></label>
+              <label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'تأكيد كلمة المرور' : 'Confirm password'}<input className={fieldClass} type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} minLength={8} autoComplete="new-password" required /></label>
+              <button disabled={busy} className="rounded-xl bg-[#10243A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#183B59] disabled:opacity-50">{isAr ? 'تحديث كلمة المرور' : 'Update password'}</button>
+            </form>
+            <div className="rounded-xl border border-[#E0EAF0] bg-[#F7FAFC] p-4 text-xs leading-6 text-[#607286] lg:col-span-2"><div className="mb-1 flex items-center gap-2 font-bold text-[#10243A]"><ShieldCheck className="h-4 w-4 text-[#168BC5]" />{isAr ? 'حالة التحقق' : 'Verification status'}</div><p>{isAr ? 'البريد الإلكتروني:' : 'Email:'} {user.email_confirmed_at ? (isAr ? 'موثّق' : 'Verified') : (isAr ? 'بانتظار التأكيد' : 'Pending confirmation')}</p><p>{isAr ? 'لا تشاركي كلمة المرور مع أي شخص. لا تطلبي من SOCIVA رقمك الوطني أو بيانات دخولك الحكومية.' : 'Never share your password. SOCIVA will never ask for your national ID or government portal credentials.'}</p></div>
+          </div>}
+          {(message || error) && <div role={error ? 'alert' : 'status'} className={`mx-5 mb-5 rounded-xl p-3 text-sm sm:mx-7 ${error ? 'bg-[#FFF4F2] text-[#A04444]' : 'bg-[#F1F8F5] text-[#287451]'}`}>{error || message}</div>}
+        </>}
+    </section>
+  );
+}

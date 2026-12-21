@@ -21,6 +21,30 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
   const isAr = language === 'ar';
   const roleTouchedRef = useRef(false);
   const [roleSyncMessage, setRoleSyncMessage] = useState('');
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+    const checkAdminAccess = async () => {
+      const client = await initializeSupabase();
+      if (!active || !client) return;
+      const { data: { user }, error: authError } = await client.auth.getUser();
+      if (!active) return;
+      if (authError || !user) { setIsAdmin(false); return; }
+      const { data, error } = await client.from('user_roles').select('role')
+        .eq('user_id', user.id).eq('role', 'admin').maybeSingle();
+      if (active) setIsAdmin(!error && Boolean(data));
+    };
+    void checkAdminAccess();
+    initializeSupabase().then((client) => {
+      if (!active || !client) return;
+      const { data } = client.auth.onAuthStateChange(() => { void checkAdminAccess(); });
+      unsubscribe = () => data.subscription.unsubscribe();
+    });
+    return () => { active = false; unsubscribe?.(); };
+  }, []);
+
   const [role, setRole] = useState<UserRole | null>(() => {
     try {
       const saved = window.localStorage.getItem(ROLE_STORAGE_KEY);
@@ -276,7 +300,20 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
   const activeRole = roles.find((item) => item.id === role);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-7 sm:space-y-9">
+    <div className="space-y-5">
+      {isAdmin && (
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#C9E2EF] bg-[#F4FAFD] p-4 sm:p-5" aria-label={isAr ? 'إدارة الموقع' : 'Site administration'}>
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#168BC5]"><ShieldCheck className="h-5 w-5" /></span>
+            <div>
+              <h2 className="text-sm font-bold text-[#10243A]">{isAr ? 'صلاحيات الإدارة' : 'Administrator access'}</h2>
+              <p className="mt-1 text-xs text-[#607286]">{isAr ? 'إدارة رسائل التواصل الواردة إلى SOCIVA.' : 'Manage incoming SOCIVA contact messages.'}</p>
+            </div>
+          </div>
+          <button type="button" onClick={() => onNavigate('admin')} className="rounded-xl bg-[#10243A] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#183B59]">{isAr ? 'فتح لوحة الإدارة' : 'Open admin dashboard'}</button>
+        </section>
+      )}
+      <div className="mx-auto max-w-6xl space-y-7 sm:space-y-9">
       <section className="relative isolate overflow-hidden rounded-3xl bg-[#10243A] px-6 py-8 text-white shadow-[0_18px_50px_rgba(16,36,58,0.13)] sm:px-9 sm:py-10">
         <div aria-hidden="true" className="pointer-events-none absolute -end-16 -top-28 h-72 w-72 rounded-full border-[42px] border-white/[0.045]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 start-[38%] h-64 w-64 rounded-full bg-[#168BC5]/20 blur-3xl" />
@@ -543,6 +580,7 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
       </section>
 
       <p className="text-center text-[11px] leading-5 text-[#8493A2]">{isAr ? 'SOCIVA منصة مساعدة مستقلة، وليست موقعاً رسمياً أو نظاماً متصلاً بقاعدة بيانات المؤسسة العامة للضمان الاجتماعي.' : 'SOCIVA is an independent assistance platform, not an official website or a system connected to the Social Security Corporation database.'}</p>
+      </div>
     </div>
   );
 }

@@ -324,12 +324,12 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
               {isAr ? 'مساحة الأفراد · الضمان الاجتماعي الأردني' : 'INDIVIDUAL SPACE · JORDAN SOCIAL SECURITY'}
             </div>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              {isAr ? 'خدماتك، بصورة أوضح.' : 'Your services, made clearer.'}
+              {isAr ? 'كل خدماتك ومتابعتك في مكان واحد.' : 'Your services and personal overview, together.'}
             </h1>
             <p className="max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
               {isAr
-                ? 'مساحة منظمة تساعدك على الوصول إلى الحاسبات والإرشادات والتخطيط، بحسب صفتك.'
-                : 'A focused space for calculators, guidance, and planning tools based on your profile.'}
+                ? 'اختاري صفتك لعرض الخدمات المناسبة، وراجعي ملخص نشاطك وسجل الأجور والأدوات التي تستخدمينها.'
+                : 'Choose your profile to see relevant services, review your activity overview, wage log, and the tools you use.'}
             </p>
           </div>
           <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.07] p-3 md:min-w-[230px]">

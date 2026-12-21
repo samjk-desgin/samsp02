@@ -12,8 +12,6 @@ export const arDictionary: TranslationDictionary = {
     brandName: 'SOCIVA',
     productDescriptor: 'خدمات الضمان الاجتماعي الأردني',
     productTagline: 'ضمانك الاجتماعي، ببساطة ووضوح.',
-    productEndorsement: 'من KAVIQ',
-    kaviqIdentityLink: 'هوية KAVIQ',
     currencyCode: 'د.أ',
     currencyName: 'دينار أردني',
     switchToLanguageLabel: 'English',
@@ -599,7 +597,7 @@ export const arDictionary: TranslationDictionary = {
     kicker: 'من نحن · SOCIVA',
     title: 'من نحن',
     subtitle:
-      'SOCIVA — مشروع مساعد مستقل للأفراد في الأردن (الموظف والمشترك اختيارياً)، تابع لـ KAVIQ، يهدف إلى تبسيط فهم خدمات وحسابات الضمان الاجتماعي الأردني دون أي صفة رسمية.',
+      'SOCIVA — مشروع مساعد مستقل للأفراد في الأردن (الموظف والمشترك اختيارياً)، يهدف إلى تبسيط فهم خدمات وحسابات الضمان الاجتماعي الأردني دون أي صفة رسمية.',
     missionTitle: 'هدف المشروع واستقلاليته',
     missionParagraphs: [
       'يهدف مشروع SOCIVA إلى مساعدة الموظفين المشمولين بالضمان الإلزامي والمشتركين اختيارياً في الأردن على فهم كيفية احتساب اشتراكات فرع الشيخوخة والعجز والوفاة، والتعرّف إلى شروط التقاعد ومقارنة الخيارات المستقبلية بلغة واضحة ومباشرة بالعربية والإنجليزية.',
@@ -638,6 +636,6 @@ export const arDictionary: TranslationDictionary = {
     officialPortalLink: 'الموقع الرسمي للمؤسسة العامة للضمان الاجتماعي (ssc.gov.jo)',
     disclaimerNote:
       'مشروع مساعد مستقل لخدمات الأفراد — وليس نظاماً رسمياً تابعاً للمؤسسة العامة للضمان الاجتماعي.',
-    copyright: '© 2026 SOCIVA · من KAVIQ.',
+    copyright: '© 2026 SOCIVA.',
   },
 };

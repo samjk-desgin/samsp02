@@ -3,13 +3,13 @@ import { BadgeCheck, KeyRound, Mail, ShieldCheck, UserRound, Save, Camera, Shiel
 import type { User } from '@supabase/supabase-js';
 import { initializeSupabase } from '../../lib/supabase';
 import { useLanguage } from '../../context/LanguageContext';
-import type { UserRole } from '../../types/socialSecurity';
+import type { PageId, UserRole } from '../../types/socialSecurity';
 
 type Tab = 'profile' | 'settings';
 const validRole = (value: unknown): value is UserRole =>
   value === 'employee' || value === 'retiree' || value === 'voluntary_subscriber';
 
-export function AccountManagementPanel({ initialTab = 'profile', standalone = false }: { initialTab?: Tab; standalone?: boolean }) {
+export function AccountManagementPanel({ initialTab = 'profile', standalone = false, onNavigate }: { initialTab?: Tab; standalone?: boolean; onNavigate?: (page: PageId) => void }) {
   const { language } = useLanguage();
   const isAr = language === 'ar';
   const [tab, setTab] = useState<Tab>(initialTab);
@@ -298,6 +298,14 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
               <button type="button" disabled={busy} onClick={() => void signOutOtherSessions()} className="mt-3 rounded-lg border border-[#C9DCE8] px-4 py-2.5 text-xs font-semibold text-[#176B87] disabled:opacity-50">{isAr ? 'تسجيل الخروج من الأجهزة الأخرى' : 'Sign out other devices'}</button>
             </section>
           </div>}
+          {onNavigate && <section className="mx-5 mb-5 rounded-xl border border-[#DCE6EE] bg-[#F7FAFC] p-4 sm:mx-7">
+            <h3 className="text-sm font-bold text-[#10243A]">{isAr ? 'تحتاجين مساعدة؟' : 'Need help?'}</h3>
+            <p className="mt-1 text-xs leading-5 text-[#718296]">{isAr ? 'راجعي دليل الخدمات أو تواصلي معنا للإبلاغ عن مشكلة في SOCIVA.' : 'Review the service guide or contact us to report an issue with SOCIVA.'}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={() => onNavigate('guide')} className="rounded-lg border border-[#C9DCE8] bg-white px-3 py-2 text-xs font-semibold text-[#176B87]">{isAr ? 'دليل الخدمات' : 'Service guide'}</button>
+              <button type="button" onClick={() => onNavigate('contact')} className="rounded-lg bg-[#10243A] px-3 py-2 text-xs font-semibold text-white">{isAr ? 'تواصل معنا / الإبلاغ عن مشكلة' : 'Contact / Report an issue'}</button>
+            </div>
+          </section>}
           {(message || error) && <div role={error ? 'alert' : 'status'} className={`mx-5 mb-5 rounded-xl p-3 text-sm sm:mx-7 ${error ? 'bg-[#FFF4F2] text-[#A04444]' : 'bg-[#F1F8F5] text-[#287451]'}`}>{error || message}</div>}
         </>}
     </section>

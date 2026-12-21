@@ -27,6 +27,8 @@ export const arDictionary: TranslationDictionary = {
     guide: 'دليل الضمان',
     about: 'من نحن',
     account: 'حسابي',
+    contact: 'تواصل معنا',
+    admin: 'لوحة الإدارة',
   },
   common: {
     openMenu: 'فتح القائمة',

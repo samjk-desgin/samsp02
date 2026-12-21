@@ -92,8 +92,7 @@ export function Header({
 
   const handleSignOut = async () => {
     if (signOutBusy) return;
-    const confirmed = window.confirm(language === 'ar' ? 'هل تريدين تسجيل الخروج من SOCIVA؟' : 'Are you sure you want to sign out of SOCIVA?');
-    if (!confirmed) return;
+    // Sign out immediately on click; avoid native confirmation dialogs that may be blocked in embedded previews.
     setSignOutBusy(true);
     setSignOutError('');
     try {

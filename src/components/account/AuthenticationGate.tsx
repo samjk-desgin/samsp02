@@ -102,7 +102,7 @@ export function AuthenticationGate({ children }: AuthenticationGateProps) {
       const { error } = await client.auth.mfa.verify({ factorId, challengeId, code });
       if (error) throw error;
       const { data: assurance } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (assurance?.currentLevel !== 'aal2') throw new Error(isAr ? 'لم يكتمل التحقق. حاولي مرة أخرى.' : 'Verification was not completed. Try again.');
+      if (assurance?.currentLevel !== 'aal2') throw new Error(isAr ? 'لم يكتمل التحقق. يرجى إعادة المحاولة.' : 'Verification was not completed. Try again.');
       setMfaRequired(false);
       setCode('');
     } catch (cause) {

@@ -170,7 +170,7 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
   };
 
   const verifyMfaEnrollment = async () => {
-    if (!mfaFactorId || !/^\\d{6}$/.test(mfaCode)) { setError(isAr ? 'أدخلي رمزاً صحيحاً من 6 أرقام.' : 'Enter a valid 6-digit code.'); return; }
+    if (!mfaFactorId || !/^\d{6}$/.test(mfaCode)) { setError(isAr ? 'أدخلي رمزاً صحيحاً من 6 أرقام.' : 'Enter a valid 6-digit code.'); return; }
     setMfaBusy(true); setMessage(''); setError('');
     try {
       const client = await initializeSupabase();

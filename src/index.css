@@ -542,3 +542,26 @@ html[data-theme="dark"] #root main a:focus-visible,
 html[data-theme="dark"] #root header button:focus-visible {
   outline-color: #8BD5F2 !important;
 }
+
+/* Targeted contrast fixes for the retirement advisor form shown in the preview. */
+html[data-theme="dark"] #root main label[class*="text-[#30485E]"],
+html[data-theme="dark"] #root main [class*="text-[#30485E]"],
+html[data-theme="dark"] #root main [class*="text-[#40566B]"],
+html[data-theme="dark"] #root main [class*="text-[#40566A]"] {
+  color: #D5E1E9 !important;
+}
+
+html[data-theme="dark"] #root main [class*="bg-[#F5FAFD]"] {
+  background-color: #29445A !important;
+  color: #D5E1E9 !important;
+}
+
+html[data-theme="dark"] #root main label input::placeholder {
+  color: #AFC0CE !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] #root main input[type="checkbox"] + span,
+html[data-theme="dark"] #root main label:has(input[type="checkbox"]) {
+  color: #D5E1E9 !important;
+}

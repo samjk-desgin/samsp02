@@ -144,7 +144,7 @@ export function AccountAuthPanel() {
         setRecoveryOtpMode(false);
         setForgotPassword(false);
         setMessage(isAr
-          ? 'أرسلنا رابط استعادة إلى بريدك الإلكتروني. افتحي أحدث رسالة واضغطي الرابط مرة واحدة، ثم عيّني كلمة المرور الجديدة هنا.'
+          ? 'أرسلنا رابط استعادة إلى بريدك الإلكتروني. يرجى فتح أحدث رسالة والنقر على الرابط مرة واحدة، ثم تعيين كلمة المرور الجديدة هنا.'
           : 'A password reset link has been sent. Open the newest email and click its link once, then set your new password here.');
       } catch (err) {
         setError(err instanceof Error ? err.message : (isAr ? 'تعذّر إرسال رابط الاستعادة.' : 'Could not send the reset link.'));
@@ -222,7 +222,7 @@ export function AccountAuthPanel() {
         if (authError) throw authError;
         if (data.user && data.session) await saveProfile(data.user.id, displayName.trim(), role, role);
         setMessage(isAr
-          ? 'تم إنشاء الطلب. افحص بريدك الإلكتروني واضغط رابط التأكيد، ثم ارجع لتسجيل الدخول.'
+          ? 'تم إنشاء الطلب. يرجى تفقد بريدك الإلكتروني والنقر على رابط التأكيد، ثم العودة إلى تسجيل الدخول.'
           : 'Sign-up started. Check your email and confirm the address, then return to sign in.');
       } else {
         const { data, error: authError } = await client.auth.signInWithPassword({

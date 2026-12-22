@@ -63,3 +63,111 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Optional dark theme. Light mode remains the default. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --sociva-dark-bg: #0B1420;
+  --sociva-dark-surface: #111E2C;
+  --sociva-dark-ink: #E8EEF5;
+  --sociva-dark-muted: #A8B6C5;
+  --sociva-dark-border: #304255;
+}
+
+html[data-theme="dark"] body {
+  background-color: var(--sociva-dark-bg);
+  color: var(--sociva-dark-ink);
+}
+
+html[data-theme="dark"] #root > div.flex {
+  background-color: var(--sociva-dark-bg) !important;
+  color: var(--sociva-dark-ink) !important;
+}
+
+html[data-theme="dark"] header {
+  background-color: rgb(15 29 44 / 96%) !important;
+  border-color: var(--sociva-dark-border) !important;
+}
+
+html[data-theme="dark"] main [class~="bg-white"],
+html[data-theme="dark"] main [class~="bg-white/95"],
+html[data-theme="dark"] main [class*="bg-[#F4F7FA]"],
+html[data-theme="dark"] main [class*="bg-[#F7FAFC]"],
+html[data-theme="dark"] main [class*="bg-[#F8FBFD]"],
+html[data-theme="dark"] main [class*="bg-[#F2F9FC]"] {
+  background-color: var(--sociva-dark-surface) !important;
+}
+
+html[data-theme="dark"] header [class~="bg-white"],
+html[data-theme="dark"] header [class~="bg-white/95"],
+html[data-theme="dark"] header [class*="bg-[#F4F7FA]"],
+html[data-theme="dark"] header [class*="bg-[#F8FBFD]"] {
+  background-color: var(--sociva-dark-surface) !important;
+}
+
+html[data-theme="dark"] main [class*="bg-[#F4FAFD]"],
+html[data-theme="dark"] main [class*="bg-[#EAF4F8]"],
+html[data-theme="dark"] main [class*="bg-[#DDF1FA]"] {
+  background-color: #173247 !important;
+}
+
+html[data-theme="dark"] main [class*="bg-[#F1F8F5]"] {
+  background-color: #17352D !important;
+}
+
+html[data-theme="dark"] main [class*="bg-[#FFF4F2]"] {
+  background-color: #3A2425 !important;
+}
+
+html[data-theme="dark"] [class*="border-[#DCE4EC]"],
+html[data-theme="dark"] [class*="border-[#E0EAF0]"],
+html[data-theme="dark"] [class*="border-[#E8EEF3]"],
+html[data-theme="dark"] [class*="border-[#EEF2F6]"],
+html[data-theme="dark"] [class*="border-[#CBD6E2]"],
+html[data-theme="dark"] [class*="border-[#C9DCE8]"] {
+  border-color: var(--sociva-dark-border) !important;
+}
+
+html[data-theme="dark"] [class*="text-[#10243A]"],
+html[data-theme="dark"] [class*="text-[#172B3A]"],
+html[data-theme="dark"] [class*="text-[#243B50]"],
+html[data-theme="dark"] [class*="text-[#40566A]"],
+html[data-theme="dark"] [class*="text-[#4B6073]"],
+html[data-theme="dark"] [class*="text-[#607286]"],
+html[data-theme="dark"] [class*="text-[#718296]"],
+html[data-theme="dark"] [class*="text-[#718294]"] {
+  color: var(--sociva-dark-ink) !important;
+}
+
+html[data-theme="dark"] main p[class*="text-[#607286]"],
+html[data-theme="dark"] main p[class*="text-[#718296]"],
+html[data-theme="dark"] main span[class*="text-[#718296]"],
+html[data-theme="dark"] header [class*="text-[#718296]"] {
+  color: var(--sociva-dark-muted) !important;
+}
+
+html[data-theme="dark"] main input,
+html[data-theme="dark"] main select,
+html[data-theme="dark"] main textarea {
+  background-color: #0D1926 !important;
+  color: var(--sociva-dark-ink) !important;
+  border-color: var(--sociva-dark-border) !important;
+}
+
+html[data-theme="dark"] main input::placeholder,
+html[data-theme="dark"] main textarea::placeholder {
+  color: #91A2B4 !important;
+}
+
+html[data-theme="dark"] main select option {
+  background-color: #111E2C;
+  color: var(--sociva-dark-ink);
+}
+
+html[data-theme="dark"] main table,
+html[data-theme="dark"] main th,
+html[data-theme="dark"] main td,
+html[data-theme="dark"] main hr {
+  border-color: var(--sociva-dark-border);
+}

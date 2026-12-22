@@ -500,7 +500,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                   </h2>
                   <p className="text-sm leading-relaxed text-[#4B6073]">
                     {dir === 'rtl'
-                      ? 'أدخلي بياناتك في النموذج، ثم اضغطي «فحص الأهلية» لعرض العمر ومدة الاشتراك والتقييم الأولي. لا توجد نتيجة بعد لأنك لم ترسلي البيانات.'
+                      ? 'يرجى إدخال البيانات في النموذج ثم اختيار «فحص الأهلية» لعرض العمر ومدة الاشتراك والتقييم الأولي. لم تظهر نتيجة بعد لعدم إرسال البيانات.'
                       : 'Enter your details in the form, then select “Check eligibility” to see your age, contribution periods, and preliminary assessment. No assessment has been run yet.'}
                   </p>
                 </div>

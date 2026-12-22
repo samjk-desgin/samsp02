@@ -319,3 +319,60 @@ html[data-theme="dark"] #root main hr {
 html[data-theme="dark"] {
   color-scheme: dark;
 }
+
+
+/* Final contrast guard: never allow dark text to remain on dark surfaces. */
+html[data-theme="dark"] #root main,
+html[data-theme="dark"] #root header,
+html[data-theme="dark"] #root footer {
+  color: #F2F6FA !important;
+}
+
+html[data-theme="dark"] #root main *,
+html[data-theme="dark"] #root header *,
+html[data-theme="dark"] #root footer * {
+  color: #F2F6FA !important;
+}
+
+/* Re-colour common pale utility backgrounds before enforcing light text. */
+html[data-theme="dark"] #root [class*="bg-"][class*="-50"],
+html[data-theme="dark"] #root [class*="bg-"][class*="-100"] {
+  background-color: var(--sociva-dark-surface) !important;
+}
+
+html[data-theme="dark"] #root [class*="bg-white"],
+html[data-theme="dark"] #root [class*="bg-[#F"],
+html[data-theme="dark"] #root [class*="bg-[#E"],
+html[data-theme="dark"] #root [class*="bg-[#D"] {
+  background-color: var(--sociva-dark-surface) !important;
+  background-image: none !important;
+}
+
+/* Keep input text, prompts, and dropdown choices readable in every browser. */
+html[data-theme="dark"] #root input,
+html[data-theme="dark"] #root textarea,
+html[data-theme="dark"] #root select,
+html[data-theme="dark"] #root option {
+  color: #F2F6FA !important;
+  background-color: var(--sociva-dark-input) !important;
+  border-color: var(--sociva-dark-border) !important;
+}
+html[data-theme="dark"] #root input::placeholder,
+html[data-theme="dark"] #root textarea::placeholder {
+  color: #C0CDD9 !important;
+  opacity: 1 !important;
+}
+
+/* Restore clear accent colours for links and status indicators after the contrast guard. */
+html[data-theme="dark"] #root main a,
+html[data-theme="dark"] #root header a {
+  color: #9ADCF5 !important;
+}
+html[data-theme="dark"] #root main [role="alert"] {
+  color: #FFE4E4 !important;
+  background-color: #4A3338 !important;
+}
+html[data-theme="dark"] #root main [role="status"] {
+  color: #DDF7EC !important;
+  background-color: #25483F !important;
+}

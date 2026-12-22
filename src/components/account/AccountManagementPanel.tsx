@@ -105,7 +105,7 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
       const client = await initializeSupabase();
       if (!client || !user) throw new Error(isAr ? 'تعذّر الاتصال بالحساب.' : 'Could not connect to your account.');
       const nextEmail = email.trim();
-      if (!nextEmail || nextEmail === user.email) throw new Error(isAr ? 'أدخلي بريداً إلكترونياً جديداً.' : 'Enter a new email address.');
+      if (!nextEmail || nextEmail === user.email) throw new Error(isAr ? 'يرجى إدخال بريد إلكتروني جديد.' : 'Enter a new email address.');
       const { error: updateError } = await client.auth.updateUser({ email: nextEmail });
       if (updateError) throw updateError;
       setMessage(isAr ? 'أرسلنا رسالة تأكيد إلى البريد الجديد. سيبقى البريد الحالي فعالاً حتى تأكيد التغيير.' : 'A confirmation email was sent to the new address. Your current email remains active until the change is confirmed.');
@@ -134,7 +134,7 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
   const uploadAvatar = async (file?: File) => {
     if (!file || !user) return;
     setMessage(''); setError('');
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setError(isAr ? 'اختاري ملف صورة فقط.' : 'Choose an image file.'); return; }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setError(isAr ? 'يرجى اختيار ملف صورة فقط.' : 'Choose an image file.'); return; }
     if (file.size > 3 * 1024 * 1024) { setError(isAr ? 'حجم الصورة يجب ألا يتجاوز 3 ميغابايت.' : 'Image must be 3 MB or smaller.'); return; }
     setBusy(true);
     try {
@@ -150,7 +150,7 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
       if (signed?.signedUrl) setAvatarPreview(signed.signedUrl);
       setMessage(isAr ? 'تم تحديث الصورة الشخصية.' : 'Profile photo updated.');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : (isAr ? 'تعذّر رفع الصورة. تأكدي من إعداد مساحة الصور.' : 'Could not upload photo. Check the avatar storage setup.'));
+      setError(cause instanceof Error ? cause.message : (isAr ? 'تعذّر رفع الصورة. يرجى التحقق من إعداد مساحة تخزين الصور.' : 'Could not upload photo. Check the avatar storage setup.'));
     } finally { setBusy(false); }
   };
 
@@ -163,14 +163,14 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
       if (enrollError) throw enrollError;
       setMfaFactorId(data.id);
       setMfaQrCode(data.totp.qr_code);
-      setMessage(isAr ? 'امسحي رمز QR بتطبيق المصادقة، ثم أدخلي الرمز المكوّن من 6 أرقام.' : 'Scan the QR code with an authenticator app, then enter its 6-digit code.');
+      setMessage(isAr ? 'يرجى مسح رمز QR باستخدام تطبيق المصادقة، ثم إدخال الرمز المكوّن من 6 أرقام.' : 'Scan the QR code with an authenticator app, then enter its 6-digit code.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : (isAr ? 'تعذّر إعداد التحقق بخطوتين.' : 'Could not start two-factor setup.'));
     } finally { setMfaBusy(false); }
   };
 
   const verifyMfaEnrollment = async () => {
-    if (!mfaFactorId || !/^\d{6}$/.test(mfaCode)) { setError(isAr ? 'أدخلي رمزاً صحيحاً من 6 أرقام.' : 'Enter a valid 6-digit code.'); return; }
+    if (!mfaFactorId || !/^\d{6}$/.test(mfaCode)) { setError(isAr ? 'يرجى إدخال رمز صحيح مكوّن من 6 أرقام.' : 'Enter a valid 6-digit code.'); return; }
     setMfaBusy(true); setMessage(''); setError('');
     try {
       const client = await initializeSupabase();
@@ -189,7 +189,7 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
   };
 
   const disableMfa = async () => {
-    if (!verifiedTotp || !window.confirm(isAr ? 'هل تريدين إيقاف التحقق بخطوتين؟' : 'Turn off two-factor authentication?')) return;
+    if (!verifiedTotp || !window.confirm(isAr ? 'هل ترغب في إيقاف التحقق بخطوتين؟' : 'Turn off two-factor authentication?')) return;
     setMfaBusy(true); setMessage(''); setError('');
     try {
       const client = await initializeSupabase();
@@ -232,7 +232,7 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
       <div className="border-b border-[#E8EEF3] bg-gradient-to-l from-[#F2F9FC] to-white px-5 py-5 sm:px-7">
         <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">SOCIVA · MY ACCOUNT</p>
         <h1 id="account-management-title" className="mt-1 text-xl font-bold text-[#10243A]">{isAr ? (name ? `أهلاً، ${name}` : 'مساحتك الشخصية في SOCIVA') : (name ? `Welcome, ${name}` : 'Your SOCIVA account')}</h1>
-        <p className="mt-1 text-sm text-[#607286]">{isAr ? 'من هون بتقدري تراجعي بيانات حسابك، صفتك، وإعدادات الأمان.' : 'Review your profile, membership type, and account security here.'}</p>
+        <p className="mt-1 text-sm text-[#607286]">{isAr ? 'يمكنك مراجعة بيانات الحساب ونوع الاشتراك وإعدادات الأمان من هذه الصفحة.' : 'Review your profile, membership type, and account security here.'}</p>
       </div>
       {loading ? <div className="p-6 text-sm text-[#718296]">{isAr ? 'جارٍ تحميل بيانات الحساب...' : 'Loading account details...'}</div>
         : !user ? <div className="p-6 text-sm text-[#718296]">{isAr ? 'سجّل الدخول لعرض إعدادات حسابك.' : 'Sign in to view your account settings.'}</div>
@@ -289,13 +289,13 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
                 <button disabled={busy} className="rounded-xl bg-[#10243A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#183B59] disabled:opacity-50">{isAr ? 'تحديث كلمة المرور' : 'Update password'}</button>
               </form>
             </details> : <div className="rounded-2xl border border-[#E0EAF0] bg-[#F7FAFC] p-4 text-xs leading-6 text-[#607286]"><p className="font-bold text-[#10243A]">{isAr ? 'تسجيل الدخول عبر Google' : 'Signed in with Google'}</p><p className="mt-1">{isAr ? 'كلمة المرور تُدار من حساب Google، لذلك لا يظهر خيار تغييرها داخل SOCIVA.' : 'Your password is managed by Google, so password changes are not available inside SOCIVA.'}</p></div>}
-            <div className="rounded-xl border border-[#E0EAF0] bg-[#F7FAFC] p-4 text-xs leading-6 text-[#607286] lg:col-span-2"><div className="mb-1 flex items-center gap-2 font-bold text-[#10243A]"><ShieldCheck className="h-4 w-4 text-[#168BC5]" />{isAr ? 'حالة التحقق' : 'Verification status'}</div><p>{isAr ? 'البريد الإلكتروني:' : 'Email:'} {user.email_confirmed_at ? (isAr ? 'موثّق' : 'Verified') : (isAr ? 'بانتظار التأكيد' : 'Pending confirmation')}</p><p>{isAr ? 'آخر تسجيل دخول:' : 'Last sign-in:'} {user.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleString(isAr ? 'ar-JO' : 'en-GB') : '—'}</p><p>{isAr ? 'لا تشاركي كلمة المرور أو رمز المصادقة مع أي شخص.' : 'Never share your password or authenticator code.'}</p></div>
+            <div className="rounded-xl border border-[#E0EAF0] bg-[#F7FAFC] p-4 text-xs leading-6 text-[#607286] lg:col-span-2"><div className="mb-1 flex items-center gap-2 font-bold text-[#10243A]"><ShieldCheck className="h-4 w-4 text-[#168BC5]" />{isAr ? 'حالة التحقق' : 'Verification status'}</div><p>{isAr ? 'البريد الإلكتروني:' : 'Email:'} {user.email_confirmed_at ? (isAr ? 'موثّق' : 'Verified') : (isAr ? 'بانتظار التأكيد' : 'Pending confirmation')}</p><p>{isAr ? 'آخر تسجيل دخول:' : 'Last sign-in:'} {user.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleString(isAr ? 'ar-JO' : 'en-GB') : '—'}</p><p>{isAr ? 'يرجى عدم مشاركة كلمة المرور أو رمز المصادقة مع أي شخص.' : 'Never share your password or authenticator code.'}</p></div>
             <section className="rounded-xl border border-[#E0EAF0] p-4 lg:col-span-2">
               <h3 className="flex items-center gap-2 text-sm font-bold text-[#10243A]"><MfaIcon className="h-4 w-4 text-[#168BC5]" />{isAr ? 'التحقق بخطوتين' : 'Two-factor authentication'}</h3>
-              <p className="mt-1 text-xs leading-5 text-[#718296]">{isAr ? 'أضيفي طبقة حماية باستخدام تطبيق مصادقة مثل Google Authenticator أو Microsoft Authenticator.' : 'Add another layer of protection with an authenticator app such as Google Authenticator or Microsoft Authenticator.'}</p>
+              <p className="mt-1 text-xs leading-5 text-[#718296]">{isAr ? 'يمكن إضافة طبقة حماية إضافية باستخدام تطبيق مصادقة مثل Google Authenticator أو Microsoft Authenticator.' : 'Add another layer of protection with an authenticator app such as Google Authenticator or Microsoft Authenticator.'}</p>
               {verifiedTotp ? <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><span className="text-xs font-semibold text-[#287451]">{isAr ? 'مفعّل' : 'Enabled'}</span><button type="button" disabled={mfaBusy} onClick={() => void disableMfa()} className="rounded-lg border border-[#E7C8C4] px-3 py-2 text-xs font-semibold text-[#A04444] disabled:opacity-50">{isAr ? 'إيقاف التحقق بخطوتين' : 'Disable two-factor'}</button></div>
               : !mfaQrCode ? <button type="button" disabled={mfaBusy} onClick={() => void startMfaEnrollment()} className="mt-3 rounded-lg bg-[#10243A] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50">{mfaBusy ? (isAr ? 'جارٍ التجهيز...' : 'Preparing...') : (isAr ? 'إعداد التحقق بخطوتين' : 'Set up two-factor')}</button>
-              : <div className="mt-3 space-y-3"><p className="text-xs text-[#607286]">{isAr ? 'امسحي الرمز التالي من تطبيق المصادقة:' : 'Scan this QR code in your authenticator app:'}</p><img src={mfaQrCode.startsWith('data:') ? mfaQrCode : `data:image/svg+xml;utf-8,${encodeURIComponent(mfaQrCode)}`} alt={isAr ? 'رمز إعداد المصادقة' : 'Authenticator setup QR code'} className="h-44 w-44 rounded-lg border bg-white p-2" /><label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'رمز التحقق المكوّن من 6 أرقام' : '6-digit verification code'}<input className={fieldClass} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, '').slice(0, 6))} /></label><div className="flex gap-2"><button type="button" disabled={mfaBusy} onClick={() => void verifyMfaEnrollment()} className="rounded-lg bg-[#10243A] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50">{isAr ? 'تأكيد وتفعيل' : 'Verify and enable'}</button><button type="button" onClick={() => { setMfaQrCode(''); setMfaFactorId(''); setMfaCode(''); }} className="rounded-lg border px-4 py-2.5 text-xs font-semibold text-[#607286]">{isAr ? 'إلغاء' : 'Cancel'}</button></div></div>}
+              : <div className="mt-3 space-y-3"><p className="text-xs text-[#607286]">{isAr ? 'يرجى مسح الرمز التالي باستخدام تطبيق المصادقة:' : 'Scan this QR code in your authenticator app:'}</p><img src={mfaQrCode.startsWith('data:') ? mfaQrCode : `data:image/svg+xml;utf-8,${encodeURIComponent(mfaQrCode)}`} alt={isAr ? 'رمز إعداد المصادقة' : 'Authenticator setup QR code'} className="h-44 w-44 rounded-lg border bg-white p-2" /><label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'رمز التحقق المكوّن من 6 أرقام' : '6-digit verification code'}<input className={fieldClass} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, '').slice(0, 6))} /></label><div className="flex gap-2"><button type="button" disabled={mfaBusy} onClick={() => void verifyMfaEnrollment()} className="rounded-lg bg-[#10243A] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50">{isAr ? 'تأكيد وتفعيل' : 'Verify and enable'}</button><button type="button" onClick={() => { setMfaQrCode(''); setMfaFactorId(''); setMfaCode(''); }} className="rounded-lg border px-4 py-2.5 text-xs font-semibold text-[#607286]">{isAr ? 'إلغاء' : 'Cancel'}</button></div></div>}
             </section>
             <section className="rounded-xl border border-[#E0EAF0] p-4 lg:col-span-2">
               <h3 className="flex items-center gap-2 text-sm font-bold text-[#10243A]"><LogOut className="h-4 w-4 text-[#168BC5]" />{isAr ? 'الجلسات النشطة' : 'Active sessions'}</h3>

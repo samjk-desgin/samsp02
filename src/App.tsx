@@ -80,7 +80,10 @@ function AppShell() {
 
   useEffect(() => {
     if (!authReady) return;
-    const requested = getInitialPage();
+    const requestedPage = getInitialPage();
+    // A signed-in visitor landing on the root page should see their account dashboard first.
+    // Explicit routes and post-auth return destinations keep their requested destination.
+    const requested = session && requestedPage === 'home' ? 'account' : requestedPage;
     if (AUTH_REQUIRED_PAGES.has(requested) && !session) {
       setCurrentPage('home');
       setPendingPage(requested);

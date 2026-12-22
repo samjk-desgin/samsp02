@@ -321,52 +321,136 @@ html[data-theme="dark"] {
 }
 
 
-/* Final contrast guard: never allow dark text to remain on dark surfaces. */
-html[data-theme="dark"] #root main,
-html[data-theme="dark"] #root header,
-html[data-theme="dark"] #root footer {
-  color: #F2F6FA !important;
+
+/* Balanced contrast refinement: layered surfaces and a deliberate text hierarchy. */
+html[data-theme="dark"] #root main {
+  color: #DDE7EF;
 }
 
-html[data-theme="dark"] #root main *,
-html[data-theme="dark"] #root header *,
-html[data-theme="dark"] #root footer * {
-  color: #F2F6FA !important;
-}
-
-/* Re-colour common pale utility backgrounds before enforcing light text. */
-html[data-theme="dark"] #root [class*="bg-"][class*="-50"],
-html[data-theme="dark"] #root [class*="bg-"][class*="-100"] {
-  background-color: var(--sociva-dark-surface) !important;
-}
-
-html[data-theme="dark"] #root [class*="bg-white"],
-html[data-theme="dark"] #root [class*="bg-[#F"],
-html[data-theme="dark"] #root [class*="bg-[#E"],
-html[data-theme="dark"] #root [class*="bg-[#D"] {
-  background-color: var(--sociva-dark-surface) !important;
+/* Keep cards distinct instead of painting every panel the same shade. */
+html[data-theme="dark"] #root main [class*="bg-white"] {
+  background-color: #20384C !important;
   background-image: none !important;
 }
-
-/* Keep input text, prompts, and dropdown choices readable in every browser. */
-html[data-theme="dark"] #root input,
-html[data-theme="dark"] #root textarea,
-html[data-theme="dark"] #root select,
-html[data-theme="dark"] #root option {
-  color: #F2F6FA !important;
-  background-color: var(--sociva-dark-input) !important;
-  border-color: var(--sociva-dark-border) !important;
+html[data-theme="dark"] #root main [class*="bg-[#F4"],
+html[data-theme="dark"] #root main [class*="bg-[#F7"],
+html[data-theme="dark"] #root main [class*="bg-[#F8"],
+html[data-theme="dark"] #root main [class*="bg-[#F2"] {
+  background-color: #29445A !important;
+  background-image: none !important;
 }
-html[data-theme="dark"] #root input::placeholder,
-html[data-theme="dark"] #root textarea::placeholder {
-  color: #C0CDD9 !important;
+html[data-theme="dark"] #root main [class*="bg-[#DDF1FA]"],
+html[data-theme="dark"] #root main [class*="bg-[#EAF4F8]"],
+html[data-theme="dark"] #root main [class*="bg-[#F4FAFD]"] {
+  background-color: #31546A !important;
+}
+html[data-theme="dark"] #root main [class*="bg-[#F1F8F5]"] {
+  background-color: #25483F !important;
+}
+html[data-theme="dark"] #root main [class*="bg-[#FFF4F2]"],
+html[data-theme="dark"] #root main [class*="bg-[#FFF8F8]"] {
+  background-color: #4A3338 !important;
+}
+html[data-theme="dark"] #root main [class*="bg-amber-50"] {
+  background-color: #4A402C !important;
+}
+
+/* Restore hierarchy: strong headings, comfortable body copy, quieter metadata. */
+html[data-theme="dark"] #root main h1,
+html[data-theme="dark"] #root main h2,
+html[data-theme="dark"] #root main h3,
+html[data-theme="dark"] #root main h4,
+html[data-theme="dark"] #root main legend,
+html[data-theme="dark"] #root main th,
+html[data-theme="dark"] #root main strong,
+html[data-theme="dark"] #root main b {
+  color: #EDF3F7 !important;
+}
+html[data-theme="dark"] #root main p {
+  color: #B9CAD6 !important;
+}
+html[data-theme="dark"] #root main [class*="text-[#10243A]"],
+html[data-theme="dark"] #root main [class*="text-[#172B3A]"] {
+  color: #EAF1F6 !important;
+}
+html[data-theme="dark"] #root main [class*="text-[#243B50]"],
+html[data-theme="dark"] #root main [class*="text-[#40566A]"] {
+  color: #D1DEE7 !important;
+}
+html[data-theme="dark"] #root main [class*="text-[#4B6073]"],
+html[data-theme="dark"] #root main [class*="text-[#5A6F82]"],
+html[data-theme="dark"] #root main [class*="text-[#607286]"] {
+  color: #B9CAD6 !important;
+}
+html[data-theme="dark"] #root main [class*="text-[#718296]"],
+html[data-theme="dark"] #root main [class*="text-[#718294]"],
+html[data-theme="dark"] #root main [class*="text-[#9BB0C4]"],
+html[data-theme="dark"] #root main [class*="text-[#CBD6E2]"] {
+  color: #97ADBE !important;
+}
+html[data-theme="dark"] #root main [class*="text-[#176B87]"],
+html[data-theme="dark"] #root main [class*="text-[#145477]"],
+html[data-theme="dark"] #root main [class*="text-[#168BC5]"] {
+  color: #8BD5F2 !important;
+}
+html[data-theme="dark"] #root main [class*="text-[#20A58A]"],
+html[data-theme="dark"] #root main [class*="text-[#287451]"] {
+  color: #69D9BE !important;
+}
+html[data-theme="dark"] #root main [class*="text-[#A04444]"],
+html[data-theme="dark"] #root main [class*="text-[#9E2424]"],
+html[data-theme="dark"] #root main [class*="text-[#B42318]"] {
+  color: #FFB4B4 !important;
+}
+html[data-theme="dark"] #root main [class*="text-amber-950"] {
+  color: #F5D999 !important;
+}
+
+/* White is reserved for true emphasis and dark primary buttons, not every sentence. */
+html[data-theme="dark"] #root main [class*="text-white"] {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] #root main [class*="text-slate-200"],
+html[data-theme="dark"] #root main [class*="text-slate-300"] {
+  color: #C5D3DD !important;
+}
+
+/* Give cards, dividers and fields quiet definition. */
+html[data-theme="dark"] #root [class*="border-[#DCE4EC]"],
+html[data-theme="dark"] #root [class*="border-[#DCE8F0]"],
+html[data-theme="dark"] #root [class*="border-[#E0EAF0]"],
+html[data-theme="dark"] #root [class*="border-[#E8EEF3]"],
+html[data-theme="dark"] #root [class*="border-[#EEF2F6]"],
+html[data-theme="dark"] #root [class*="border-[#CBD6E2]"],
+html[data-theme="dark"] #root [class*="border-[#C9DCE8]"],
+html[data-theme="dark"] #root [class*="divide-[#EEF2F6]"] {
+  border-color: #425D73 !important;
+}
+
+/* Keep inputs darker than cards so they read as interactive controls. */
+html[data-theme="dark"] #root main input,
+html[data-theme="dark"] #root main select,
+html[data-theme="dark"] #root main textarea {
+  background-color: #14283A !important;
+  color: #EAF1F6 !important;
+  border-color: #526D82 !important;
+}
+html[data-theme="dark"] #root main input::placeholder,
+html[data-theme="dark"] #root main textarea::placeholder {
+  color: #9FB2C1 !important;
   opacity: 1 !important;
 }
+html[data-theme="dark"] #root main select option {
+  background-color: #20384C;
+  color: #EAF1F6;
+}
 
-/* Restore clear accent colours for links and status indicators after the contrast guard. */
-html[data-theme="dark"] #root main a,
-html[data-theme="dark"] #root header a {
-  color: #9ADCF5 !important;
+/* Keep primary actions blue and secondary accents turquoise, rather than all-white. */
+html[data-theme="dark"] #root main a {
+  color: #8BD5F2 !important;
+}
+html[data-theme="dark"] #root main button:not([class*="bg-[#10243A]"]):not([class*="bg-[#176B87]"]):not([class*="bg-gradient"]) {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 html[data-theme="dark"] #root main [role="alert"] {
   color: #FFE4E4 !important;
@@ -375,4 +459,20 @@ html[data-theme="dark"] #root main [role="alert"] {
 html[data-theme="dark"] #root main [role="status"] {
   color: #DDF7EC !important;
   background-color: #25483F !important;
+}
+
+/* The navigation and footer keep their own identity, with subdued secondary labels. */
+html[data-theme="dark"] header {
+  background-color: #1A3043 !important;
+  border-color: #425D73 !important;
+}
+html[data-theme="dark"] header nav {
+  background-color: #14283A !important;
+}
+html[data-theme="dark"] header nav [aria-current="page"] {
+  background-color: #34536C !important;
+  color: #F2F6FA !important;
+}
+html[data-theme="dark"] footer {
+  background-color: #13283A !important;
 }

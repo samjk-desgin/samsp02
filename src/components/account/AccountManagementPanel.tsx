@@ -18,6 +18,7 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
   const [name, setName] = useState('');
   const [role, setRole] = useState<UserRole>('employee');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -45,6 +46,7 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
         const metadata = currentUser.user_metadata ?? {};
         setName(String(metadata.display_name || metadata.full_name || metadata.name || ''));
         setEmail(currentUser.email ?? '');
+        setPhone(String(metadata.phone_number || ''));
         const avatarPath = typeof metadata.avatar_path === 'string' ? metadata.avatar_path : '';
         if (avatarPath) {
           const { data: signedAvatar } = await client.storage.from('sociva-avatars').createSignedUrl(avatarPath, 3600);
@@ -82,7 +84,7 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
       if (!client || !user) throw new Error(isAr ? 'تعذّر الاتصال بالحساب.' : 'Could not connect to your account.');
       const cleanName = name.trim();
       if (cleanName.length < 2) throw new Error(isAr ? 'يرجى إدخال اسم صحيح.' : 'Please enter a valid name.');
-      const { error: authError } = await client.auth.updateUser({ data: { display_name: cleanName, user_role: role } });
+      const { error: authError } = await client.auth.updateUser({ data: { display_name: cleanName, user_role: role, phone_number: phone.trim() } });
       if (authError) throw authError;
       const { error: profileError } = await client.from('profiles').upsert({
         id: user.id, display_name: cleanName, user_role: role, updated_at: new Date().toISOString(),
@@ -254,9 +256,9 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
             )}
           {tab === 'profile' ? <form onSubmit={saveProfile} className="grid gap-4 px-5 py-5 sm:grid-cols-2 sm:px-7">
             <label className="text-sm font-semibold text-[#40566A] sm:col-span-2">{isAr ? 'الاسم الظاهر' : 'Display name'}<input className={fieldClass} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required minLength={2} maxLength={80} /></label>
-            <div className="text-sm font-semibold text-[#40566A]">{isAr ? 'البريد الإلكتروني' : 'Email address'}<div className={`${fieldClass} flex items-center gap-2 bg-[#F7FAFC] font-normal`}><Mail className="h-4 w-4 text-[#718296]" />{user.email}</div></div>
+            <label className="text-sm font-semibold text-[#40566A]">{isAr ? 'رقم الهاتف' : 'Phone number'}<input className={fieldClass} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" inputMode="tel" maxLength={25} placeholder={isAr ? 'اختياري' : 'Optional'} /></label>
             <label className="text-sm font-semibold text-[#40566A]">{isAr ? 'صفة الاشتراك' : 'Membership type'}<select className={fieldClass} value={role} onChange={(e) => setRole(e.target.value as UserRole)}><option value="employee">{isAr ? 'موظف' : 'Employee'}</option><option value="voluntary_subscriber">{isAr ? 'مشترك اختيارياً' : 'Voluntary subscriber'}</option><option value="retiree">{isAr ? 'متقاعد' : 'Retiree'}</option></select></label>
-            <div className="rounded-xl bg-[#F7FAFC] p-3 text-xs text-[#607286] sm:col-span-2"><p>{isAr ? 'تاريخ إنشاء الحساب:' : 'Account created:'} {user.created_at ? new Date(user.created_at).toLocaleDateString(isAr ? 'ar-JO' : 'en-GB') : '—'}</p><p className="mt-1">{isAr ? 'طريقة الدخول:' : 'Sign-in method:'} {provider === 'google' ? 'Google' : (isAr ? 'البريد الإلكتروني وكلمة المرور' : 'Email and password')}</p></div>
+            <div className="rounded-xl border border-[#E0EAF0] bg-[#F7FAFC] p-4 text-xs leading-6 text-[#607286] sm:col-span-2"><p className="font-bold text-[#10243A]">{isAr ? 'معلومات الحساب' : 'Account information'}</p><p className="mt-2">{isAr ? 'البريد الإلكتروني:' : 'Email address:'} {user.email || '—'}</p><p className="mt-1">{isAr ? 'تاريخ إنشاء الحساب:' : 'Account created:'} {user.created_at ? new Date(user.created_at).toLocaleDateString(isAr ? 'ar-JO' : 'en-GB') : '—'}</p><p className="mt-1">{isAr ? 'طريقة الدخول:' : 'Sign-in method:'} {provider === 'google' ? 'Google' : (isAr ? 'البريد الإلكتروني وكلمة المرور' : 'Email and password')}</p><p className="mt-1">{isAr ? 'رقم الهاتف يُحفظ ضمن بيانات ملفك الشخصي في SOCIVA.' : 'Your phone number is saved in your SOCIVA profile details.'}</p></div>
             <div className="sm:col-span-2"><button disabled={busy} type="submit" className="inline-flex items-center gap-2 rounded-xl bg-[#10243A] px-5 py-3 text-sm font-bold text-white hover:bg-[#183B59] disabled:opacity-50"><Save className="h-4 w-4" />{busy ? (isAr ? 'جارٍ الحفظ...' : 'Saving...') : (isAr ? 'حفظ التغييرات' : 'Save changes')}</button></div>
           </form> : <div className="grid gap-6 px-5 py-5 sm:px-7 lg:grid-cols-2">
             <details className="group rounded-2xl border border-[#E0EAF0] p-4">

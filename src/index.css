@@ -476,3 +476,69 @@ html[data-theme="dark"] header nav [aria-current="page"] {
 html[data-theme="dark"] footer {
   background-color: #13283A !important;
 }
+
+
+/* Finish the remaining pale utility surfaces used by the account and calculator screens. */
+html[data-theme="dark"] #root [class*="bg-[#EFF8FC]"],
+html[data-theme="dark"] #root [class*="bg-[#F3F7FA]"],
+html[data-theme="dark"] #root [class*="bg-[#F6F9FB]"],
+html[data-theme="dark"] #root [class*="bg-[#F8FAFC]"],
+html[data-theme="dark"] #root [class*="bg-[#F4F8FB]"],
+html[data-theme="dark"] #root [class*="bg-[#FBFDFF]"],
+html[data-theme="dark"] #root [class*="bg-[#F0F4F8]"],
+html[data-theme="dark"] #root [class*="bg-[#FFFCF4]"],
+html[data-theme="dark"] #root [class*="bg-[#FFFBF2]"] {
+  background-color: #29445A !important;
+  background-image: none !important;
+}
+
+/* Selected profile cards and soft informational panels need a visible blue tint. */
+html[data-theme="dark"] #root [class*="bg-[#D9EFF9]"],
+html[data-theme="dark"] #root [class*="bg-[#D8F1E8]"],
+html[data-theme="dark"] #root [class*="bg-[#E2EAF1]"],
+html[data-theme="dark"] #root [class*="bg-[#E2E8F0]"],
+html[data-theme="dark"] #root [class*="bg-[#EFF6FA]"] {
+  background-color: #31546A !important;
+}
+
+/* Warm warning and destructive-action surfaces remain distinguishable. */
+html[data-theme="dark"] #root [class*="bg-[#FFF5F5]"],
+html[data-theme="dark"] #root [class*="bg-[#FFFCFC]"],
+html[data-theme="dark"] #root [class*="bg-[#FCEEEE]"],
+html[data-theme="dark"] #root [class*="bg-[#FFF3F3]"] {
+  background-color: #4A3338 !important;
+}
+html[data-theme="dark"] #root [class*="bg-[#FFFCF4]"],
+html[data-theme="dark"] #root [class*="bg-[#FFFBF2]"] {
+  background-color: #4A402C !important;
+}
+
+/* Additional legacy foreground tokens that otherwise stay too dark on blue-grey cards. */
+html[data-theme="dark"] #root [class*="text-[#0875A8]"],
+html[data-theme="dark"] #root [class*="text-[#168BC5]"],
+html[data-theme="dark"] #root [class*="text-[#176B87]"] {
+  color: #8BD5F2 !important;
+}
+html[data-theme="dark"] #root [class*="text-[#167A5A]"],
+html[data-theme="dark"] #root [class*="text-[#287451]"] {
+  color: #69D9BE !important;
+}
+html[data-theme="dark"] #root [class*="text-[#496477]"],
+html[data-theme="dark"] #root [class*="text-[#6D5832]"] {
+  color: #D1DEE7 !important;
+}
+html[data-theme="dark"] #root [class*="text-[#9B3F3F]"],
+html[data-theme="dark"] #root [class*="text-[#B04444]"] {
+  color: #FFB4B4 !important;
+}
+
+/* Keep the tiny white accents/icons legible without whitening every label. */
+html[data-theme="dark"] #root [class*="bg-white/"] [class*="text-[#10243A]"],
+html[data-theme="dark"] #root [class*="bg-white/"] [class*="text-[#172B3A]"] {
+  color: #EAF1F6 !important;
+}
+html[data-theme="dark"] #root main button:focus-visible,
+html[data-theme="dark"] #root main a:focus-visible,
+html[data-theme="dark"] #root header button:focus-visible {
+  outline-color: #8BD5F2 !important;
+}

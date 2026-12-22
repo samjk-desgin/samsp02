@@ -171,3 +171,397 @@ html[data-theme="dark"] main td,
 html[data-theme="dark"] main hr {
   border-color: var(--sociva-dark-border);
 }
+
+
+/* Refined SOCIVA dark palette: deep blue-grey, never pure black. */
+html[data-theme="dark"] {
+  --sociva-dark-bg: #172B3D;
+  --sociva-dark-surface: #20384C;
+  --sociva-dark-raised: #29445A;
+  --sociva-dark-input: #14283A;
+  --sociva-dark-ink: #F2F6FA;
+  --sociva-dark-muted: #C0CDD9;
+  --sociva-dark-border: #425D73;
+  --sociva-dark-blue: #8BD5F2;
+  --sociva-dark-teal: #62D6BD;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root > div.flex {
+  background-color: var(--sociva-dark-bg) !important;
+  color: var(--sociva-dark-ink) !important;
+}
+
+/* Convert all pale app surfaces to layered blue-grey surfaces. */
+html[data-theme="dark"] #root [class*="bg-white"],
+html[data-theme="dark"] #root [class*="bg-[#F"],
+html[data-theme="dark"] #root [class*="bg-[#E"],
+html[data-theme="dark"] #root [class*="bg-[#D"],
+html[data-theme="dark"] #root [class*="bg-slate-50"],
+html[data-theme="dark"] #root [class*="bg-gray-50"],
+html[data-theme="dark"] #root [class*="bg-zinc-50"] {
+  background-color: var(--sociva-dark-surface) !important;
+}
+
+/* Pale gradient headers/cards were staying light in the previous theme. */
+html[data-theme="dark"] #root [class*="from-[#F"],
+html[data-theme="dark"] #root [class*="to-white"] {
+  background-image: none !important;
+  background-color: var(--sociva-dark-surface) !important;
+}
+
+/* Preserve the meaning of status and selected-state colors, but soften them. */
+html[data-theme="dark"] #root [class*="bg-[#DDF1FA]"],
+html[data-theme="dark"] #root [class*="bg-[#EAF4F8]"],
+html[data-theme="dark"] #root [class*="bg-[#F4FAFD]"] {
+  background-color: #294B63 !important;
+}
+html[data-theme="dark"] #root [class*="bg-[#F1F8F5]"] {
+  background-color: #25483F !important;
+}
+html[data-theme="dark"] #root [class*="bg-[#FFF4F2]"],
+html[data-theme="dark"] #root [class*="bg-[#FFF8F8]"] {
+  background-color: #4A3338 !important;
+}
+html[data-theme="dark"] #root [class*="bg-amber-50"] {
+  background-color: #4A402C !important;
+}
+
+/* Make every existing dark-on-light text token readable on the darker surfaces. */
+html[data-theme="dark"] #root [class*="text-[#10243A]"],
+html[data-theme="dark"] #root [class*="text-[#172B3A]"],
+html[data-theme="dark"] #root [class*="text-[#243B50]"],
+html[data-theme="dark"] #root [class*="text-[#40566A]"],
+html[data-theme="dark"] #root [class*="text-[#4B6073]"],
+html[data-theme="dark"] #root [class*="text-[#5A6F82]"],
+html[data-theme="dark"] #root [class*="text-[#607286]"],
+html[data-theme="dark"] #root [class*="text-[#718296]"],
+html[data-theme="dark"] #root [class*="text-[#718294]"] {
+  color: var(--sociva-dark-ink) !important;
+}
+
+html[data-theme="dark"] #root [class*="text-[#176B87]"],
+html[data-theme="dark"] #root [class*="text-[#145477]"],
+html[data-theme="dark"] #root [class*="text-[#168BC5]"] {
+  color: var(--sociva-dark-blue) !important;
+}
+html[data-theme="dark"] #root [class*="text-[#20A58A]"],
+html[data-theme="dark"] #root [class*="text-[#287451]"] {
+  color: var(--sociva-dark-teal) !important;
+}
+html[data-theme="dark"] #root [class*="text-[#A04444]"],
+html[data-theme="dark"] #root [class*="text-[#9E2424]"],
+html[data-theme="dark"] #root [class*="text-[#B42318]"] {
+  color: #FFB4B4 !important;
+}
+html[data-theme="dark"] #root [class*="text-amber-950"] {
+  color: #F8D99A !important;
+}
+
+/* Muted copy uses a softer grey-blue, while text-white remains white. */
+html[data-theme="dark"] #root main p[class*="text-[#607286]"],
+html[data-theme="dark"] #root main p[class*="text-[#718296]"],
+html[data-theme="dark"] #root main span[class*="text-[#718296]"],
+html[data-theme="dark"] #root header [class*="text-[#718296]"] {
+  color: var(--sociva-dark-muted) !important;
+}
+
+html[data-theme="dark"] #root [class*="border-[#DCE4EC]"],
+html[data-theme="dark"] #root [class*="border-[#DCE8F0]"],
+html[data-theme="dark"] #root [class*="border-[#E0EAF0]"],
+html[data-theme="dark"] #root [class*="border-[#E8EEF3]"],
+html[data-theme="dark"] #root [class*="border-[#EEF2F6]"],
+html[data-theme="dark"] #root [class*="border-[#CBD6E2]"],
+html[data-theme="dark"] #root [class*="border-[#C9DCE8]"],
+html[data-theme="dark"] #root [class*="divide-[#EEF2F6]"] {
+  border-color: var(--sociva-dark-border) !important;
+}
+
+html[data-theme="dark"] header {
+  background-color: #1A3043 !important;
+  border-color: var(--sociva-dark-border) !important;
+}
+html[data-theme="dark"] header nav {
+  background-color: #14283A !important;
+}
+html[data-theme="dark"] header nav [aria-current="page"] {
+  background-color: #34536C !important;
+  color: #F2F6FA !important;
+}
+html[data-theme="dark"] footer {
+  background-color: #13283A !important;
+}
+
+html[data-theme="dark"] #root main input,
+html[data-theme="dark"] #root main select,
+html[data-theme="dark"] #root main textarea {
+  background-color: var(--sociva-dark-input) !important;
+  color: var(--sociva-dark-ink) !important;
+  border-color: var(--sociva-dark-border) !important;
+}
+html[data-theme="dark"] #root main input::placeholder,
+html[data-theme="dark"] #root main textarea::placeholder {
+  color: #A9BAC9 !important;
+  opacity: 1;
+}
+html[data-theme="dark"] #root main select option {
+  background-color: var(--sociva-dark-surface);
+  color: var(--sociva-dark-ink);
+}
+html[data-theme="dark"] #root main table,
+html[data-theme="dark"] #root main th,
+html[data-theme="dark"] #root main td,
+html[data-theme="dark"] #root main hr {
+  border-color: var(--sociva-dark-border) !important;
+}
+
+/* Ensure all native controls keep a dark colour scheme in supported browsers. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+
+
+/* Balanced contrast refinement: layered surfaces and a deliberate text hierarchy. */
+html[data-theme="dark"] #root main {
+  color: #DDE7EF;
+}
+
+/* Keep cards distinct instead of painting every panel the same shade. */
+html[data-theme="dark"] #root main [class*="bg-white"] {
+  background-color: #20384C !important;
+  background-image: none !important;
+}
+html[data-theme="dark"] #root main [class*="bg-[#F4"],
+html[data-theme="dark"] #root main [class*="bg-[#F7"],
+html[data-theme="dark"] #root main [class*="bg-[#F8"],
+html[data-theme="dark"] #root main [class*="bg-[#F2"] {
+  background-color: #29445A !important;
+  background-image: none !important;
+}
+html[data-theme="dark"] #root main [class*="bg-[#DDF1FA]"],
+html[data-theme="dark"] #root main [class*="bg-[#EAF4F8]"],
+html[data-theme="dark"] #root main [class*="bg-[#F4FAFD]"] {
+  background-color: #31546A !important;
+}
+html[data-theme="dark"] #root main [class*="bg-[#F1F8F5]"] {
+  background-color: #25483F !important;
+}
+html[data-theme="dark"] #root main [class*="bg-[#FFF4F2]"],
+html[data-theme="dark"] #root main [class*="bg-[#FFF8F8]"] {
+  background-color: #4A3338 !important;
+}
+html[data-theme="dark"] #root main [class*="bg-amber-50"] {
+  background-color: #4A402C !important;
+}
+
+/* Restore hierarchy: strong headings, comfortable body copy, quieter metadata. */
+html[data-theme="dark"] #root main h1,
+html[data-theme="dark"] #root main h2,
+html[data-theme="dark"] #root main h3,
+html[data-theme="dark"] #root main h4,
+html[data-theme="dark"] #root main legend,
+html[data-theme="dark"] #root main th,
+html[data-theme="dark"] #root main strong,
+html[data-theme="dark"] #root main b {
+  color: #EDF3F7 !important;
+}
+html[data-theme="dark"] #root main p {
+  color: #B9CAD6 !important;
+}
+html[data-theme="dark"] #root main [class*="text-[#10243A]"],
+html[data-theme="dark"] #root main [class*="text-[#172B3A]"] {
+  color: #EAF1F6 !important;
+}
+html[data-theme="dark"] #root main [class*="text-[#243B50]"],
+html[data-theme="dark"] #root main [class*="text-[#40566A]"] {
+  color: #D1DEE7 !important;
+}
+html[data-theme="dark"] #root main [class*="text-[#4B6073]"],
+html[data-theme="dark"] #root main [class*="text-[#5A6F82]"],
+html[data-theme="dark"] #root main [class*="text-[#607286]"] {
+  color: #B9CAD6 !important;
+}
+html[data-theme="dark"] #root main [class*="text-[#718296]"],
+html[data-theme="dark"] #root main [class*="text-[#718294]"],
+html[data-theme="dark"] #root main [class*="text-[#9BB0C4]"],
+html[data-theme="dark"] #root main [class*="text-[#CBD6E2]"] {
+  color: #97ADBE !important;
+}
+html[data-theme="dark"] #root main [class*="text-[#176B87]"],
+html[data-theme="dark"] #root main [class*="text-[#145477]"],
+html[data-theme="dark"] #root main [class*="text-[#168BC5]"] {
+  color: #8BD5F2 !important;
+}
+html[data-theme="dark"] #root main [class*="text-[#20A58A]"],
+html[data-theme="dark"] #root main [class*="text-[#287451]"] {
+  color: #69D9BE !important;
+}
+html[data-theme="dark"] #root main [class*="text-[#A04444]"],
+html[data-theme="dark"] #root main [class*="text-[#9E2424]"],
+html[data-theme="dark"] #root main [class*="text-[#B42318]"] {
+  color: #FFB4B4 !important;
+}
+html[data-theme="dark"] #root main [class*="text-amber-950"] {
+  color: #F5D999 !important;
+}
+
+/* White is reserved for true emphasis and dark primary buttons, not every sentence. */
+html[data-theme="dark"] #root main [class*="text-white"] {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] #root main [class*="text-slate-200"],
+html[data-theme="dark"] #root main [class*="text-slate-300"] {
+  color: #C5D3DD !important;
+}
+
+/* Give cards, dividers and fields quiet definition. */
+html[data-theme="dark"] #root [class*="border-[#DCE4EC]"],
+html[data-theme="dark"] #root [class*="border-[#DCE8F0]"],
+html[data-theme="dark"] #root [class*="border-[#E0EAF0]"],
+html[data-theme="dark"] #root [class*="border-[#E8EEF3]"],
+html[data-theme="dark"] #root [class*="border-[#EEF2F6]"],
+html[data-theme="dark"] #root [class*="border-[#CBD6E2]"],
+html[data-theme="dark"] #root [class*="border-[#C9DCE8]"],
+html[data-theme="dark"] #root [class*="divide-[#EEF2F6]"] {
+  border-color: #425D73 !important;
+}
+
+/* Keep inputs darker than cards so they read as interactive controls. */
+html[data-theme="dark"] #root main input,
+html[data-theme="dark"] #root main select,
+html[data-theme="dark"] #root main textarea {
+  background-color: #14283A !important;
+  color: #EAF1F6 !important;
+  border-color: #526D82 !important;
+}
+html[data-theme="dark"] #root main input::placeholder,
+html[data-theme="dark"] #root main textarea::placeholder {
+  color: #9FB2C1 !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] #root main select option {
+  background-color: #20384C;
+  color: #EAF1F6;
+}
+
+/* Keep primary actions blue and secondary accents turquoise, rather than all-white. */
+html[data-theme="dark"] #root main a {
+  color: #8BD5F2 !important;
+}
+html[data-theme="dark"] #root main button:not([class*="bg-[#10243A]"]):not([class*="bg-[#176B87]"]):not([class*="bg-gradient"]) {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+html[data-theme="dark"] #root main [role="alert"] {
+  color: #FFE4E4 !important;
+  background-color: #4A3338 !important;
+}
+html[data-theme="dark"] #root main [role="status"] {
+  color: #DDF7EC !important;
+  background-color: #25483F !important;
+}
+
+/* The navigation and footer keep their own identity, with subdued secondary labels. */
+html[data-theme="dark"] header {
+  background-color: #1A3043 !important;
+  border-color: #425D73 !important;
+}
+html[data-theme="dark"] header nav {
+  background-color: #14283A !important;
+}
+html[data-theme="dark"] header nav [aria-current="page"] {
+  background-color: #34536C !important;
+  color: #F2F6FA !important;
+}
+html[data-theme="dark"] footer {
+  background-color: #13283A !important;
+}
+
+
+/* Finish the remaining pale utility surfaces used by the account and calculator screens. */
+html[data-theme="dark"] #root [class*="bg-[#EFF8FC]"],
+html[data-theme="dark"] #root [class*="bg-[#F3F7FA]"],
+html[data-theme="dark"] #root [class*="bg-[#F6F9FB]"],
+html[data-theme="dark"] #root [class*="bg-[#F8FAFC]"],
+html[data-theme="dark"] #root [class*="bg-[#F4F8FB]"],
+html[data-theme="dark"] #root [class*="bg-[#FBFDFF]"],
+html[data-theme="dark"] #root [class*="bg-[#F0F4F8]"],
+html[data-theme="dark"] #root [class*="bg-[#FFFCF4]"],
+html[data-theme="dark"] #root [class*="bg-[#FFFBF2]"] {
+  background-color: #29445A !important;
+  background-image: none !important;
+}
+
+/* Selected profile cards and soft informational panels need a visible blue tint. */
+html[data-theme="dark"] #root [class*="bg-[#D9EFF9]"],
+html[data-theme="dark"] #root [class*="bg-[#D8F1E8]"],
+html[data-theme="dark"] #root [class*="bg-[#E2EAF1]"],
+html[data-theme="dark"] #root [class*="bg-[#E2E8F0]"],
+html[data-theme="dark"] #root [class*="bg-[#EFF6FA]"] {
+  background-color: #31546A !important;
+}
+
+/* Warm warning and destructive-action surfaces remain distinguishable. */
+html[data-theme="dark"] #root [class*="bg-[#FFF5F5]"],
+html[data-theme="dark"] #root [class*="bg-[#FFFCFC]"],
+html[data-theme="dark"] #root [class*="bg-[#FCEEEE]"],
+html[data-theme="dark"] #root [class*="bg-[#FFF3F3]"] {
+  background-color: #4A3338 !important;
+}
+html[data-theme="dark"] #root [class*="bg-[#FFFCF4]"],
+html[data-theme="dark"] #root [class*="bg-[#FFFBF2]"] {
+  background-color: #4A402C !important;
+}
+
+/* Additional legacy foreground tokens that otherwise stay too dark on blue-grey cards. */
+html[data-theme="dark"] #root [class*="text-[#0875A8]"],
+html[data-theme="dark"] #root [class*="text-[#168BC5]"],
+html[data-theme="dark"] #root [class*="text-[#176B87]"] {
+  color: #8BD5F2 !important;
+}
+html[data-theme="dark"] #root [class*="text-[#167A5A]"],
+html[data-theme="dark"] #root [class*="text-[#287451]"] {
+  color: #69D9BE !important;
+}
+html[data-theme="dark"] #root [class*="text-[#496477]"],
+html[data-theme="dark"] #root [class*="text-[#6D5832]"] {
+  color: #D1DEE7 !important;
+}
+html[data-theme="dark"] #root [class*="text-[#9B3F3F]"],
+html[data-theme="dark"] #root [class*="text-[#B04444]"] {
+  color: #FFB4B4 !important;
+}
+
+/* Keep the tiny white accents/icons legible without whitening every label. */
+html[data-theme="dark"] #root [class*="bg-white/"] [class*="text-[#10243A]"],
+html[data-theme="dark"] #root [class*="bg-white/"] [class*="text-[#172B3A]"] {
+  color: #EAF1F6 !important;
+}
+html[data-theme="dark"] #root main button:focus-visible,
+html[data-theme="dark"] #root main a:focus-visible,
+html[data-theme="dark"] #root header button:focus-visible {
+  outline-color: #8BD5F2 !important;
+}
+
+/* Targeted contrast fixes for the retirement advisor form shown in the preview. */
+html[data-theme="dark"] #root main label[class*="text-[#30485E]"],
+html[data-theme="dark"] #root main [class*="text-[#30485E]"],
+html[data-theme="dark"] #root main [class*="text-[#40566B]"],
+html[data-theme="dark"] #root main [class*="text-[#40566A]"] {
+  color: #D5E1E9 !important;
+}
+
+html[data-theme="dark"] #root main [class*="bg-[#F5FAFD]"] {
+  background-color: #29445A !important;
+  color: #D5E1E9 !important;
+}
+
+html[data-theme="dark"] #root main label input::placeholder {
+  color: #AFC0CE !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] #root main input[type="checkbox"] + span,
+html[data-theme="dark"] #root main label:has(input[type="checkbox"]) {
+  color: #D5E1E9 !important;
+}

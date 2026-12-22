@@ -21,6 +21,8 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
   const [phone, setPhone] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
@@ -168,7 +170,7 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
   };
 
   const verifyMfaEnrollment = async () => {
-    if (!mfaFactorId || !/^\\d{6}$/.test(mfaCode)) { setError(isAr ? 'أدخلي رمزاً صحيحاً من 6 أرقام.' : 'Enter a valid 6-digit code.'); return; }
+    if (!mfaFactorId || !/^\d{6}$/.test(mfaCode)) { setError(isAr ? 'أدخلي رمزاً صحيحاً من 6 أرقام.' : 'Enter a valid 6-digit code.'); return; }
     setMfaBusy(true); setMessage(''); setError('');
     try {
       const client = await initializeSupabase();
@@ -222,6 +224,7 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
   const avatar = avatarPreview || user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
   const verifiedTotp = mfaFactors.find((factor) => factor.factor_type === 'totp' && factor.status === 'verified');
   const provider = String(user?.app_metadata?.provider || 'email');
+  const supportsPasswordChange = provider === 'email' || (user?.identities ?? []).some((identity) => identity.provider === 'email');
   const fieldClass = 'mt-1 w-full rounded-xl border border-[#CBD6E2] bg-white px-3 py-2.5 text-sm text-[#172B3A] outline-none focus:border-[#168BC5] focus:ring-2 focus:ring-[#168BC5]/15';
 
   return (
@@ -273,7 +276,7 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
                 <button disabled={busy || email.trim().toLowerCase() === (user.email || '').toLowerCase()} className="rounded-xl border border-[#C9DCE8] px-4 py-2.5 text-xs font-bold text-[#176B87] hover:bg-[#F4FAFD] disabled:opacity-40">{isAr ? 'إرسال طلب التغيير' : 'Request email change'}</button>
               </form>
             </details>
-            <details className="group rounded-2xl border border-[#E0EAF0] p-4">
+            {supportsPasswordChange ? <details className="group rounded-2xl border border-[#E0EAF0] p-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-[#10243A] [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center gap-2"><KeyRound className="h-4 w-4 text-[#168BC5]" />{isAr ? 'تغيير كلمة المرور' : 'Change password'}</span>
                 <span className="text-xs font-semibold text-[#176B87] group-open:hidden">{isAr ? 'تغيير' : 'Change'}</span>
@@ -281,11 +284,11 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
               </summary>
               <form onSubmit={updatePassword} className="mt-4 space-y-3">
                 <p className="text-xs leading-5 text-[#718296]">{isAr ? 'استخدمي كلمة مرور من 8 أحرف على الأقل.' : 'Use a password with at least 8 characters.'}</p>
-                <label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'كلمة المرور الجديدة' : 'New password'}<input className={fieldClass} type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" required /></label>
-                <label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'تأكيد كلمة المرور' : 'Confirm password'}<input className={fieldClass} type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} minLength={8} autoComplete="new-password" required /></label>
+                <label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'كلمة المرور الجديدة' : 'New password'}<span className="mt-1 flex gap-2"><input className={fieldClass} type={showNewPassword ? 'text' : 'password'} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" required /><button type="button" onClick={() => setShowNewPassword((value) => !value)} className="shrink-0 rounded-lg border border-[#C9DCE8] px-3 text-xs font-semibold text-[#176B87]">{showNewPassword ? (isAr ? 'إخفاء' : 'Hide') : (isAr ? 'إظهار' : 'Show')}</button></span></label>
+                <label className="block text-xs font-semibold text-[#40566A]">{isAr ? 'تأكيد كلمة المرور' : 'Confirm password'}<span className="mt-1 flex gap-2"><input className={fieldClass} type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} minLength={8} autoComplete="new-password" required /><button type="button" onClick={() => setShowConfirmPassword((value) => !value)} className="shrink-0 rounded-lg border border-[#C9DCE8] px-3 text-xs font-semibold text-[#176B87]">{showConfirmPassword ? (isAr ? 'إخفاء' : 'Hide') : (isAr ? 'إظهار' : 'Show')}</button></span></label>
                 <button disabled={busy} className="rounded-xl bg-[#10243A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#183B59] disabled:opacity-50">{isAr ? 'تحديث كلمة المرور' : 'Update password'}</button>
               </form>
-            </details>
+            </details> : <div className="rounded-2xl border border-[#E0EAF0] bg-[#F7FAFC] p-4 text-xs leading-6 text-[#607286]"><p className="font-bold text-[#10243A]">{isAr ? 'تسجيل الدخول عبر Google' : 'Signed in with Google'}</p><p className="mt-1">{isAr ? 'كلمة المرور تُدار من حساب Google، لذلك لا يظهر خيار تغييرها داخل SOCIVA.' : 'Your password is managed by Google, so password changes are not available inside SOCIVA.'}</p></div>}
             <div className="rounded-xl border border-[#E0EAF0] bg-[#F7FAFC] p-4 text-xs leading-6 text-[#607286] lg:col-span-2"><div className="mb-1 flex items-center gap-2 font-bold text-[#10243A]"><ShieldCheck className="h-4 w-4 text-[#168BC5]" />{isAr ? 'حالة التحقق' : 'Verification status'}</div><p>{isAr ? 'البريد الإلكتروني:' : 'Email:'} {user.email_confirmed_at ? (isAr ? 'موثّق' : 'Verified') : (isAr ? 'بانتظار التأكيد' : 'Pending confirmation')}</p><p>{isAr ? 'آخر تسجيل دخول:' : 'Last sign-in:'} {user.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleString(isAr ? 'ar-JO' : 'en-GB') : '—'}</p><p>{isAr ? 'لا تشاركي كلمة المرور أو رمز المصادقة مع أي شخص.' : 'Never share your password or authenticator code.'}</p></div>
             <section className="rounded-xl border border-[#E0EAF0] p-4 lg:col-span-2">
               <h3 className="flex items-center gap-2 text-sm font-bold text-[#10243A]"><MfaIcon className="h-4 w-4 text-[#168BC5]" />{isAr ? 'التحقق بخطوتين' : 'Two-factor authentication'}</h3>

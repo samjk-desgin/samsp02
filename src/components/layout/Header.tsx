@@ -1,8 +1,9 @@
-import { ArrowLeft, ArrowRight, ChevronDown, Globe, LogOut, Menu, Settings, UserRound, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, Globe, LogOut, Menu, Moon, Settings, Sun, UserRound, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { initializeSupabase } from '../../lib/supabase';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
 import { PageId } from '../../types/socialSecurity';
 
 interface HeaderProps {
@@ -25,6 +26,7 @@ export function Header({
   onNavigate,
 }: HeaderProps) {
   const { t, dir, toggleLanguage, language } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
@@ -97,7 +99,7 @@ export function Header({
     setSignOutError('');
     try {
       const client = await initializeSupabase();
-      if (!client) throw new Error(language === 'ar' ? 'تعذّر الاتصال بخدمة تسجيل الدخول. حدّثي الصفحة وحاولي مرة أخرى.' : 'Could not connect to the sign-in service. Refresh and try again.');
+      if (!client) throw new Error(language === 'ar' ? 'تعذّر الاتصال بخدمة تسجيل الدخول. يرجى تحديث الصفحة والمحاولة مجددًا.' : 'Could not connect to the sign-in service. Refresh and try again.');
       // Clear only this browser's session; do not depend on revoking every device session.
       const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) throw error;
@@ -108,7 +110,7 @@ export function Header({
       setAccountMenuOpen(false);
       onNavigate('home');
     } catch (cause) {
-      setSignOutError(cause instanceof Error ? cause.message : (language === 'ar' ? 'تعذّر تسجيل الخروج. حاولي مرة أخرى.' : 'Could not sign out. Please try again.'));
+      setSignOutError(cause instanceof Error ? cause.message : (language === 'ar' ? 'تعذّر تسجيل الخروج. يرجى المحاولة مرة أخرى.' : 'Could not sign out. Please try again.'));
     } finally {
       setSignOutBusy(false);
     }
@@ -203,6 +205,22 @@ export function Header({
           >
             <Globe className="h-4 w-4 text-[#176B87]" aria-hidden="true" />
             <span>{t.meta.switchToLanguageLabel}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={language === 'ar'
+              ? (theme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن')
+              : (theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode')}
+            title={language === 'ar'
+              ? (theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن')
+              : (theme === 'dark' ? 'Light mode' : 'Dark mode')}
+            className="inline-flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-md border border-[#CBD6E2] bg-white text-[#10243A] transition-colors duration-150 hover:border-[#176B87] hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+          >
+            {theme === 'dark'
+              ? <Sun className="h-4 w-4 text-[#D69E36]" aria-hidden="true" />
+              : <Moon className="h-4 w-4 text-[#176B87]" aria-hidden="true" />}
           </button>
 
           {session?.user && (

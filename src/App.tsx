@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { AboutPage } from './pages/AboutPage';
 import { CalculatorPage } from './pages/CalculatorPage';
 import { EligibilityPage } from './pages/EligibilityPage';
@@ -164,10 +165,12 @@ function AppShell() {
 
 export default function App() {
   return (
-    <LanguageProvider>
-      <AuthenticationGate>
-        <AppShell />
-      </AuthenticationGate>
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <AuthenticationGate>
+          <AppShell />
+        </AuthenticationGate>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }

@@ -22,6 +22,25 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
   const roleTouchedRef = useRef(false);
   const [roleSyncMessage, setRoleSyncMessage] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
+  const [accountName, setAccountName] = useState('');
+  const [accountEmail, setAccountEmail] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const loadAccountIdentity = async () => {
+      const client = await initializeSupabase();
+      if (!active || !client) return;
+      const { data: { user } } = await client.auth.getUser();
+      if (!active || !user) return;
+      setAccountEmail(user.email ?? '');
+      const metadata = user.user_metadata ?? {};
+      const metadataName = String(metadata.display_name || metadata.full_name || metadata.name || '').trim();
+      const { data: profile } = await client.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
+      if (active) setAccountName(String(profile?.display_name || metadataName).trim());
+    };
+    void loadAccountIdentity();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -324,13 +343,18 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
               {isAr ? 'مساحة الأفراد · الضمان الاجتماعي الأردني' : 'INDIVIDUAL SPACE · JORDAN SOCIAL SECURITY'}
             </div>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              {isAr ? 'كل خدماتك ومتابعتك في مكان واحد.' : 'Your services and personal overview, together.'}
+              {accountName ? (isAr ? `أهلاً ${accountName}،` : `Welcome, ${accountName},`) : (isAr ? 'كل خدماتك ومتابعتك في مكان واحد.' : 'Your services and personal overview, together.')}
             </h1>
             <p className="max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
               {isAr
-                ? 'اختاري صفتك لعرض الخدمات المناسبة، وراجعي ملخص نشاطك وسجل الأجور والأدوات التي تستخدمينها.'
-                : 'Choose your profile to see relevant services, review your activity overview, wage log, and the tools you use.'}
+                ? 'هذه مساحتك الشخصية في SOCIVA. تابعي خدماتك وبياناتك وأدواتك من مكان واحد.'
+                : 'Your personal SOCIVA space. Review your services, account details, and tools in one place.'}
             </p>
+            {accountEmail && <p className="text-xs font-medium text-slate-300">{accountEmail}</p>}
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button type="button" onClick={() => onNavigate('profile')} className="rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#10243A] transition hover:bg-[#EAF4F8]">{isAr ? 'ملفي الشخصي' : 'My profile'}</button>
+              <button type="button" onClick={() => onNavigate('account-settings')} className="rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/15">{isAr ? 'إعدادات الحساب' : 'Account settings'}</button>
+            </div>
           </div>
           <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.07] p-3 md:min-w-[230px]">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#168BC5]/20 text-[#8CCDF5]">

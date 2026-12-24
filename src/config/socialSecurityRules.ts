@@ -75,6 +75,20 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
     url: 'https://www.ssc.gov.jo/wp-content/uploads/2025/02/law-26.1.2025-compressed.pdf',
     verificationStatus: 'pending_legal_verification',
   },
+  insuranceBenefitsBylaw: {
+    id: 'ssc-insurance-benefits-bylaw',
+    title: {
+      ar: 'نظام المنافع التأمينية الصادر بمقتضى قانون الضمان الاجتماعي',
+      en: 'SSC Insurance Benefits Bylaw',
+    },
+    articleOrSection: {
+      ar: 'المادة 35: شروط التقاعد المبكر والمسارات الانتقالية والمهن الخطرة. المادة 44: معايير تحديد المهن الخطرة، ومنها طبيعة التعرض للمخاطر، ومطابقة المسمى والوصف الوظيفي للجدول، واستبعاد المهن الإدارية والإشرافية. المادة 46: متطلبات تقاعد الشيخوخة (180 اشتراكاً منها 84 فعلياً). المادة 48/ب: الاستمرار الاختياري أو إضافة مدة الاشتراك لاستكمال تقاعد الشيخوخة، مع اشتراط 84 اشتراكاً فعلياً لمسار شراء المدة. يجب مطابقة الجداول وأي تعليمات لاحقة مع المؤسسة.',
+      en: 'Article 35: early-retirement requirements, transitional routes and hazardous occupations. Article 44: criteria for identifying hazardous occupations, including exposure conditions, matching the job title and description to the schedule, and excluding administrative and supervisory occupations. Article 46: old-age pension requirements (180 contributions including 84 actual). Article 48(B): voluntary continuation or purchase of missing service for old-age pension, with at least 84 actual contributions required for the purchase route. Schedules and subsequent instructions must be confirmed with SSC.',
+    },
+    effectiveDate: null,
+    url: 'https://www.ssc.gov.jo/wp-content/uploads/2022/05/Insurance-Benefits-Bylaw.pdf',
+    verificationStatus: 'pending_legal_verification',
+  },
   wageLimitsSchedule: {
     id: 'ssc-wage-ceiling-minimum-schedule',
     title: {

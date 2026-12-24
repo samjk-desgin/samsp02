@@ -39,7 +39,7 @@ const COPY: Record<Language, {
       hazardous: {
         label: 'المهن الخطرة',
         current: 'المسار الحالي يتطلب بلوغ 45 سنة، و216 اشتراكاً فعلياً للذكر أو 180 للأنثى، منها 60 اشتراكاً في مهنة خطرة خلال آخر 10 سنوات، على أن تكون المهنة مدرجة رسمياً ويتطابق المسمى والوصف الوظيفي مع الجدول.',
-        proposed: 'يحافظ النص الذي أقرّه المجلس على سن 45 و216 اشتراكاً فعلياً للذكر أو 180 للأنثى، منها 60 اشتراكاً في المهن الخطرة ضمن آخر 120 اشتراكاً. وابتداءً من 1/1/2030 تزداد الاشتراكات المطلوبة ستة سنوياً حتى 300 للذكر و240 للأنثى، منها 72 خطرة ضمن آخر 120؛ كما تضاف من ذلك التاريخ نسبة 1% على المنشأة و1% على أجر المؤمن عليه.',
+        proposed: 'يحافظ النص الذي أقرّه المجلس على 216 اشتراكاً فعلياً للذكر أو 180 للأنثى، منها 60 اشتراكاً في المهن الخطرة ضمن آخر 120 اشتراكاً. ويبدأ سن 45 بالارتفاع ستة أشهر سنوياً من 1/1/2028 حتى 50 سنة، كما تزداد الاشتراكات المطلوبة ستة سنوياً من التاريخ نفسه حتى 300 للذكر و240 للأنثى. وتضاف من 1/1/2028 نسبة 1% على المنشأة و1% تُقتطع من أجر المؤمن عليه.',
         caution: 'تعتمد الأهلية على قائمة المهن الخطرة الرسمية والأنظمة والجداول التنفيذية؛ لا يكفي وصف الوظيفة بأنها شاقة.'
       },
       solidarity: {
@@ -86,7 +86,7 @@ const COPY: Record<Language, {
       hazardous: {
         label: 'Hazardous occupations',
         current: 'The current route requires age 45, 216 actual contributions for men or 180 for women, including 60 hazardous-occupation contributions in the last ten years, in a job officially listed and matched to the worker’s actual title and duties.',
-        proposed: 'The House-passed text retains age 45 and 216 actual contributions for men or 180 for women, including 60 hazardous contributions within the last 120 contributions. From 1 January 2030, required contributions rise by six annually until 300/240, including 72 hazardous contributions in the last 120; from that date the employer pays an extra 1% and a further 1% is deducted from the insured person’s wage.',
+        proposed: 'The House-passed text requires 216 actual contributions for men or 180 for women, including 60 hazardous contributions within the last 120. The minimum age starts at 45 and rises by six months annually from 1 January 2028 until age 50; contribution requirements also rise by six annually from that date until 300/240. From 1 January 2028, the employer pays an additional 1% and a further 1% is deducted from the insured person’s wage.',
         caution: 'Eligibility depends on the official hazardous-occupations schedule and implementing rules; describing a job as strenuous is not sufficient.'
       },
       solidarity: {

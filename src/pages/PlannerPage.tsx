@@ -132,6 +132,22 @@ export function PlannerPage() {
   });
 
   useEffect(() => {
+    try {
+      const pendingId = window.localStorage.getItem('sociva_pending_planner_restore');
+      if (!pendingId) return;
+      const saved = savedComparisons.find((item) => item.id === pendingId);
+      if (!saved) return;
+      setScenarioA({ ...saved.scenarioA });
+      setScenarioB({ ...saved.scenarioB });
+      setScenarioC(saved.scenarioC ? { ...saved.scenarioC } : null);
+      setSavedNotice(language === 'ar' ? 'تم فتح المقارنة المحفوظة.' : 'Saved comparison loaded.');
+      window.localStorage.removeItem('sociva_pending_planner_restore');
+    } catch {
+      setSavedNotice(language === 'ar' ? 'تعذّر فتح المقارنة المحفوظة.' : 'Could not load the saved comparison.');
+    }
+  }, [savedComparisons, language]);
+
+  useEffect(() => {
     let active = true;
     loadUserSavedItems<Omit<SavedPlannerComparison, 'id'>>('retirement_scenario')
       .then((items) => {

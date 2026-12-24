@@ -131,7 +131,7 @@ export function AccountAuthPanel() {
     setError('');
     setMessage('');
     if (!client) return;
-    const normalizedEmail = normalizedEmail;
+    const normalizedEmail = email.trim();
     if (!EMAIL_FORMAT.test(normalizedEmail)) {
       setError(isAr
         ? 'يرجى إدخال بريد إلكتروني صحيح، مثل name@example.com. تحققي من كتابة نطاق البريد بشكل صحيح.'

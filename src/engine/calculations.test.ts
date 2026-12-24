@@ -669,6 +669,57 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
     assert.ok(!belowThreshold.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(h)')));
   });
 
+  it('identifies the Article 65 old-age service-completion route only when its basic conditions are met', () => {
+    const referenceDate = new Date(Date.UTC(2026, 11, 20));
+    const maleMatch = assessPreliminaryEligibility({
+      dateOfBirth: '1966-12-20',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '120',
+      actualServiceMonthsInput: '84',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      serviceEnded: true,
+      referenceDate,
+    });
+    assert.ok(maleMatch.preliminaryRouteMatches.some((route) => route.en.includes('Article 65')));
+
+    const femaleMatch = assessPreliminaryEligibility({
+      dateOfBirth: '1971-12-20',
+      gender: GenderOption.FEMALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '120',
+      actualServiceMonthsInput: '84',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      serviceEnded: true,
+      referenceDate,
+    });
+    assert.ok(femaleMatch.preliminaryRouteMatches.some((route) => route.en.includes('Article 65')));
+
+    const belowActualMinimum = assessPreliminaryEligibility({
+      dateOfBirth: '1966-12-20',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '120',
+      actualServiceMonthsInput: '83',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      serviceEnded: true,
+      referenceDate,
+    });
+    assert.ok(!belowActualMinimum.preliminaryRouteMatches.some((route) => route.en.includes('Article 65')));
+
+    const serviceNotEnded = assessPreliminaryEligibility({
+      dateOfBirth: '1966-12-20',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '120',
+      actualServiceMonthsInput: '84',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      serviceEnded: false,
+      referenceDate,
+    });
+    assert.ok(!serviceNotEnded.preliminaryRouteMatches.some((route) => route.en.includes('Article 65')));
+  });
+
   it('checks Article 64(b) transitional cohorts and distinguishes Article 64(g) calculation treatment', () => {
     const refDate = new Date(Date.UTC(2026, 11, 20));
     const b1 = assessPreliminaryEligibility({

@@ -1,7 +1,7 @@
 -- SOCIVA admin access and contact inbox foundation.
--- Apply this migration in the Supabase SQL Editor.
 -- Admin assignment is intentionally separate: after confirming the owner's
--- existing Auth account, run the one-time INSERT shown in the project setup notes.
+-- existing Auth account, insert the admin row only from the trusted SQL Editor.
+-- No client-side role mutation is allowed.
 
 create table if not exists public.user_roles (
   id uuid primary key default gen_random_uuid(),
@@ -13,32 +13,17 @@ create table if not exists public.user_roles (
 
 alter table public.user_roles enable row level security;
 
-create or replace function public.has_role(required_role text)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select exists (
-    select 1
-    from public.user_roles
-    where user_id = (select auth.uid())
-      and role = required_role
-  );
-$$;
-
-revoke all on function public.has_role(text) from public;
-grant execute on function public.has_role(text) to authenticated;
-grant select on table public.user_roles to authenticated;
+revoke all on public.user_roles from anon, authenticated;
+grant select on public.user_roles to authenticated;
 
 drop policy if exists "Admins can read user roles" on public.user_roles;
-create policy "Admins can read user roles"
+drop policy if exists "Users can read their own role" on public.user_roles;
+create policy "Users can read their own role"
   on public.user_roles for select
   to authenticated
-  using (public.has_role('admin'));
+  using (user_id = (select auth.uid()));
 
--- No client-side INSERT/UPDATE/DELETE policies are created for user_roles.
+-- No INSERT/UPDATE/DELETE policies are created for user_roles.
 -- Grant or revoke admin only from the trusted Supabase SQL Editor.
 
 create table if not exists public.contact_messages (
@@ -54,8 +39,12 @@ create table if not exists public.contact_messages (
 
 alter table public.contact_messages enable row level security;
 
-grant insert on table public.contact_messages to anon, authenticated;
-grant select, update on table public.contact_messages to authenticated;
+-- Revoke broad default table privileges (including TRUNCATE) and grant only
+-- the exact operations required by the client.
+revoke all on public.contact_messages from anon, authenticated;
+grant insert on public.contact_messages to anon, authenticated;
+grant select on public.contact_messages to authenticated;
+grant update (status) on public.contact_messages to authenticated;
 
 drop policy if exists "Anyone can submit contact messages" on public.contact_messages;
 create policy "Anyone can submit contact messages"
@@ -74,17 +63,45 @@ drop policy if exists "Admins can read contact messages" on public.contact_messa
 create policy "Admins can read contact messages"
   on public.contact_messages for select
   to authenticated
-  using (public.has_role('admin'));
+  using (
+    exists (
+      select 1
+      from public.user_roles ur
+      where ur.user_id = (select auth.uid())
+        and ur.role = 'admin'
+    )
+  );
 
 drop policy if exists "Admins can update contact messages" on public.contact_messages;
 create policy "Admins can update contact messages"
   on public.contact_messages for update
   to authenticated
-  using (public.has_role('admin'))
-  with check (public.has_role('admin'));
+  using (
+    exists (
+      select 1
+      from public.user_roles ur
+      where ur.user_id = (select auth.uid())
+        and ur.role = 'admin'
+    )
+  )
+  with check (
+    exists (
+      select 1
+      from public.user_roles ur
+      where ur.user_id = (select auth.uid())
+        and ur.role = 'admin'
+    )
+  );
+
+drop function if exists public.has_role(text);
 
 create index if not exists contact_messages_created_at_idx
   on public.contact_messages (created_at desc);
 
 create index if not exists contact_messages_status_idx
   on public.contact_messages (status);
+
+-- Future app tables created by the postgres role should not inherit broad
+-- client-side privileges. Grant only what each new table actually needs.
+alter default privileges for role postgres in schema public
+  revoke all on tables from anon, authenticated;

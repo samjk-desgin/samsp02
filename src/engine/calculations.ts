@@ -688,7 +688,7 @@ export function assessPreliminaryEligibility(
   // least 45 at application. It also provides a special pension calculation.
   const article64gMinimum = input.gender === GenderOption.MALE ? 216 : 180;
   if (
-    computedAgeYears !== null && computedAgeYears >= 45 &&
+    computedAgeYears !== null && computedAgeYears >= 45 && genderKnown &&
     historicalMonthsConsistent && historicalActualMonths! >= article64gMinimum
   ) {
     preliminaryRouteMatches.push({

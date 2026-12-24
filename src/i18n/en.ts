@@ -335,7 +335,7 @@ export const enDictionary: TranslationDictionary = {
     subtitle:
       'Explore and compare two or three illustrative retirement dates and monthly wage assumptions to understand future options and cumulative Old-Age, Disability & Death (OADD) branch contributions.',
     notOfficialDecisionWarning:
-      'Important Notice: Scenarios are illustrative, not official decisions. This planner does not calculate a pension: that requires the applicable statutory average wage period (the last 36 contributions for old-age retirement or the last 60 for early retirement), actual-service details, and applicable reductions and increases. Do not treat cumulative contributions as a pension amount.',
+      'Important Notice: Scenarios are illustrative, not official decisions. This planner does not calculate a pension: that requires the applicable statutory average wage period (the last 36 contributions for old-age retirement or the last 60 for early retirement), actual-service details, and applicable reductions and increases. It also does not model the partial old-age tiers for specified self-employed categories under Coverage Bylaw No. 90 of 2026, or wage-difference top-ups when a voluntary subscriber moves into lower-paid mandatory employment. Do not treat cumulative contributions as a pension amount.',
     sampleAssumptionsNotice:
       'Editable Sample Assumptions: All pre-loaded scenarios, wages, dates, and growth percentages are fictional test assumptions—not real records—and can be freely edited or cleared.',
     scenarioALabel: 'Scenario A',

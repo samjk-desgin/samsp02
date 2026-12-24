@@ -33,6 +33,20 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
     url: null,
     verificationStatus: 'pending_legal_verification',
   },
+  coverageBylaw2026: {
+    id: 'ssc-coverage-bylaw-2026-amendment',
+    title: {
+      ar: 'النظام المعدّل لنظام الشمول بتأمينات المؤسسة العامة للضمان الاجتماعي لسنة 2026',
+      en: '2026 Amendment to the SSC Insurance Coverage Bylaw',
+    },
+    articleOrSection: {
+      ar: 'أعلنت المؤسسة في 12/11/2026 صدور النظام المعدّل ونشره في الجريدة الرسمية ونفاذه. أضاف شرائح 10% و25% للعاملين لحسابهم الخاص في المهن الحرة إلى الشرائح 50% و75% و100% من نسبة اشتراك تأمين الشيخوخة والعجز والوفاة. هذه الشرائح تخص فئة العامل لحسابه الخاص وفق شروط النظام، ولا تعني أن كل مشترك اختياري يختار تلقائياً نسبة مخفضة. لا يطبق حاسوب SOCIVA هذه الشرائح حالياً إلى حين مطابقة النص المنشور وتعليماته التنفيذية وتحديد أهلية الفئة بدقة.',
+      en: 'On 12 November 2026, the SSC announced that the amending bylaw had been published in the Official Gazette and entered into force. It added 10% and 25% tiers for self-employed workers in freelance professions alongside the 50%, 75% and 100% tiers of the OADD contribution rate. These tiers apply to the self-employed category subject to the bylaw conditions; they are not a general reduced rate for every voluntary subscriber. SOCIVA does not calculate these tiers until the published text, implementing instructions and category eligibility are fully verified.',
+    },
+    effectiveDate: null, // 2026-11-12 is the SSC announcement date; the exact commencement date is not asserted.
+    url: 'https://org.petra.gov.jo/Include/InnerPage.jsp?ID=365339&lang=ar&name=news',
+    verificationStatus: 'pending_legal_verification',
+  },
   lawNo1Of2014Branches: {
     id: 'law-1-2014-old-age-disability-death',
     title: {
@@ -40,8 +54,8 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'Jordanian Social Security Law No. (1) of 2014 & Amendments',
     },
     articleOrSection: {
-      ar: 'المواد 24 و33 و42 و48 و59 — إصابات العمل (2% على المنشأة، وقد ترتفع حسب المخاطر)، والأمومة (0.75% على المنشأة)، والتعطل (1% على المؤمن عليه و0.5% على المنشأة)، والشيخوخة والعجز والوفاة (6.5% على المؤمن عليه و11% على المنشأة و17.5% للمشترك الاختياري). النسب القياسية لا تلغي الاستثناءات القانونية حسب الفئة والمنشأة. وتجيز المادة 59/ج تخفيض حصة المنشأة من اشتراك الشيخوخة والعجز والوفاة لبعض الأردنيين دون سن 30 ممن لم يسبق شمولهم، وفق شروط ونسب يحددها النظام، وبحد أقصى 50% من حصة المنشأة؛ ولا يطبق SOCIVA هذا التخفيض.',
-      en: 'Articles 24, 33, 42, 48 and 59 — Work Injury (2% employer rate, potentially higher by risk), Maternity (0.75% employer), Unemployment (1% insured and 0.5% employer), and Old-Age, Disability & Death (6.5% insured, 11% employer, 17.5% voluntary). Under Article 59(c), eligible private-sector firms may reduce the employer OADD contribution for Jordanian insured persons under age 30 who have never previously been covered, subject to implementing-bylaw conditions and a maximum reduction of 50% of that employer contribution. SOCIVA does not apply this reduction. Other statutory category and establishment exceptions also apply.',
+      ar: 'المواد 24 و33 و42 و48 و59 — إصابات العمل (2% على المنشأة وقد ترتفع إلى 4% وفق أحكام السلامة والمخاطر)، والأمومة (0.75% على المنشأة)، والتعطل (1% على المؤمن عليه و0.5% على المنشأة)، والشيخوخة والعجز والوفاة (6.5% على المؤمن عليه و11% على المنشأة و17.5% للاشتراك الاختياري المعتاد الكامل). لا تمثل هذه النسب حالة كل الفئات؛ فالعاملون لحسابهم الخاص في المهن الحرة قد تنطبق عليهم شرائح جزئية خاصة بموجب نظام الشمول المعدّل لعام 2026، ولا يحسبها SOCIVA حالياً. وتجيز المادة 59/ج تخفيض حصة المنشأة من اشتراك الشيخوخة والعجز والوفاة لبعض الأردنيين دون سن 30 ممن لم يسبق شمولهم، وفق شروط النظام، وبحد أقصى 50% من حصة المنشأة؛ ولا يطبق SOCIVA هذا التخفيض.',
+      en: 'Articles 24, 33, 42, 48 and 59 — Work Injury (2% employer rate, potentially increasing to 4% under occupational-safety and risk provisions), Maternity (0.75% employer), Unemployment (1% insured and 0.5% employer), and Old-Age, Disability & Death (6.5% insured, 11% employer, 17.5% for standard full voluntary coverage). These standard rates do not describe every category: self-employed workers in freelance professions may qualify for special partial OADD tiers under the 2026 amended Coverage Bylaw, which SOCIVA does not yet calculate. Under Article 59(c), eligible private-sector firms may reduce the employer OADD contribution for Jordanian insured persons under age 30 who have never previously been covered, subject to implementing-bylaw conditions and a maximum reduction of 50% of that employer contribution. SOCIVA does not apply this reduction. Other statutory category and establishment exceptions also apply.',
     },
     effectiveDate: null, // Article 59 is identified; effective date of the currently amended text is not asserted.
     url: 'https://www.ssc.gov.jo/wp-content/uploads/2025/02/law-26.1.2025-compressed.pdf',
@@ -68,11 +82,11 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'General Minimum Wage & 2026 SSC Insurable Wage Ceiling',
     },
     articleOrSection: {
-      ar: 'الحد الأدنى العام للأجور 290 ديناراً من 1/1/2025 إلى 31/12/2027 وفق قرار وزارة العمل؛ وسقف الأجر الخاضع لاشتراكات الضمان لعام 2026 هو 3,733 ديناراً وفق إعلان المؤسسة المنشور عبر بترا. توجد استثناءات على الحد الأدنى لبعض الفئات والقطاعات، ومنها قطاع الألبسة وبعض العاملين في المنازل غير الأردنيين؛ كما توجد استثناءات تاريخية لسقف الأجر لبعض حالات الشمول قبل 15/10/2009. لا يُعامل الرقمان كحدين شاملين لكل حالة.',
-      en: 'General minimum wage: JOD 290 from 2025-01-01 through 2027-12-31 under the Ministry of Labour decision; 2026 insurable-wage ceiling: JOD 3,733 per the Corporation announcement carried by Petra. Minimum-wage exceptions apply to certain categories and sectors, including the clothing sector and some non-Jordanian domestic workers; historical insurable-ceiling exceptions also apply to certain pre-15 October 2009 coverage cases. Neither figure is universal for every insured person.',
+      ar: 'الحد الأدنى العام للأجور 290 ديناراً من 1/1/2025 إلى 31/12/2027 للعاملين المشمولين بأحكام قانون العمل وفق قرار وزارة العمل. وسقف الأجر الذي تُحتسب على أساسه اشتراكات الضمان لعام 2026 هو 3,733 ديناراً وفق إعلان المؤسسة بتاريخ 14/5/2026. يجب التحقق من نطاق تطبيق الحد الأدنى والاستثناءات القانونية بحسب الفئة والقطاع، كما قد تنطبق استثناءات تاريخية على سقف الأجر لبعض حالات الشمول السابقة. لا يفرض SOCIVA هذين الرقمين كحدين آليين على كل إدخال.',
+      en: 'General minimum wage: JOD 290 from 2025-01-01 through 2027-12-31 for workers covered by the Labour Law, under the Ministry of Labour decision. The 2026 wage base used to calculate SSC contributions is capped at JOD 3,733 according to the Corporation announcement dated 2026-05-14. Applicability of the minimum wage and statutory exceptions must be checked by insured category and sector; historical exceptions may also apply to certain earlier coverage cases. SOCIVA does not automatically enforce either figure as an input cap.',
     },
     effectiveDate: null,
-    url: 'https://www.petra.gov.jo/en/news/ssc-says-jd3733-maximum-wage-for-social-security-deductions%C2%A0',
+    url: 'https://petra.gov.jo/index.php/ar/news/الضمان-3733-ديناراً-الحد-الأعلى-للأجر-المشمول-بأحكام-القانون',
     verificationStatus: 'pending_legal_verification',
   },
 };
@@ -96,10 +110,10 @@ export const ACTIVE_CONTRIBUTION_RULES: ContributionRuleSet = {
   },
   mandatoryEmployeeOldAgeDisabilityDeathRate: 0.065, // 6.5% (OADD branch only)
   mandatoryEmployerOldAgeDisabilityDeathRate: 0.11, // 11.0% (OADD branch only)
-  voluntarySubscriberOldAgeDisabilityDeathRate: 0.175, // 17.5% (OADD branch only)
+  voluntarySubscriberOldAgeDisabilityDeathRate: 0.175, // Standard full voluntary OADD rate only; self-employed partial tiers under the 2026 Coverage Bylaw are not modeled here.
   statutoryMinimumWageJOD: 290, // General Labor Law minimum wage through 2027-12-31; applicability depends on coverage category
-  statutoryWageCeilingJOD: 3733, // General 2026 SSC ceiling; statutory grandfathered exceptions may apply
-  largeWageNoticeThresholdJOD: 3733, // General 2026 ceiling notice; exceptions may apply
+  statutoryWageCeilingJOD: 3733, // Verified general 2026 SSC ceiling; category / historical exceptions may apply.
+  largeWageNoticeThresholdJOD: 3733, // Advisory notice only; not an input cap and category / historical exceptions may apply.
   largeWageNoticeIsStatutoryLimit: false,
   otherBranchesIncluded: false,
   excludedBranchesNote: {

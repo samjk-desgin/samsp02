@@ -68,7 +68,7 @@ export function AdminPage() {
   return (
     <section className="mx-auto max-w-5xl">
       <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8F4FB] text-[#168BC5]"><ShieldCheck className="h-6 w-6" /></span><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#168BC5]">SOCIVA · KAVIQ</p><h1 className="text-2xl font-bold text-[#10243A]">{isAr ? 'لوحة الإدارة' : 'Admin dashboard'}</h1></div></div>
+        <div className="flex items-center gap-3"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8F4FB] text-[#168BC5]"><ShieldCheck className="h-6 w-6" /></span><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#168BC5]">SOCIVA</p><h1 className="text-2xl font-bold text-[#10243A]">{isAr ? 'لوحة الإدارة' : 'Admin dashboard'}</h1></div></div>
         <button type="button" onClick={() => void loadMessages()} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#CBD6E2] bg-white px-4 py-2 text-sm font-semibold text-[#243B50] hover:bg-[#F4F7FA] disabled:opacity-60"><RefreshCw className="h-4 w-4" />{isAr ? 'تحديث' : 'Refresh'}</button>
       </div>
       {!loading && !authorized && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-900">{isAr ? 'هذه الصفحة مخصصة لحسابات الإدارة فقط. سجّل الدخول بالحساب الذي مُنح صلاحية الأدمن.' : 'This page is restricted to administrator accounts. Sign in with the account that was granted admin access.'}</div>}

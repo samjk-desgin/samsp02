@@ -248,7 +248,7 @@ export function CalculatorPage({
         `${isArabic ? 'إجمالي الاشتراك لجميع الفروع شهرياً' : 'All-branch monthly contribution total'}: ${formatAmount(fullTotalMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployeeRate + fullEmployerRate)})`,
         isArabic ? 'تنبيه: إجمالي الفروع تقدير اعتيادي للقطاع الخاص ولا يطبق الاستثناءات القانونية، ومنها تخفيض حصة المنشأة من فرع الشيخوخة لبعض الأردنيين دون 30 عاماً ممن لم يسبق شمولهم؛ وتختلف النسب أيضاً بحسب الفئة ودرجة مخاطر المنشأة.' : 'Notice: This is the standard private-sector branch total; category and establishment-risk exceptions apply.',
       ] : [
-        isArabic ? 'تنبيه: الاشتراك الاختياري هنا لفرع الشيخوخة والعجز والوفاة فقط بنسبة 17.5%.' : 'Notice: Voluntary coverage here is OADD-only at 17.5%.',
+        isArabic ? 'تنبيه: هذه نتيجة للاشتراك الاختياري المعتاد الكامل في فرع الشيخوخة والعجز والوفاة بنسبة 17.5% فقط. لا تشمل شرائح العامل لحسابه الخاص في المهن الحرة (10% و25% و50% و75% و100%) التي أضيفت بنظام الشمول المعدّل لعام 2026.' : 'Notice: This result is for standard full voluntary OADD coverage at 17.5% only. It does not calculate the self-employed freelance tiers (10%, 25%, 50%, 75% or 100%) introduced by the 2026 amended Coverage Bylaw.',
       ]),
       'SOCIVA — Independent guidance platform',
     ].join('\n');
@@ -874,13 +874,16 @@ export function CalculatorPage({
               {!isMandatory && (
                 <section className="space-y-2 rounded-2xl border border-[#DCE4EC] bg-white p-5">
                   <h2 className="text-base font-bold text-[#10243A]">
-                    {language === 'ar' ? 'الاشتراك الاختياري — الحساب المنفصل' : 'Voluntary Subscription — Separate Calculation'}
+                    {language === 'ar' ? 'الاشتراك الاختياري المعتاد — الحساب المنفصل' : 'Standard Voluntary Subscription — Separate Calculation'}
                   </h2>
                   <p className="text-sm leading-relaxed text-[#4B6073]">
                     {language === 'ar'
-                      ? 'يُحتسب الاشتراك الاختياري هنا بنسبة 17.5% لفرع الشيخوخة والعجز والوفاة فقط، ويتحملها المشترك بالكامل. لا تُضاف إليه فروع إصابات العمل أو الأمومة أو التعطل الخاصة باشتراك المنشآت الإلزامي.'
-                      : 'Voluntary coverage is calculated here at 17.5% for the Old-Age, Disability & Death branch only, paid entirely by the subscriber. The mandatory employer-linked Work Injury, Maternity and Unemployment branches are not added.'}
+                      ? 'يُحتسب هنا الاشتراك الاختياري المعتاد الكامل بنسبة 17.5% لفرع الشيخوخة والعجز والوفاة، ويتحملها المشترك بالكامل. لا تُضاف إليه فروع إصابات العمل أو الأمومة أو التعطل الخاصة باشتراك المنشآت الإلزامي. تنبيه: العاملون لحسابهم الخاص في المهن الحرة قد تنطبق عليهم شرائح جزئية خاصة (10% أو 25% أو 50% أو 75% أو 100% من نسبة فرع الشيخوخة والعجز والوفاة) بموجب نظام الشمول المعدّل لعام 2026؛ وهذه الحاسبة لا تحتسب تلك الشرائح، فلا تعتمد هذه النتيجة لهذه الفئة.'
+                      : 'This calculator covers standard full voluntary OADD coverage at 17.5%, paid entirely by the subscriber. It does not add the mandatory employer-linked Work Injury, Maternity or Unemployment branches. Note: self-employed workers in freelance professions may qualify for special partial tiers (10%, 25%, 50%, 75% or 100% of the OADD rate) under the 2026 amended Coverage Bylaw. This calculator does not calculate those tiers, so this result should not be used for that category.'}
                   </p>
+                  <a href="https://org.petra.gov.jo/Include/InnerPage.jsp?ID=365339&lang=ar&name=news" target="_blank" rel="noreferrer" className="inline-flex text-xs font-semibold text-[#176B87] underline underline-offset-2">
+                    {language === 'ar' ? 'تفاصيل تحديث نظام الشمول لعام 2026' : '2026 Coverage Bylaw update'}
+                  </a>
                 </section>
               )}
 

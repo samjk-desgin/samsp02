@@ -977,6 +977,7 @@ export function assessPreliminaryEligibility(
     conditions,
     sources: [
       OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,
+      OFFICIAL_LEGAL_SOURCES.insuranceBenefitsBylaw,
       OFFICIAL_LEGAL_SOURCES.sscPortal,
     ],
   };

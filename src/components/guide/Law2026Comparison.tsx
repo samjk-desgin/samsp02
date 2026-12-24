@@ -45,7 +45,7 @@ const COPY: Record<Language, {
       solidarity: {
         label: 'حساب التكافل والاستدامة',
         current: 'لا يعرض هذا الملخص اقتطاعاً عاماً مماثلاً ضمن القواعد الحالية التي نقارنها هنا.',
-        proposed: 'أقرّ المجلس إنشاء حساب تكافلي: 10% من الجزء بين 3,000 و4,000 دينار من الراتب التقاعدي، و15% من الجزء بين 4,000 و5,000، و25% من الجزء بين 5,000 و10,000، و35% من الجزء الذي يتجاوز 10,000 دينار. كما تشمل اشتراكات الأجور 1% من الجزء بين 2,000 و3,000، و1.5% من الجزء بين 3,000 و4,000، و2% من الجزء الذي يبلغ 4,000 دينار فأكثر. وتبدأ أحكام الصندوق بعد نفاذ القانون.',
+        proposed: 'أقرّ المجلس إنشاء حساب تكافلي: 10% من الجزء بين 3,000 و4,000 دينار من الراتب التقاعدي، و15% من الجزء بين 4,000 و5,000، و25% من الجزء بين 5,000 و10,000، و35% من الجزء الذي يتجاوز 10,000 دينار. كما تشمل اشتراكات الأجور 1% من الجزء بين 2,000 و3,000، و1.5% من الجزء بين 3,000 و4,000، و2% من الجزء الذي يبلغ 4,000 دينار فأكثر. وتُطبق اقتطاعات الرواتب التقاعدية على جميع الرواتب، بما فيها الممنوحة قبل نفاذ القانون، ابتداءً من الشهر التالي لبدء التطبيق؛ أما اشتراكات الأجور فتبدأ وفق تاريخ نفاذ الأحكام.',
         caution: 'الاقتطاع المقترح يتعلق بالجزء الواقع ضمن الشريحة وليس بالضرورة كامل الراتب أو الأجر. لا تحتسب SOCIVA هذه الاقتطاعات قبل صدور القانون والأنظمة وتحديد آلية التطبيق.'
       },
       coverage: {
@@ -92,7 +92,7 @@ const COPY: Record<Language, {
       solidarity: {
         label: 'Solidarity and sustainability account',
         current: 'This comparison does not identify a corresponding general deduction in the current rules summarized here.',
-        proposed: 'The House approved a solidarity account. Reported pension tiers are 10% on the JOD3,000–4,000 portion, 15% on JOD4,000–5,000, 25% on JOD5,000–10,000, and 35% above JOD10,000. Wage contributions are 1% on the JOD2,000–3,000 portion, 1.5% on JOD3,000–4,000, and 2% on the portion at or above JOD4,000. These provisions would begin after the law takes effect.',
+        proposed: 'The House approved a solidarity account. Reported pension tiers are 10% on the JOD3,000–4,000 portion, 15% on JOD4,000–5,000, 25% on JOD5,000–10,000, and 35% above JOD10,000. Wage contributions are 1% on the JOD2,000–3,000 portion, 1.5% on JOD3,000–4,000, and 2% on the portion at or above JOD4,000. Pension deductions would apply to all pensions, including those granted before the law takes effect, beginning in the month after implementation; wage contributions would begin according to the law’s commencement provisions.',
         caution: 'The proposed deduction applies to the portion falling within a tier, not necessarily the entire pension or wage. SOCIVA does not calculate these deductions before enactment and implementation rules.'
       },
       coverage: {

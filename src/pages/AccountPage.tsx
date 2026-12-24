@@ -9,6 +9,7 @@ import { isValidYearMonth } from '../engine/calculations';
 import { MembershipType, PageId, UserRole } from '../types/socialSecurity';
 import { initializeSupabase } from '../lib/supabase';
 import { loadUserSavedItems } from '../lib/savedItems';
+import { AccountPrivacySection } from '../components/AccountPrivacySection';
 
 interface AccountPageProps {
   onNavigate: (page: PageId) => void;
@@ -631,6 +632,8 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
         </details>
         {backupMessage && <p role="status" className="rounded-xl bg-[#F4F8FB] p-3 text-xs text-[#496477]">{backupMessage}</p>}
       </section>
+
+      <AccountPrivacySection isAr={isAr} />
 
       <p className="text-center text-[11px] leading-5 text-[#8493A2]">{isAr ? 'SOCIVA منصة مساعدة مستقلة، وليست موقعاً رسمياً أو نظاماً متصلاً بقاعدة بيانات المؤسسة العامة للضمان الاجتماعي.' : 'SOCIVA is an independent assistance platform, not an official website or a system connected to the Social Security Corporation database.'}</p>
       </div>

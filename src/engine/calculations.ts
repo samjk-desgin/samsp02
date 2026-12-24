@@ -692,7 +692,7 @@ export function assessPreliminaryEligibility(
     historicalActualMonths! >= article64gMinimum
   ) {
     preliminaryRouteMatches.push({
-      ar: `تطابق أولي محتمل مع مسار التقاعد المبكر وفق المادة 64/ز: كان لديك ${historicalActualMonths} اشتراكاً فعلياً قبل 1 آذار 2014، وبلغت 45 سنة على الأقل عند التقييم. يجب تأكيد مدة الاشتراك التاريخية وانتهاء الخدمة لدى الضمان.`,
+      ar: `تطابق أولي محتمل مع مسار التقاعد المبكر وفق المادة 64/ز: كان لديك ${historicalActualMonths} اشتراكاً فعلياً قبل 1 آذار 2014، وبلغت 45 سنة على الأقل عند التقييم. يجب تأكيد مدة الاشتراك التاريخية لدى الضمان.`,
       en: `Preliminary possible match for early retirement under Article 64(g): ${historicalActualMonths} actual contributions were completed before 1 March 2014, and age 45 has been reached at assessment. SSC must verify the historical contribution record.`,
     });
     specialCalculationNotes.push({

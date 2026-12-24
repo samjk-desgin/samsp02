@@ -12,8 +12,8 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: '2026 Draft Amendments to the Social Security Law',
     },
     articleOrSection: {
-      ar: 'أقرّ مجلس النواب مشروع القانون بجميع مواده في 23/12/2026. وحتى تاريخ آخر مراجعة، لا يُعامل المشروع كقانون نافذ؛ يلزم استكمال المسار الدستوري وصدوره ونشره في الجريدة الرسمية، ويبدأ نفاذه وفق النص المنشور. لا تُطبّق SOCIVA أحكام المشروع على الحسابات أو فحوص الاستحقاق قبل التحقق من النص النهائي وتاريخ نفاذه.',
-      en: 'The Lower House passed the bill in full on 23 December 2026. As of the latest review, it is not treated as enacted law: the remaining constitutional process and publication in the Official Gazette are required, and commencement follows the enacted text. SOCIVA does not apply the draft to calculations or eligibility checks before the final text and effective date are verified.',
+      ar: 'أقرّ مجلس النواب مشروع القانون بجميع مواده في 23/12/2026. وتنص المادة الأولى بصيغتها التي أقرّها المجلس على بدء نفاذ القانون بعد 90 يوماً من نشره في الجريدة الرسمية. وحتى تاريخ آخر مراجعة، ما يزال المشروع بحاجة إلى استكمال المسار الدستوري وصدور القانون ونشره؛ لذلك لا يُعامل كقانون نافذ ولا تُطبّق SOCIVA أحكامه على الحسابات أو فحوص الاستحقاق قبل التحقق من النص النهائي وتاريخ نفاذه.',
+      en: 'The Lower House passed the bill in full on 23 December 2026. Article 1, as approved by the Lower House, provides for commencement 90 days after publication in the Official Gazette. As of the latest review, the bill still requires completion of the constitutional process, enactment, and publication; it is not treated as law in force. SOCIVA does not apply its provisions to calculations or eligibility checks before the final text and effective date are verified.',
     },
     effectiveDate: null,
     url: 'https://www.petra.gov.jo/GetSimple/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill',

@@ -26,8 +26,8 @@ const COPY: Record<Language, {
     topics: {
       oldAge: {
         label: 'تقاعد الشيخوخة / التقاعد الوجوبي',
-        current: 'سن تقاعد الشيخوخة الحالي 60 سنة للذكر و55 للأنثى، مع 180 اشتراكاً مدفوعاً منها 84 اشتراكاً فعلياً. ويُحسب الراتب لكل سنة اشتراك بنسبة 2.5% من متوسط الأجر لآخر 36 اشتراكاً عن أول 1,500 دينار، و2% عن الجزء الزائد، مع الزيادات والقيود القانونية.',
-        proposed: 'أقرّ المجلس رفع سن التقاعد الوجوبي تدريجياً بحسب سنة الميلاد، وأعلنت المؤسسة أن السن المستهدف 62 للذكر و57 للأنثى، مع بقاء السن 60 و55 لمن وُلدوا قبل 1970 للذكور و1975 للإناث. كما أشارت المؤسسة إلى مسار عند 58 للذكر و55 للأنثى لمن يستكمل 420 و360 اشتراكاً على التوالي. واعتمد المشروع متوسط آخر 60 اشتراكاً، مع أحكام انتقالية واستثناءات لفئات محددة.',
+        current: 'سن تقاعد الشيخوخة الحالي 60 سنة للذكر و55 للأنثى، مع 180 اشتراكاً مدفوعاً منها 84 اشتراكاً فعلياً. ويُحسب الراتب لكل سنة اشتراك بنسبة 2.5% من متوسط الأجر لآخر 36 اشتراكاً عن أول 1,500 دينار، و2% عن الجزء الزائد، ويضاف 40 ديناراً عند تخصيص راتب الشيخوخة وفق القانون النافذ، مع القيود والاستثناءات القانونية.',
+        proposed: 'أقرّ المجلس رفع سن التقاعد الوجوبي تدريجياً بحسب سنة الميلاد، وأعلنت المؤسسة أن السن المستهدف 62 للذكر و57 للأنثى، مع بقاء السن 60 و55 لمن وُلدوا قبل 1970 للذكور و1975 للإناث. كما أشارت المؤسسة إلى مسار عند 58 للذكر و55 للأنثى لمن يستكمل 420 و360 اشتراكاً على التوالي. واعتمد المشروع متوسط آخر 60 اشتراكاً، مع أحكام انتقالية واستثناءات لفئات محددة، وأعلنت المؤسسة الإبقاء على زيادة الـ40 ديناراً للرواتب التي تقل عن 1,000 دينار.',
         caution: 'توجد تفاصيل انتقالية واستثناءات مرتبطة بسنة الميلاد وعدد الاشتراكات. لا تختزل القاعدة في رقم واحد لجميع المشتركين.'
       },
       early: {
@@ -73,8 +73,8 @@ const COPY: Record<Language, {
     topics: {
       oldAge: {
         label: 'Old-age / mandatory retirement',
-        current: 'Current old-age eligibility is age 60 for men and 55 for women, with 180 paid contributions including 84 actual contributions. The pension is calculated per contribution year at 2.5% of the average wage over the last 36 contributions up to JOD 1,500, and 2% of the excess, subject to statutory adjustments and caps.',
-        proposed: 'The House approved a phased increase in mandatory-retirement ages. SSC reported target ages of 62 for men and 57 for women, while those born before 1970 (men) and 1975 (women) retain ages 60 and 55. SSC also described a route at 58 for men and 55 for women with 420 and 360 contributions respectively. The bill uses the last 60 contributions in the pension formula, subject to transitional provisions.',
+        current: 'Current old-age eligibility is age 60 for men and 55 for women, with 180 paid contributions including 84 actual contributions. The pension is calculated per contribution year at 2.5% of the average wage over the last 36 contributions up to JOD 1,500, and 2% of the excess. A JOD 40 increase is added when the old-age pension is allocated under the current law, subject to statutory exceptions.',
+        proposed: 'The House approved a phased increase in mandatory-retirement ages. SSC reported target ages of 62 for men and 57 for women, while those born before 1970 (men) and 1975 (women) retain ages 60 and 55. SSC also described a route at 58 for men and 55 for women with 420 and 360 contributions respectively. The bill uses the last 60 contributions in the pension formula, subject to transitional provisions. SSC also announced that the general JOD 40 increase would be retained for pensions below JOD 1,000.',
         caution: 'Transitional provisions and exceptions depend on birth year and contribution history. Do not reduce the rule to one age for every insured person.'
       },
       early: {
@@ -148,6 +148,7 @@ export function Law2026Comparison({ language }: { language: Language }) {
         <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/fileserver/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill-2nd-add" target="_blank" rel="noreferrer">{language === 'ar' ? 'تفاصيل التقاعد المبكر' : 'Early-retirement details'}</a>
         <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/field/index.php/en/news/lower-house-passes-32-articles-of-overhauled-social-security-law" target="_blank" rel="noreferrer">{language === 'ar' ? 'صندوق التكافل وتوسيع الشمول' : 'Solidarity account and expanded coverage'}</a>
         <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/cb/index.php/en/news/social-security-law-sets-retirement-age-at-62-for-men-57-for-women-ssc" target="_blank" rel="noreferrer">{language === 'ar' ? 'توضيح المؤسسة بشأن سن التقاعد' : 'SSC clarification on retirement ages'}</a>
+        <a className="text-[#176B87] underline underline-offset-4" href="https://www.petra.gov.jo/en/news/social-security-corporation-retains-jd40-increase-for-pensions-below-jd1000" target="_blank" rel="noreferrer">{language === 'ar' ? 'الإبقاء على زيادة 40 ديناراً للرواتب دون 1,000 دينار' : 'JOD 40 increase retained for pensions below JOD 1,000'}</a>
       </div>
     </section>
   );

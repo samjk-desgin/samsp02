@@ -416,6 +416,14 @@ export function CalculatorPage({
             >
               {t.calculator.wageInputHelp}
             </p>
+            <div
+              role="note"
+              className="rounded-md border border-[#D8E5EE] bg-[#F2F7FA] p-3 text-xs leading-relaxed text-[#40596D]"
+            >
+              {language === 'ar'
+                ? 'أدخلي الأجر الشهري الخاضع للاقتطاع لدى الضمان، وليس بالضرورة كامل الراتب الإجمالي. سقف الأجر العام المعلن لعام 2026 هو 3,733 ديناراً، مع وجود استثناءات قانونية لبعض حالات الشمول السابقة؛ لا تطبق الحاسبة السقف تلقائياً ولا تعدّل الأجر المدخل. تحققي من الأجر المعتمد في كشف الضمان.'
+                : 'Enter the monthly wage subject to SSC deductions, which may differ from gross pay. The published general 2026 ceiling is JOD 3,733, with statutory exceptions for certain earlier coverage cases. This calculator does not automatically cap or change your entered wage. Confirm the applicable insured wage in your SSC statement.'}
+            </div>
 
             {!validation.isValid && validation.errorCode && (
               <div

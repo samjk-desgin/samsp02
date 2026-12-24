@@ -145,7 +145,7 @@ export function AccountAuthPanel() {
         // Mark only password-reset callbacks explicitly. A generic PKCE ?code=
         // is also used by Google OAuth and must never trigger recovery mode.
         recoveryRedirect.searchParams.set('sociva_recovery', '1');
-        const { error: resetError } = await client.auth.resetPasswordForEmail(email.trim(), {
+        const { error: resetError } = await client.auth.resetPasswordForEmail(normalizedEmail, {
           redirectTo: recoveryRedirect.toString(),
         });
         if (resetError) throw resetError;
@@ -176,7 +176,7 @@ export function AccountAuthPanel() {
       setBusy(true);
       try {
         const { error: verifyError } = await client.auth.verifyOtp({
-          email: email.trim(),
+          email: normalizedEmail,
           token: recoveryToken.trim(),
           type: 'recovery',
         });
@@ -223,7 +223,7 @@ export function AccountAuthPanel() {
     try {
       if (mode === 'signup') {
         const { data, error: authError } = await client.auth.signUp({
-          email: email.trim(),
+          email: normalizedEmail,
           password,
           options: {
             data: { display_name: displayName.trim(), user_role: role },
@@ -250,7 +250,7 @@ export function AccountAuthPanel() {
         }
       } else {
         const { data, error: authError } = await client.auth.signInWithPassword({
-          email: email.trim(), password,
+          email: normalizedEmail, password,
         });
         if (authError) throw authError;
         if (data.user) await saveProfile(data.user.id, data.user.user_metadata?.display_name, data.user.user_metadata?.user_role);

@@ -164,6 +164,75 @@ export function GuidePage({
         </a>
       </section>
 
+      <section className="space-y-4 rounded-2xl border border-[#DCE4EC] bg-white p-5 shadow-[0_5px_22px_rgba(16,36,58,0.045)]" aria-labelledby="bill-2026-details-title">
+        <div className="space-y-1">
+          <h2 id="bill-2026-details-title" className="text-lg font-bold text-[#10243A]">
+            {language === 'ar' ? 'ماذا يتضمن مشروع تعديل الضمان لعام 2026؟' : 'What does the 2026 Social Security amendment bill cover?'}
+          </h2>
+          <p className="text-sm leading-relaxed text-[#607286]">
+            {language === 'ar'
+              ? 'ملخص موضوعي لما أقرّه مجلس النواب وفق التغطية المنشورة لوكالة الأنباء الأردنية بتاريخ 21–23 كانون الأول 2026. هذه معلومات عن مشروع أُقرّ نيابياً وليست بديلاً عن النص النهائي المنشور.'
+              : 'A factual summary of the bill passed by the Lower House, based on Jordan News Agency reporting dated 21–23 December 2026. This describes a parliamentary bill, not a substitute for the final enacted text.'}
+          </p>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          {[
+            {
+              title: language === 'ar' ? 'سن التقاعد وطريقة الاحتساب' : 'Retirement age and pension formula',
+              body: language === 'ar'
+                ? 'تتضمن المادة 34 تعديلات تدريجية على سن التقاعد وعدد الاشتراكات، واحتساب الراتب على أساس آخر 60 اشتراكاً مع نسب مختلفة لأول 1,500 دينار وما زاد عليها. وتوجد أحكام انتقالية واستثناءات؛ كما ظهرت فروقات بين الملخصات الصحفية والنص التفصيلي المنشور، لذلك لا تعتمد SOCIVA رقماً موحداً قبل مطابقة النسخة النهائية.'
+                : 'Article 34 includes phased changes to retirement age and contribution requirements, and a pension formula based on the last 60 contributions with different rates for the first JOD 1,500 and the excess. Transitional provisions and exemptions apply; published summaries and detailed text show discrepancies, so SOCIVA will not adopt a single figure before checking the final enacted text.',
+            },
+            {
+              title: language === 'ar' ? 'التقاعد المبكر' : 'Early retirement',
+              body: language === 'ar'
+                ? 'تتناول المادة 36 سن التقاعد المبكر والاشتراكات الفعلية المطلوبة، والتدرج المستقبلي، ومعاملات الخصم، إلى جانب مسارات انتقالية للمشتركين ذوي مدد الشمول السابقة.'
+                : 'Article 36 addresses the minimum early-retirement age, required actual contributions, phased future increases, pension reductions, and transitional routes for people with earlier coverage histories.',
+            },
+            {
+              title: language === 'ar' ? 'المهن الخطرة' : 'Hazardous occupations',
+              body: language === 'ar'
+                ? 'يتضمن المشروع شروطاً خاصة بالعمر والاشتراكات الفعلية، واشتراط مدة عمل في مهنة مصنفة خطرة، مع تغييرات مستقبلية في الاشتراكات المطلوبة.'
+                : 'The bill sets specific age and actual-contribution conditions, requires a qualifying period in a formally classified hazardous occupation, and phases in future contribution changes.',
+            },
+            {
+              title: language === 'ar' ? 'توسيع الشمول وتعريف العامل' : 'Expanded coverage and worker definitions',
+              body: language === 'ar'
+                ? 'تتضمن المواد تعديلات على تعريفات صاحب العمل والبدلات والمكافآت الدورية، وتعريف العامل عبر المنصات الرقمية، وتوسيع فئات يمكن شمولها اختيارياً وفق الشروط.'
+                : 'The bill revises definitions of employers and recurring allowances or bonuses, defines platform workers, and expands categories that may join voluntarily subject to conditions.',
+            },
+            {
+              title: language === 'ar' ? 'صندوق التكافل' : 'Solidarity fund',
+              body: language === 'ar'
+                ? 'أقرّ المجلس إنشاء صندوق تكافل ضمن المؤسسة، مع شرائح اقتطاع مرتبطة بمبالغ الرواتب التقاعدية والأجور وفق ما نشرته بترا عن المادة 16. لا تحتسب SOCIVA أي اقتطاع من هذا النوع قبل صدور النص النهائي وتحديد آلية التطبيق.'
+                : 'The House approved a solidarity fund within the Corporation, with tiered deductions linked to pension amounts and wages as Petra reported for Article 16. SOCIVA does not calculate these deductions before the final text and implementation rules are confirmed.',
+            },
+            {
+              title: language === 'ar' ? 'الحوكمة وإدارة المؤسسة' : 'Governance and institutional structure',
+              body: language === 'ar'
+                ? 'يتضمن المشروع إعادة تنظيم مجلس إدارة المؤسسة ومجالس التأمين والاستثمار وتوزيع الصلاحيات والمسؤوليات.'
+                : 'The bill restructures the Corporation’s board and insurance and investment councils, including their responsibilities and powers.',
+            },
+          ].map((item) => (
+            <article key={item.title} className="rounded-xl border border-[#E0E7EF] bg-[#FBFDFF] p-4">
+              <h3 className="text-sm font-bold text-[#10243A]">{item.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#4B6073]">{item.body}</p>
+            </article>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold">
+          <a href="https://www.petra.gov.jo/GetSimple/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#176B87] underline underline-offset-4">
+            {language === 'ar' ? 'إقرار المشروع' : 'Bill passage'} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+          <a href="https://petra.gov.jo/service/index.php/en/news/lower-house-passes-32-articles-of-overhauled-social-security-law" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#176B87] underline underline-offset-4">
+            {language === 'ar' ? 'التغطية التفصيلية للمواد 2–33' : 'Detailed coverage of Articles 2–33'} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+          <a href="https://petra.gov.jo/fileserver/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill-2nd-add" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#176B87] underline underline-offset-4">
+            {language === 'ar' ? 'تفاصيل التقاعد المبكر' : 'Early-retirement details'} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      </section>
+
       <section className="space-y-3 rounded-2xl border border-[#DCE4EC] bg-white p-5 shadow-[0_5px_22px_rgba(16,36,58,0.045)]" aria-labelledby="official-resources-title">
         <div>
           <h2 id="official-resources-title" className="text-lg font-bold text-[#10243A]">{language === 'ar' ? 'مصادر المؤسسة الرسمية' : 'Official Corporation resources'}</h2>

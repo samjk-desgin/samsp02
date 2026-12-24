@@ -22,6 +22,11 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const requestBody = await req.json().catch(() => ({}));
+    if (requestBody?.confirmation !== "DELETE") {
+      return Response.json({ error: "Explicit deletion confirmation is required." }, { status: 400, headers: corsHeaders });
+    }
+
     const payloadPart = token.split(".")[1];
     if (!payloadPart) throw new Error("Invalid access token");
     const payload = JSON.parse(atob(payloadPart.replace(/-/g, "+").replace(/_/g, "/")));
@@ -38,12 +43,13 @@ Deno.serve(async (req) => {
     if (userError || !user) return Response.json({ error: "Your session could not be verified." }, { status: 401, headers: corsHeaders });
 
     const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const [savedItemsResult, rolesResult] = await Promise.all([
+    const [savedItemsResult, rolesResult, profileResult] = await Promise.all([
       admin.from("saved_items").delete().eq("user_id", user.id),
       admin.from("user_roles").delete().eq("user_id", user.id),
+      admin.from("profiles").delete().eq("id", user.id),
     ]);
-    if (savedItemsResult.error || rolesResult.error) {
-      console.error("Account data cleanup failed", savedItemsResult.error, rolesResult.error);
+    if (savedItemsResult.error || rolesResult.error || profileResult.error) {
+      console.error("Account data cleanup failed", savedItemsResult.error, rolesResult.error, profileResult.error);
       return Response.json({ error: "We could not safely complete account cleanup. No account deletion was performed." }, { status: 500, headers: corsHeaders });
     }
 

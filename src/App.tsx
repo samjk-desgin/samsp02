@@ -21,8 +21,8 @@ const VALID_PAGES: PageId[] = [
   'account', 'profile', 'account-settings', 'contact', 'admin',
 ];
 const AUTH_REQUIRED_PAGES = new Set<PageId>([
-  // Personal services require an account; public information and the quick calculator remain open.
-  'eligibility', 'planner', 'account', 'profile', 'account-settings', 'admin',
+  // All interactive personal services, including the calculator, require an account.
+  'calculator', 'eligibility', 'planner', 'account', 'profile', 'account-settings', 'admin',
 ]);
 const AUTH_RETURN_PAGE_KEY = 'sociva_auth_return_to';
 

@@ -275,7 +275,10 @@ html[data-theme="dark"] #root header nav [aria-current="page"] {
   background-color: #34536C !important;
   color: var(--sociva-dark-ink) !important;
 }
-html[data-theme="dark"] #root header [class*="bg-white"] {
+html[data-theme="dark"] #root header [class*="bg-white"],
+html[data-theme="dark"] #root header [class*="bg-[#F"],
+html[data-theme="dark"] #root header [class*="bg-[#E"],
+html[data-theme="dark"] #root header [class*="bg-[#D"] {
   background-color: var(--sociva-dark-raised) !important;
 }
 html[data-theme="dark"] #root header [class*="text-[#10243A]"],

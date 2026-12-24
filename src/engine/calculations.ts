@@ -701,6 +701,31 @@ export function assessPreliminaryEligibility(
     }
   }
 
+  // Article 65 and Insurance Benefits Bylaw Article 48(B)(2):
+  // after reaching the standard old-age age and ending service, an insured
+  // person with at least 84 actual contributions may request to add the
+  // remaining period needed for an old-age pension.
+  if (
+    computedAgeYears !== null &&
+    genderKnown &&
+    input.serviceEnded === true &&
+    subscribedMonths !== null &&
+    subscribedMonths > 0 &&
+    subscribedMonths < 180 &&
+    actualServiceMonths !== null &&
+    actualServiceMonths >= 84 &&
+    computedAgeYears >= (input.gender === GenderOption.MALE ? 60 : 55)
+  ) {
+    preliminaryRouteMatches.push({
+      ar: `تطابق أولي محتمل مع مسار استكمال مدة تقاعد الشيخوخة وفق المادة 65: بلغت السن المرجعي، وانتهت خدمتك، ولديك ${actualServiceMonths} اشتراكاً عن خدمة فعلية. قد تتمكن من طلب إضافة المدة الناقصة مقابل مبلغ تحدده المؤسسة وفق الجدول القانوني؛ يجب تأكيد الأهلية والكلفة لدى الضمان.`,
+      en: `Preliminary possible match for the old-age service-completion route under Article 65: you have reached the statutory age, your service has ended, and you have ${actualServiceMonths} actual contributions. You may request to add the missing period for a payment calculated by SSC under the statutory schedule; SSC must confirm eligibility and cost.`,
+    });
+    specialCalculationNotes.push({
+      ar: 'لا يحسب SOCIVA تكلفة إضافة مدة الاشتراك. تحدد المؤسسة المبلغ وفق الجدول (3) والأجر الخاضع للاقتطاع، مع مراعاة الحد الأدنى والشروط الواردة في التعليمات التنفيذية.',
+      en: 'SOCIVA does not calculate the cost of adding service. SSC determines the amount under statutory Table 3 and the applicable deductible-wage basis, subject to the implementing bylaw conditions.',
+    });
+  }
+
   const isInputValid = validationErrors.length === 0;
 
   const historyLabels: Record<InsuranceHistoryContext, BilingualText> = {
@@ -858,8 +883,8 @@ export function assessPreliminaryEligibility(
     };
   } else if (preliminaryRouteMatches.length > 0 && missingRequirements.length > 0) {
     resultExplanation = {
-      ar: 'توجد مطابقة أولية مع مسار تقاعد مبكر أو مسار خاص مذكور أدناه، رغم عدم اكتمال شروط تقاعد الشيخوخة الاعتيادي. هذه ليست موافقة رسمية، ويجب مطابقة السجل والشروط مع المؤسسة العامة للضمان الاجتماعي.',
-      en: 'A preliminary match was found for an early-retirement or special route listed below, even though the standard old-age requirements are not met. This is not an official approval; the insured record and statutory conditions must be verified with the Social Security Corporation.',
+      ar: 'توجد مطابقة أولية مع مسار تقاعد مبكر أو مسار استكمال مدة أو حكم خاص مذكور أدناه، رغم عدم اكتمال شروط تقاعد الشيخوخة الاعتيادي. هذه ليست موافقة رسمية، ويجب مطابقة السجل والشروط مع المؤسسة العامة للضمان الاجتماعي.',
+      en: 'A preliminary match was found for an early-retirement, service-completion, or special route listed below, even though the standard old-age requirements are not met. This is not an official approval; the insured record and statutory conditions must be verified with the Social Security Corporation.',
     };
   } else if (missingRequirements.length > 0) {
     resultExplanation = {

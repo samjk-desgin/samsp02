@@ -86,7 +86,7 @@ const COPY: Record<Language, {
       hazardous: {
         label: 'Hazardous occupations',
         current: 'The current route requires age 45, 216 actual contributions for men or 180 for women, including 60 hazardous-occupation contributions in the last ten years, in a job officially listed and matched to the worker’s actual title and duties.',
-        proposed: 'The House-passed text retains age 45 and 216 actual contributions for men or 180 for women, including 60 hazardous contributions within the last 120 contributions. From 1 January 2030, required contributions rise by six annually until 300/240, including 72 hazardous contributions in the last 120; from that date the employer pays an extra 1% and a further 1% is deducted from the insured person's wage.',
+        proposed: 'The House-passed text retains age 45 and 216 actual contributions for men or 180 for women, including 60 hazardous contributions within the last 120 contributions. From 1 January 2030, required contributions rise by six annually until 300/240, including 72 hazardous contributions in the last 120; from that date the employer pays an extra 1% and a further 1% is deducted from the insured person’s wage.',
         caution: 'Eligibility depends on the official hazardous-occupations schedule and implementing rules; describing a job as strenuous is not sufficient.'
       },
       solidarity: {

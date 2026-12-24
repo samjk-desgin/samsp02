@@ -709,8 +709,34 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       referenceDate: refDate,
     });
     assert.ok(specialCalculation.specialCalculationNotes.some((note) => note.en.includes('Article 64(g)')));
-    assert.ok(!specialCalculation.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(g)')));
+    assert.ok(specialCalculation.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(g)')));
     assert.ok(specialCalculation.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(a)')));
+
+    const femaleArticle64g = assessPreliminaryEligibility({
+      dateOfBirth: '1969-02-27',
+      gender: GenderOption.FEMALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '180',
+      actualServiceMonthsInput: '180',
+      actualServiceMonthsBefore20140301Input: '180',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      serviceEnded: true,
+      referenceDate: refDate,
+    });
+    assert.ok(femaleArticle64g.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(g)')));
+
+    const belowArticle64gThreshold = assessPreliminaryEligibility({
+      dateOfBirth: '1970-02-27',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '215',
+      actualServiceMonthsInput: '215',
+      actualServiceMonthsBefore20140301Input: '215',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      serviceEnded: true,
+      referenceDate: refDate,
+    });
+    assert.ok(!belowArticle64gThreshold.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(g)')));
 
     const inconsistentHistory = assessPreliminaryEligibility({
       dateOfBirth: '1970-02-28',

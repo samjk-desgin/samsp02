@@ -7,7 +7,7 @@ type AuthMode = 'signin' | 'signup';
 
 // Client-side syntax check only; Supabase email confirmation is still required
 // to prove that the person controls the mailbox.
-const EMAIL_FORMAT = /^[^\s@]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+const EMAIL_FORMAT = /^[^\s@]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.(?!con$)[a-zA-Z]{2,}$/i;
 
 export function AccountAuthPanel() {
   const { language } = useLanguage();

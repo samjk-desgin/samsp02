@@ -294,3 +294,16 @@ html[data-theme="dark"] #root footer {
   background-color: #13283A !important;
   border-color: var(--sociva-dark-border) !important;
 }
+
+
+/* Keep the account/profile hero readable when the dark theme is active. */
+html[data-theme="dark"] #root .sociva-account-heading {
+  background: linear-gradient(110deg, #20384C 0%, #29445A 100%) !important;
+  border-color: #425D73 !important;
+}
+html[data-theme="dark"] #root .sociva-account-heading h1 {
+  color: #F1F6FA !important;
+}
+html[data-theme="dark"] #root .sociva-account-heading p {
+  color: #C8D7E2 !important;
+}

@@ -1,6 +1,7 @@
 import { ExternalLink, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
+import { Law2026Comparison } from '../components/guide/Law2026Comparison';
 import { useLanguage } from '../context/LanguageContext';
 import { GuideArticle } from '../i18n/types';
 import { MembershipType, PageId } from '../types/socialSecurity';
@@ -163,6 +164,8 @@ export function GuidePage({
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
       </section>
+
+      <Law2026Comparison language={language} />
 
       <section className="space-y-4 rounded-2xl border border-[#DCE4EC] bg-white p-5 shadow-[0_5px_22px_rgba(16,36,58,0.045)]" aria-labelledby="bill-2026-details-title">
         <div className="space-y-1">

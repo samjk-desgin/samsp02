@@ -189,6 +189,16 @@ export function GuidePage({
           </article>
           <article className="rounded-xl border border-[#DCE4EC] bg-white p-4">
             <h3 className="text-sm font-bold text-[#10243A]">
+              {language === 'ar' ? 'زيادات الأجر الاختياري والعودة بعد الانقطاع' : 'Voluntary wage increases and returning after a coverage gap'}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#4B6073]">
+              {language === 'ar'
+                ? 'عدّل النظام أسس تحديد الأجر عند العودة بعد الانقطاع وزيادة الأجر للمشترك اختيارياً، وربط النسب بتعليمات يصدرها المدير العام. تبقى الزيادة السنوية ضمن سقف 10%، ولا تتجاوز زيادات العودة بعد الانقطاع عشر زيادات وفق المادة 33. لذلك لا تفترض الحاسبة أن كل مشترك يستطيع تطبيق زيادة تلقائية ثابتة.'
+                : 'The bylaw revised how wages are set when coverage resumes after a gap and when a voluntary subscriber requests a wage increase, linking the applicable percentage to instructions issued by the Director General. The annual increase remains capped at 10%, and increases reflecting years of interruption under Article 33 are limited to ten increments. The calculator therefore does not assume every subscriber can apply a fixed automatic increase.'}
+            </p>
+          </article>
+          <article className="rounded-xl border border-[#DCE4EC] bg-white p-4">
+            <h3 className="text-sm font-bold text-[#10243A]">
               {language === 'ar' ? 'مقدمو خدمات النقل عبر التطبيقات الذكية' : 'Transport-service providers using smart applications'}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#4B6073]">

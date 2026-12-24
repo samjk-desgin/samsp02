@@ -651,13 +651,14 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
 
   it('does not present disability or work-injury claims as retirement eligibility results', () => {
     const assessment = assessPreliminaryEligibility({
-      dateOfBirth: '1966-12-20',
+      dateOfBirth: '1970-01-01',
       gender: GenderOption.MALE,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
-      subscribedMonthsInput: '180',
-      actualServiceMonthsInput: '84',
+      subscribedMonthsInput: '252',
+      actualServiceMonthsInput: '252',
       insuranceHistory: InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY,
-      serviceEnded: true,
+      firstCoverageDateInput: '2019-10-02',
+      serviceEnded: false,
       referenceDate: new Date(Date.UTC(2026, 11, 20)),
     });
     assert.equal(assessment.preliminaryStatus, 'preliminary_records_complete_pending_legal');

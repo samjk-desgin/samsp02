@@ -525,7 +525,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                   <p className="text-xs leading-relaxed text-[#5A6F82]">
                     {dir === 'rtl'
                       ? 'لا يكفي أن تبدو طبيعة العمل خطرة؛ يجب أن يكون المسمى والوصف الوظيفي مطابقين للجدول الرسمي. ومن معايير تحديد المهن الخطرة التعرض للمخاطر خلال 50% على الأقل من وقت العمل، كما أن المهن الإدارية والإشرافية لا تُعد خطرة لأغراض هذا النظام. تحقق من تصنيفك لدى الضمان قبل الاستقالة أو تقديم الطلب.'
-                      : 'A job seeming dangerous is not enough: the job title and description must match the official schedule. One of the bylaw's criteria for identifying hazardous professions is exposure to occupational risks for at least 50% of working time. Administrative and supervisory jobs are not treated as hazardous under the bylaw. Confirm your classification with SSC before resigning or applying.'}
+                      : 'A job seeming dangerous is not enough: the job title and description must match the official schedule. One of the bylaw’s criteria for identifying hazardous professions is exposure to occupational risks for at least 50% of working time. Administrative and supervisory jobs are not treated as hazardous under the bylaw. Confirm your classification with SSC before resigning or applying.'}
                   </p>
                 </div>
               </>

@@ -142,12 +142,12 @@ export function GuidePage({
         aria-labelledby="legislative-status-title"
       >
         <h2 id="legislative-status-title" className="font-bold">
-          {language === 'ar' ? 'تنبيه تشريعي — 20 كانون الأول 2026' : 'Legislative status — 20 December 2026'}
+          {language === 'ar' ? 'تحديث تشريعي — 24 كانون الأول 2026' : 'Legislative update — 24 December 2026'}
         </h2>
         <p className="mt-1">
           {language === 'ar'
-            ? 'المعلومات المنشورة عن تعديلات قانون الضمان لعام 2026 تتعلق بمقترحات وتوافقات نيابية ما زالت ضمن المسار التشريعي، وليست بحد ذاتها قانوناً نافذاً. تعتمد SOCIVA الأحكام النافذة المنشورة فقط، ولا تطبق أي تغيير على شروط الأهلية أو الحسابات قبل إقرار التعديل ونشره في الجريدة الرسمية.'
-            : 'Reports about the 2026 Social Security amendments describe proposals and parliamentary committee agreements that remain within the legislative process; they are not, by themselves, an enacted law. SOCIVA uses published laws in force and will not change eligibility or calculations until an amendment is enacted and published in the Official Gazette.'}
+            ? 'أقر مجلس النواب مشروع القانون المعدل لقانون الضمان الاجتماعي لسنة 2026 بتاريخ 23/12/2026. ولا يُعد إقرار مجلس النواب وحده نفاذاً للقانون؛ إذ ما زال يلزم استكمال المراحل الدستورية ونشره في الجريدة الرسمية. لذلك تعتمد SOCIVA حالياً أحكام القانون النافذ فقط، ولا تطبق المقترحات الجديدة على الأهلية أو الحسابات قبل ثبوت تاريخ نفاذها رسمياً.'
+            : 'The Lower House passed the 2026 Social Security Amendment Bill on 23 December 2026. House approval alone does not bring the bill into force; the remaining constitutional steps and publication in the Official Gazette are still required. SOCIVA therefore continues to use the law currently in force and will not apply proposed changes to eligibility or calculations until their official commencement is confirmed.'}
         </p>
         <a
           href="https://www.petra.gov.jo/en/news/social-security-amendments-strengthen-social-protection-insurance-system-sustainability-says-official"

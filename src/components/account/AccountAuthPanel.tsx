@@ -5,6 +5,10 @@ import { useLanguage } from '../../context/LanguageContext';
 
 type AuthMode = 'signin' | 'signup';
 
+// Client-side syntax check only; Supabase email confirmation is still required
+// to prove that the person controls the mailbox.
+const EMAIL_FORMAT = /^[^\\s@]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\\.[a-zA-Z]{2,}$/;
+
 export function AccountAuthPanel() {
   const { language } = useLanguage();
   const isAr = language === 'ar';
@@ -127,6 +131,13 @@ export function AccountAuthPanel() {
     setError('');
     setMessage('');
     if (!client) return;
+    const normalizedEmail = normalizedEmail;
+    if (!EMAIL_FORMAT.test(normalizedEmail)) {
+      setError(isAr
+        ? 'يرجى إدخال بريد إلكتروني صحيح، مثل name@example.com. تحققي من كتابة نطاق البريد بشكل صحيح.'
+        : 'Enter a valid email address, such as name@example.com. Check that the email domain is spelled correctly.');
+      return;
+    }
     if (forgotPassword) {
       setBusy(true);
       try {
@@ -220,10 +231,23 @@ export function AccountAuthPanel() {
           },
         });
         if (authError) throw authError;
-        if (data.user && data.session) await saveProfile(data.user.id, displayName.trim(), role, role);
-        setMessage(isAr
-          ? 'تم إنشاء الطلب. يرجى تفقد بريدك الإلكتروني والنقر على رابط التأكيد، ثم العودة إلى تسجيل الدخول.'
-          : 'Sign-up started. Check your email and confirm the address, then return to sign in.');
+        if (!data.user?.id) {
+          throw new Error(isAr ? 'لم نتلقَّ تأكيداً من خدمة التسجيل. يرجى المحاولة مرة أخرى.' : 'The sign-up service did not confirm the request. Please try again.');
+        }
+        // Supabase can return an empty identities array for an address that is
+        // already registered. Keep the response neutral to avoid account enumeration.
+        if (data.user.identities?.length === 0) {
+          setMessage(isAr
+            ? 'إذا كان هذا البريد مرتبطاً بحساب، فحاولي تسجيل الدخول أو استعادة كلمة المرور. لم نؤكد إنشاء حساب جديد.'
+            : 'If this email is already associated with an account, try signing in or resetting the password. We could not confirm a new account was created.');
+        } else {
+          if (data.session) await saveProfile(data.user.id, displayName.trim(), role, role);
+          setMessage(data.session
+            ? (isAr ? 'تم إنشاء الحساب وتسجيل الدخول بنجاح.' : 'Your account was created and you are signed in.')
+            : (isAr
+              ? 'تم استلام طلب التسجيل. يجب تأكيد البريد الإلكتروني قبل تسجيل الدخول. إذا لم تصلك رسالة التأكيد، فتحققي من البريد غير المرغوب فيه أو أعيدي المحاولة لاحقاً.'
+              : 'Your sign-up request was received. You must confirm the email address before signing in. If the confirmation email does not arrive, check spam or try again later.'));
+        }
       } else {
         const { data, error: authError } = await client.auth.signInWithPassword({
           email: email.trim(), password,
@@ -348,7 +372,7 @@ export function AccountAuthPanel() {
               )}
               <label className="text-sm font-medium text-[#40566A] sm:col-span-2">
                 {isAr ? 'البريد الإلكتروني' : 'Email'}
-                <input className={fieldClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+                <input className={fieldClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" required />
               </label>
               {!forgotPassword && <label className="text-sm font-medium text-[#40566A] sm:col-span-2">
                 {isAr ? 'كلمة المرور (8 أحرف على الأقل)' : 'Password (at least 8 characters)'}

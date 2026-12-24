@@ -84,6 +84,9 @@ describe('Centralized legal rules & source integrity', () => {
       OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility.verificationStatus,
       'pending_legal_verification'
     );
+    assert.equal(OFFICIAL_LEGAL_SOURCES.insuranceBenefitsBylaw.verificationStatus, 'pending_legal_verification');
+    assert.ok(OFFICIAL_LEGAL_SOURCES.insuranceBenefitsBylaw.url?.endsWith('/Insurance-Benefits-Bylaw.pdf'));
+    assert.match(OFFICIAL_LEGAL_SOURCES.insuranceBenefitsBylaw.articleOrSection.en, /Article 44/);
     assert.equal(
       OFFICIAL_LEGAL_SOURCES.wageLimitsSchedule.verificationStatus,
       'pending_legal_verification'

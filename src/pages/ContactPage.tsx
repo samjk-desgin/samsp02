@@ -48,7 +48,10 @@ export function ContactPage() {
           <h1 className="text-2xl font-bold text-[#10243A]">{isAr ? 'تواصل معنا' : 'Contact us'}</h1>
         </div>
       </div>
-      <p className="mb-6 text-sm leading-7 text-[#607286]">{isAr ? 'أرسل استفسارك أو ملاحظتك حول خدمات SOCIVA. هذه القناة لمراسلة فريق المشروع وليست قناة رسمية للمؤسسة العامة للضمان الاجتماعي.' : 'Send a question or feedback about SOCIVA. This channel reaches the project team and is not an official Social Security Corporation service channel.'}</p>
+      <p className="mb-4 text-sm leading-7 text-[#607286]">{isAr ? 'أرسل استفسارك أو ملاحظتك حول خدمات SOCIVA. هذه القناة لمراسلة فريق المشروع وليست قناة رسمية للمؤسسة العامة للضمان الاجتماعي.' : 'Send a question or feedback about SOCIVA. This channel reaches the project team and is not an official Social Security Corporation service channel.'}</p>
+      <div className="mb-6 rounded-xl border border-[#E8D8B8] bg-[#FFFBF2] px-4 py-3 text-xs leading-6 text-[#6B542B]">
+        {isAr ? 'تنبيه لحماية خصوصيتك: لا ترسل رقمك الوطني أو كلمة مرورك أو رموز التحقق أو صور الوثائق الشخصية عبر هذا النموذج. للاستفسارات والمعاملات الرسمية، استخدم قنوات المؤسسة العامة للضمان الاجتماعي.' : 'Privacy notice: Do not send your National ID, passwords, verification codes, or personal document images through this form. Use official Social Security Corporation channels for official enquiries and transactions.'}
+      </div>
       <form onSubmit={submit} className="space-y-5 rounded-2xl border border-[#DCE4EC] bg-white p-5 shadow-sm sm:p-7">
         <label className="block text-sm font-semibold text-[#243B50]">{isAr ? 'الاسم' : 'Name'}<input required maxLength={100} autoComplete="name" value={name} onChange={e => setName(e.target.value)} className={fieldClass} /></label>
         <label className="block text-sm font-semibold text-[#243B50]">{isAr ? 'البريد الإلكتروني' : 'Email'}<input required type="email" maxLength={254} autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className={fieldClass} /></label>

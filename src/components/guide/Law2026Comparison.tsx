@@ -26,32 +26,32 @@ const COPY: Record<Language, {
     topics: {
       oldAge: {
         label: 'تقاعد الشيخوخة / التقاعد الوجوبي',
-        current: 'سن الاستحقاق الاعتيادي: 60 سنة للذكر و55 للأنثى، مع 180 اشتراكاً مدفوعاً منها 84 اشتراكاً فعلياً. طريقة الاحتساب الحالية تخضع لأحكام القانون النافذ وسجل المؤمن عليه.',
-        proposed: 'تظهر التغطية النهائية لإقرار المجلس سنّاً مستهدفاً للتقاعد الوجوبي يبلغ 62 للذكر و57 للأنثى، مع تطبيق تدريجي حسب سنة الميلاد. كما أشارت المؤسسة إلى مسار عند 58 للذكر و55 للأنثى لمن يستكمل 420 و360 اشتراكاً على التوالي. وجرى اعتماد متوسط آخر 60 اشتراكاً في الصيغة المقرّة، مع استثناءات لفئات محددة.',
+        current: 'سن تقاعد الشيخوخة الحالي 60 سنة للذكر و55 للأنثى، مع 180 اشتراكاً مدفوعاً منها 84 اشتراكاً فعلياً. ويُحسب الراتب لكل سنة اشتراك بنسبة 2.5% من متوسط الأجر لآخر 36 اشتراكاً عن أول 1,500 دينار، و2% عن الجزء الزائد، ويضاف 40 ديناراً عند تخصيص راتب الشيخوخة وفق القانون النافذ، مع القيود والاستثناءات القانونية.',
+        proposed: 'أقرّ المجلس رفع سن التقاعد الوجوبي تدريجياً بحسب سنة الميلاد، وأعلنت المؤسسة أن السن المستهدف 62 للذكر و57 للأنثى، مع بقاء السن 60 و55 لمن وُلدوا قبل 1970 للذكور و1975 للإناث. كما أشارت المؤسسة إلى مسار عند 58 للذكر و55 للأنثى لمن يستكمل 420 و360 اشتراكاً على التوالي. واعتمد المشروع متوسط آخر 60 اشتراكاً، مع أحكام انتقالية واستثناءات لفئات محددة، وأعلنت المؤسسة الإبقاء على زيادة الـ40 ديناراً للرواتب التي تقل عن 1,000 دينار.',
         caution: 'توجد تفاصيل انتقالية واستثناءات مرتبطة بسنة الميلاد وعدد الاشتراكات. لا تختزل القاعدة في رقم واحد لجميع المشتركين.'
       },
       early: {
         label: 'التقاعد المبكر',
-        current: 'تتعدد المسارات بحسب تاريخ الشمول والفئة. من المسارات العامة الواردة في القانون الحالي: سن 50 مع 252 اشتراكاً فعلياً للذكر أو 228 للأنثى بعد انتهاء الخدمة، مع مسارات انتقالية ومهن خطرة وأحكام خاصة أخرى.',
-        proposed: 'المشروع يستحدث شروطاً ومسارات انتقالية مفصلة. من المسار العام الذي نشرته بترا: بلوغ 50 سنة، و252 اشتراكاً فعلياً للذكر أو 228 للأنثى، مع زيادات مستقبلية تدريجية في عدد الاشتراكات. ويتضمن النص معاملات خصم تختلف بحسب العمر عند الطلب، وزيادات للمعالين ضمن حدود.',
+        current: 'تتعدد مسارات التقاعد المبكر بحسب تاريخ الشمول والفئة. من المسارات العامة في القانون الحالي: سن 50 مع 252 اشتراكاً فعلياً للذكر أو 228 للأنثى بعد انتهاء الخدمة، أو 300 اشتراك فعلي مع سن 45، إلى جانب المسارات الانتقالية والمهن الخطرة والأحكام الخاصة.',
+        proposed: 'أقرّ المجلس مساراً عاماً يبدأ بسن 50 و252 اشتراكاً فعلياً للذكر أو 228 للأنثى؛ وتزداد الاشتراكات المطلوبة ستة اشتراكات سنوياً ابتداءً من 2030 حتى 360 للذكر و300 للأنثى. ويتضمن النص خصماً بنسبة 2% عن كل ستة أشهر قبل سن 60 للذكر أو 55 للأنثى، و1.5% عن كل ستة أشهر عند بلوغ هذين السنّين أو بعدهما، مع أحكام انتقالية وزيادات للمعالين.',
         caution: 'أقرّ المجلس تعديلات أثناء المناقشة على معاملات الخصم ومواعيد التطبيق. لذلك لا تُطبّق SOCIVA معامل خصم أو تاريخاً انتقالياً على حساب المستخدم قبل مراجعة النص النهائي والجدول رقم 5.'
       },
       hazardous: {
         label: 'المهن الخطرة',
-        current: 'المسار الحالي يتطلب بلوغ 45 سنة، و216 اشتراكاً فعلياً للذكر أو 180 للأنثى، منها 60 اشتراكاً في مهنة خطرة خلال السنوات العشر السابقة، وأن تكون المهنة معتمدة رسمياً.',
-        proposed: 'المشروع يحافظ على مسار خاص للمهن الخطرة، مع شروط عمر واشتراكات فعلية ومدة عمل في مهنة مصنفة. كما يتضمن زيادة تدريجية في الاشتراكات المطلوبة ومساهمة إضافية مرتبطة بأجور العاملين في هذه المهن.',
+        current: 'المسار الحالي يتطلب بلوغ 45 سنة، و216 اشتراكاً فعلياً للذكر أو 180 للأنثى، منها 60 اشتراكاً في مهنة خطرة خلال آخر 10 سنوات، على أن تكون المهنة مدرجة رسمياً ويتطابق المسمى والوصف الوظيفي مع الجدول.',
+        proposed: 'يحافظ النص الذي أقرّه المجلس على 216 اشتراكاً فعلياً للذكر أو 180 للأنثى، منها 60 اشتراكاً في المهن الخطرة ضمن آخر 120 اشتراكاً. ويبدأ سن 45 بالارتفاع ستة أشهر سنوياً من 1/1/2028 حتى 50 سنة، كما تزداد الاشتراكات المطلوبة ستة سنوياً من التاريخ نفسه حتى 300 للذكر و240 للأنثى. وتضاف من 1/1/2028 نسبة 1% على المنشأة و1% تُقتطع من أجر المؤمن عليه.',
         caution: 'تعتمد الأهلية على قائمة المهن الخطرة الرسمية والأنظمة والجداول التنفيذية؛ لا يكفي وصف الوظيفة بأنها شاقة.'
       },
       solidarity: {
         label: 'حساب التكافل والاستدامة',
         current: 'لا يعرض هذا الملخص اقتطاعاً عاماً مماثلاً ضمن القواعد الحالية التي نقارنها هنا.',
-        proposed: 'أقرّ المجلس إنشاء حساب تكافلي. وتشمل الشرائح المنشورة اقتطاعات من أجزاء الرواتب التقاعدية التي تتجاوز 3,000 دينار، واشتراكات إضافية على الأجور التي تتجاوز 2,000 دينار، بنسب تصاعدية بحسب الشريحة.',
+        proposed: 'أقرّ المجلس إنشاء حساب تكافلي: 10% من الجزء بين 3,000 و4,000 دينار من الراتب التقاعدي، و15% من الجزء بين 4,000 و5,000، و25% من الجزء بين 5,000 و10,000، و35% من الجزء الذي يتجاوز 10,000 دينار. كما تشمل اشتراكات الأجور 1% من الجزء بين 2,000 و3,000، و1.5% من الجزء بين 3,000 و4,000، و2% من الجزء الذي يبلغ 4,000 دينار فأكثر. وتُطبق اقتطاعات الرواتب التقاعدية على جميع الرواتب، بما فيها الممنوحة قبل نفاذ القانون، ابتداءً من الشهر التالي لبدء التطبيق؛ أما اشتراكات الأجور فتبدأ وفق تاريخ نفاذ الأحكام.',
         caution: 'الاقتطاع المقترح يتعلق بالجزء الواقع ضمن الشريحة وليس بالضرورة كامل الراتب أو الأجر. لا تحتسب SOCIVA هذه الاقتطاعات قبل صدور القانون والأنظمة وتحديد آلية التطبيق.'
       },
       coverage: {
         label: 'توسيع الشمول والعمل عبر المنصات',
-        current: 'تخضع صفة العامل والشمول الإلزامي أو الاختياري للتعاريف والشروط النافذة حالياً، ويجب التحقق من طبيعة العلاقة وسجل الاشتراك لدى المؤسسة.',
-        proposed: 'يتضمن المشروع تعريفاً للعامل عبر المنصات الرقمية، ويشمل العمل المتقطع أو بالقطعة أو بالنقل أو بالساعة أو حسب الطلب عندما تتولى المنصة إسناد العمل أو تحديد المقابل أو شروط التنفيذ. كما يهدف إلى إتاحة شمول فئات إضافية اختيارياً وفق الشروط.',
+        current: 'يشمل نظام الشمول المعدّل رقم 90 لسنة 2026 مقدمي خدمات النقل عبر التطبيقات الذكية الذين لا ينطبق عليهم تعريف العامل، وفق أحكامه. وتبقى بقية حالات الشمول خاضعة لتعريفات العامل وشروط العلاقة وسجل الاشتراك لدى المؤسسة.',
+        proposed: 'يعرّف المشروع العامل عبر المنصات الرقمية، ويشمل العمل الدائم أو المتقطع أو بالساعة أو بالمهمة أو بالرحلة أو عند الطلب إذا كانت المنصة تسند العمل أو تحدد الأجر أو الشروط أو تجمع المدفوعات. ويستثني المتعاقد المستقل الذي يحدد أجره وشروطه بنفسه، كما يتيح شمول فئات إضافية اختيارياً وفق شروط محددة.',
         caution: 'مجرد استخدام تطبيق أو منصة لا يحسم وحده صفة العامل؛ التفاصيل النهائية وشروط الشمول تحددها أحكام القانون والأنظمة.'
       },
       governance: {
@@ -73,32 +73,32 @@ const COPY: Record<Language, {
     topics: {
       oldAge: {
         label: 'Old-age / mandatory retirement',
-        current: 'Standard eligibility age: 60 for men and 55 for women, with 180 paid contributions including 84 actual contributions. Current pension calculations remain subject to the law in force and the insured person’s record.',
-        proposed: 'Petra’s report on the House-passed version describes target mandatory-retirement ages of 62 for men and 57 for women, phased by birth year. SSC also described a route at 58 for men and 55 for women with 420 and 360 contributions respectively. The approved formula uses the last 60 contributions, with exemptions for specified groups.',
+        current: 'Current old-age eligibility is age 60 for men and 55 for women, with 180 paid contributions including 84 actual contributions. The pension is calculated per contribution year at 2.5% of the average wage over the last 36 contributions up to JOD 1,500, and 2% of the excess. A JOD 40 increase is added when the old-age pension is allocated under the current law, subject to statutory exceptions.',
+        proposed: 'The House approved a phased increase in mandatory-retirement ages. SSC reported target ages of 62 for men and 57 for women, while those born before 1970 (men) and 1975 (women) retain ages 60 and 55. SSC also described a route at 58 for men and 55 for women with 420 and 360 contributions respectively. The bill uses the last 60 contributions in the pension formula, subject to transitional provisions. SSC also announced that the general JOD 40 increase would be retained for pensions below JOD 1,000.',
         caution: 'Transitional provisions and exceptions depend on birth year and contribution history. Do not reduce the rule to one age for every insured person.'
       },
       early: {
         label: 'Early retirement',
-        current: 'Several routes depend on first coverage date and category. A general route in current law is age 50 with 252 actual contributions for men or 228 for women after service ends, alongside transitional, hazardous-work, and other special routes.',
-        proposed: 'The bill introduces detailed conditions and transitional routes. Petra reported a general route of age 50 and 252 actual contributions for men or 228 for women, with phased future contribution increases. The text also includes age-based reductions and dependent increases within limits.',
+        current: 'Current early-retirement routes depend on first coverage date and category. General routes include age 50 with 252 actual contributions for men or 228 for women after service ends, or 300 actual contributions at age 45, alongside transitional, hazardous-work, and other special routes.',
+        proposed: 'The House-passed bill keeps the minimum age at 50, with 252 actual contributions for men or 228 for women; requirements rise by six annually from 2030 until 360 and 300 respectively. The proposed deduction is 2% per six months before age 60/55 and 1.5% per six months at or after those ages, subject to commencement and transitional rules.',
         caution: 'The House amended reduction factors and commencement dates during debate. SOCIVA therefore does not apply a reduction factor or transition date before checking the final text and Schedule No. 5.'
       },
       hazardous: {
         label: 'Hazardous occupations',
-        current: 'The current route requires age 45, 216 actual contributions for men or 180 for women, including 60 contributions in an officially classified hazardous occupation during the preceding ten years.',
-        proposed: 'The bill retains a special hazardous-work route with age, actual-contribution, and qualifying-occupation requirements. It also provides for phased increases in required contributions and an additional contribution linked to wages in these occupations.',
+        current: 'The current route requires age 45, 216 actual contributions for men or 180 for women, including 60 hazardous-occupation contributions in the last ten years, in a job officially listed and matched to the worker’s actual title and duties.',
+        proposed: 'The House-passed text requires 216 actual contributions for men or 180 for women, including 60 hazardous contributions within the last 120. The minimum age starts at 45 and rises by six months annually from 1 January 2028 until age 50; contribution requirements also rise by six annually from that date until 300/240. From 1 January 2028, the employer pays an additional 1% and a further 1% is deducted from the insured person’s wage.',
         caution: 'Eligibility depends on the official hazardous-occupations schedule and implementing rules; describing a job as strenuous is not sufficient.'
       },
       solidarity: {
         label: 'Solidarity and sustainability account',
         current: 'This comparison does not identify a corresponding general deduction in the current rules summarized here.',
-        proposed: 'The House approved a solidarity account. Published tiers include deductions from portions of pensions above JOD 3,000 and additional contributions on wages above JOD 2,000, at progressive rates by tier.',
+        proposed: 'The House approved a solidarity account. Reported pension tiers are 10% on the JOD3,000–4,000 portion, 15% on JOD4,000–5,000, 25% on JOD5,000–10,000, and 35% above JOD10,000. Wage contributions are 1% on the JOD2,000–3,000 portion, 1.5% on JOD3,000–4,000, and 2% on the portion at or above JOD4,000. Pension deductions would apply to all pensions, including those granted before the law takes effect, beginning in the month after implementation; wage contributions would begin according to the law’s commencement provisions.',
         caution: 'The proposed deduction applies to the portion falling within a tier, not necessarily the entire pension or wage. SOCIVA does not calculate these deductions before enactment and implementation rules.'
       },
       coverage: {
         label: 'Expanded coverage and platform work',
-        current: 'Mandatory or voluntary coverage depends on the current definitions and conditions; the nature of the work relationship and the insured record must be verified with SSC.',
-        proposed: 'The bill defines digital-platform workers, including intermittent, task-based, transport, hourly, or on-demand work where the platform assigns work or sets compensation or execution terms. It also aims to allow additional groups to join voluntarily under specified conditions.',
+        current: 'Coverage Bylaw No. 90 of 2026 already addresses transport-service providers through smart applications who do not meet the legal definition of a worker. Other coverage cases remain subject to current worker definitions, the nature of the relationship, and the insured record.',
+        proposed: 'The bill defines digital-platform workers, including permanent, intermittent, hourly, per-task, per-ride or on-demand work where the platform assigns work, sets pay or conditions, or collects payment. It excludes independent contractors who set their own rates and terms, and aims to allow additional groups to join voluntarily under specified conditions.',
         caution: 'Using an app or platform alone does not determine worker status; final legislation and regulations control.'
       },
       governance: {
@@ -144,10 +144,12 @@ export function Law2026Comparison({ language }: { language: Language }) {
       {topic.caution && <p className="rounded-lg bg-[#F5F6F8] p-3 text-xs leading-6 text-[#52677B]">{topic.caution}</p>}
       <p className="text-xs leading-6 text-[#687B8D]">{copy.note}</p>
       <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-[#E3E9EF] pt-3 text-xs font-semibold">
-        <a className="text-[#176B87] underline underline-offset-4" href="https://www.petra.gov.jo/w/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill" target="_blank" rel="noreferrer">{language === 'ar' ? 'إقرار المشروع وتعديلات التقاعد الوجوبي' : 'Bill passage and mandatory-retirement amendments'}</a>
-        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/fileserver/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill-2nd-add" target="_blank" rel="noreferrer">{language === 'ar' ? 'تفاصيل التقاعد المبكر' : 'Early-retirement details'}</a>
-        <a className="text-[#176B87] underline underline-offset-4" href="https://www.petra.gov.jo/b2epms/index.php/ar/news/مجلس-النواب-يقر-32-مادة-بمعدل-الضمان" target="_blank" rel="noreferrer">{language === 'ar' ? 'صندوق التكافل وتوسيع الشمول' : 'Solidarity account and expanded coverage'}</a>
-        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/phpbt/index.php/ar/news/-الضمان-يوضح-أحكام-التقاعد-الوجوبي-في-مشروع-القانون-المعدل" target="_blank" rel="noreferrer">{language === 'ar' ? 'توضيح المؤسسة بشأن سن التقاعد' : 'SSC clarification on retirement ages'}</a>
+        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill" target="_blank" rel="noreferrer">{language === 'ar' ? 'إقرار المشروع وتعديلات التقاعد الوجوبي' : 'Bill passage and mandatory-retirement amendments'}</a>
+        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/fileserver/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill-2nd-add" target="_blank" rel="noreferrer">{language === 'ar' ? 'تفاصيل التقاعد المبكر العام' : 'General early-retirement details'}</a>
+        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/quixplorer/src/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill-4th-final-add" target="_blank" rel="noreferrer">{language === 'ar' ? 'الصيغة النهائية لمسار المهن الخطرة' : 'Final hazardous-occupation provisions'}</a>
+        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/field/index.php/en/news/lower-house-passes-32-articles-of-overhauled-social-security-law" target="_blank" rel="noreferrer">{language === 'ar' ? 'صندوق التكافل وتوسيع الشمول' : 'Solidarity account and expanded coverage'}</a>
+        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/cb/index.php/en/news/social-security-law-sets-retirement-age-at-62-for-men-57-for-women-ssc" target="_blank" rel="noreferrer">{language === 'ar' ? 'توضيح المؤسسة بشأن سن التقاعد' : 'SSC clarification on retirement ages'}</a>
+        <a className="text-[#176B87] underline underline-offset-4" href="https://www.petra.gov.jo/en/news/social-security-corporation-retains-jd40-increase-for-pensions-below-jd1000" target="_blank" rel="noreferrer">{language === 'ar' ? 'الإبقاء على زيادة 40 ديناراً للرواتب دون 1,000 دينار' : 'JOD 40 increase retained for pensions below JOD 1,000'}</a>
       </div>
     </section>
   );

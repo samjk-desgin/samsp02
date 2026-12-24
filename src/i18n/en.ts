@@ -277,12 +277,12 @@ export const enDictionary: TranslationDictionary = {
     subscribedMonthsPlaceholder: 'e.g., 180',
     subscribedMonthsHelp: 'Total cumulative contribution months recorded (e.g., 15 years = 180 months).',
     insuranceHistoryLabel: 'Relevant Insurance History',
-    insuranceHistoryHelp: 'Select the context describing initial enrollment timing or hazardous/disability status for transitional review.',
+    insuranceHistoryHelp: 'This checker covers old-age and early-retirement routes. Coverage before 15 October 2009 relates to a historical wage-ceiling exception, not a separate retirement route; disability and work-injury claims are outside this check.',
     insuranceHistoryOptions: {
       [InsuranceHistoryContext.STANDARD_GENERAL]: 'Standard general contribution history',
-      [InsuranceHistoryContext.PRE_2009_TRANSITION]: 'Pre-October 2009 initial coverage (potential transitional rules)',
+      [InsuranceHistoryContext.PRE_2009_TRANSITION]: 'Coverage before 15 October 2009 (historical wage-ceiling exception only)',
       [InsuranceHistoryContext.HAZARDOUS_OCCUPATION]: 'Hazardous occupation service history',
-      [InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY]: 'Disability or work-injury related evaluation',
+      [InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY]: 'Disability or work-injury case (outside retirement checker)',
     },
     submitButton: 'Run Preliminary Check',
     loadSampleButton: 'Load Test Profile',
@@ -335,7 +335,7 @@ export const enDictionary: TranslationDictionary = {
     subtitle:
       'Explore and compare two or three illustrative retirement dates and monthly wage assumptions to understand future options and cumulative Old-Age, Disability & Death (OADD) branch contributions.',
     notOfficialDecisionWarning:
-      'Important Notice: Scenarios are illustrative, not official decisions. This planner does not calculate a pension: that requires the applicable statutory average wage period (the last 36 contributions for old-age retirement or the last 60 for early retirement), actual-service details, and applicable reductions and increases. Do not treat cumulative contributions as a pension amount.',
+      'Important Notice: Scenarios are illustrative, not official decisions. This planner does not calculate a pension: that requires the applicable statutory average wage period (the last 36 contributions for old-age retirement or the last 60 for early retirement), actual-service details, and applicable reductions and increases. It also does not model the partial old-age tiers for specified self-employed categories under Coverage Bylaw No. 90 of 2026, or wage-difference top-ups when a voluntary subscriber moves into lower-paid mandatory employment. Do not treat cumulative contributions as a pension amount.',
     sampleAssumptionsNotice:
       'Editable Sample Assumptions: All pre-loaded scenarios, wages, dates, and growth percentages are fictional test assumptions—not real records—and can be freely edited or cleared.',
     scenarioALabel: 'Scenario A',

@@ -489,7 +489,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
             </label>
             <input id="historical-actual-months" type="text" inputMode="numeric" value={actualServiceMonthsBefore20140301Input} onChange={(e) => setActualServiceMonthsBefore20140301Input(e.target.value)} placeholder={dir === 'rtl' ? 'مثال: 180' : 'e.g., 180'} aria-invalid={draftValidation.validationErrors.includes('INVALID_HISTORICAL_ACTUAL_MONTHS') || draftValidation.validationErrors.includes('HISTORICAL_ACTUAL_EXCEEDS_TOTAL')} className="font-numeric w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A]" />
             <p className="text-xs leading-relaxed text-[#5A6F82]">
-              {dir === 'rtl' ? 'أدخل عدد أشهر الخدمة الفعلية قبل 1 آذار 2014 كما يظهر في كشف الضمان. اتركه فارغاً إذا لم تكن لديك اشتراكات قبل هذا التاريخ أو لا تعرف العدد.' : 'Enter actual-service months before 1 March 2014 as shown on your SSC statement. Leave blank if none or unknown.'}
+              {dir === 'rtl' ? 'هذا الرقم مطلوب لفحص بعض المسارات الانتقالية في المادة 64/ب/4 والمادة 64/ز. أدخل الاشتراكات الفعلية حتى 28 شباط 2014 كما تظهر في كشف الضمان؛ إذا لم تكن لديك اشتراكات قبل ذلك التاريخ فاتركه فارغاً.' : 'This value is needed for certain transitional routes under Article 64(b)(4) and Article 64(g). Enter actual contributions through 28 February 2014 as shown on your SSC statement; leave blank if you had no contributions before that date.'}
             </p>
             {draftValidation.validationErrors.includes('INVALID_HISTORICAL_ACTUAL_MONTHS') && <p className="text-xs text-[#B42318]">{dir === 'rtl' ? 'أدخل عدداً صحيحاً بين 0 و900، أو اترك الحقل فارغاً.' : 'Enter a whole number from 0 to 900, or leave this field blank.'}</p>}
             {draftValidation.validationErrors.includes('HISTORICAL_ACTUAL_EXCEEDS_TOTAL') && <p className="text-xs text-[#B42318]">{dir === 'rtl' ? 'الاشتراكات الفعلية قبل 2014 لا يمكن أن تتجاوز إجمالي أشهر الخدمة الفعلية.' : 'Pre-2014 actual contributions cannot exceed total actual-service months.'}</p>}
@@ -522,6 +522,11 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                   </label>
                   <input id="hazardous-months" type="number" min="0" max="120" value={hazardousOccupationMonthsLast10YearsInput} onChange={(e) => setHazardousOccupationMonthsLast10YearsInput(e.target.value)} className="w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm" />
                   <p className="text-xs text-[#5A6F82]">{dir === 'rtl' ? 'المطلوب مبدئياً 60 اشتراكاً ضمن آخر 10 سنوات، ويجب أن يظهر ذلك في كشف الضمان.' : 'The preliminary threshold is 60 contributions within the last 10 years, as recorded by SSC.'}</p>
+                  <p className="text-xs leading-relaxed text-[#5A6F82]">
+                    {dir === 'rtl'
+                      ? 'لا يكفي أن تبدو طبيعة العمل خطرة؛ يجب أن يكون المسمى والوصف الوظيفي مطابقين للجدول الرسمي. ومن معايير تحديد المهن الخطرة التعرض للمخاطر خلال 50% على الأقل من وقت العمل، كما أن المهن الإدارية والإشرافية لا تُعد خطرة لأغراض هذا النظام. ويلتزم صاحب العمل في المسار الحالي بأداء اشتراك إضافي بنسبة 1% عن أجر العامل في المهنة الخطرة. تحقق من تصنيفك وسجل اشتراكاتك لدى الضمان قبل الاستقالة أو تقديم الطلب.'
+                      : 'A job seeming dangerous is not enough: the job title and description must match the official schedule. One of the bylaw’s criteria for identifying hazardous professions is exposure to occupational risks for at least 50% of working time. Administrative and supervisory jobs are not treated as hazardous under the bylaw. Under the current route, the employer must also pay an additional 1% contribution on the worker’s wage. Confirm your classification and contribution record with SSC before resigning or applying.'}
+                  </p>
                 </div>
               </>
             )}

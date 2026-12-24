@@ -374,6 +374,9 @@ export function assessPreliminaryEligibility(
   const missingRequirements: BilingualText[] = [];
   const satisfiedConditions: BilingualText[] = [];
   const unsatisfiedConditions: BilingualText[] = [];
+  const usesStandardOldAgeThresholds =
+    input.insuranceHistory === InsuranceHistoryContext.STANDARD_GENERAL ||
+    input.insuranceHistory === InsuranceHistoryContext.PRE_2009_TRANSITION;
 
   let computedAgeYears: number | null = null;
   let computedAgeMonthsRemainder: number | null = null;
@@ -502,7 +505,7 @@ export function assessPreliminaryEligibility(
     }
   }
 
-  if (input.insuranceHistory === InsuranceHistoryContext.STANDARD_GENERAL && subscribedMonths !== null && subscribedMonths > 0 && subscribedMonths < 180) {
+  if (usesStandardOldAgeThresholds && subscribedMonths !== null && subscribedMonths > 0 && subscribedMonths < 180) {
     missingRequirements.push({
       ar: `إجمالي الاشتراكات المدخل ${subscribedMonths} شهر؛ الحد المطلوب لمسار تقاعد الشيخوخة الاعتيادي 180 شهراً.`,
       en: `The entered total is ${subscribedMonths} months; the standard old-age route requires 180 months.`,
@@ -512,7 +515,7 @@ export function assessPreliminaryEligibility(
       en: 'The minimum of 180 paid contributions has not been met.',
     });
   }
-  if (input.insuranceHistory === InsuranceHistoryContext.STANDARD_GENERAL && actualServiceMonths !== null && actualServiceMonths < 84) {
+  if (usesStandardOldAgeThresholds && actualServiceMonths !== null && actualServiceMonths < 84) {
     missingRequirements.push({
       ar: `أشهر الخدمة الفعلية ${actualServiceMonths}؛ المطلوب 84 شهراً على الأقل لمسار تقاعد الشيخوخة الاعتيادي.`,
       en: `Actual-service months: ${actualServiceMonths}; at least 84 are required for the standard old-age route.`,
@@ -541,7 +544,7 @@ export function assessPreliminaryEligibility(
   });
 
   if (
-    input.insuranceHistory === InsuranceHistoryContext.STANDARD_GENERAL &&
+    usesStandardOldAgeThresholds &&
     computedAgeYears !== null &&
     input.gender !== GenderOption.UNSPECIFIED
   ) {
@@ -560,6 +563,12 @@ export function assessPreliminaryEligibility(
 
   const preliminaryRouteMatches: BilingualText[] = [];
   const specialCalculationNotes: BilingualText[] = [];
+  if (input.insuranceHistory === InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY) {
+    specialCalculationNotes.push({
+      ar: 'هذا الفحص مخصص لمسارات تقاعد الشيخوخة والتقاعد المبكر فقط؛ ولا يقيّم استحقاق راتب اعتلال العجز أو تعويضات إصابة العمل. راجع المؤسسة واللجان الطبية المختصة لهذه المطالبات.',
+      en: 'This checker covers old-age and early-retirement routes only. It does not assess disability pensions or work-injury compensation; contact SSC and the competent medical committees for those claims.',
+    });
+  }
   const actualMonthsAvailable = actualServiceMonths !== null && subscribedMonths !== null &&
     actualServiceMonths <= subscribedMonths && actualServiceMonths > 0;
   const genderKnown = input.gender !== GenderOption.UNSPECIFIED;
@@ -583,6 +592,41 @@ export function assessPreliminaryEligibility(
     120
   );
   const hazardousMonths = hazardousMonthsValidation.isValid ? hazardousMonthsValidation.parsedMonths : null;
+  if (input.insuranceHistory === InsuranceHistoryContext.HAZARDOUS_OCCUPATION) {
+    if (input.serviceEnded !== true) {
+      missingRequirements.push({
+        ar: 'يشترط لمسار المادة 64/ج انتهاء الخدمة المشمولة قبل طلب التقاعد المبكر.',
+        en: 'Article 64(c) requires covered service to have ended before applying for early retirement.',
+      });
+    }
+    if (computedAgeYears !== null && computedAgeYears < 45) {
+      missingRequirements.push({
+        ar: `العمر الحالي ${computedAgeYears} سنة؛ الحد الأدنى لمسار المهن الخطرة 45 سنة.`,
+        en: `Current age is ${computedAgeYears}; the hazardous-occupation route requires at least age 45.`,
+      });
+    }
+    if (genderKnown && actualServiceMonths !== null && actualMonthsAvailable) {
+      const requiredActualMonths = input.gender === GenderOption.MALE ? 216 : 180;
+      if (actualServiceMonths < requiredActualMonths) {
+        missingRequirements.push({
+          ar: `الاشتراكات الفعلية ${actualServiceMonths} شهر؛ المطلوب ${requiredActualMonths} شهراً لهذا المسار.`,
+          en: `Actual contributions are ${actualServiceMonths} months; this route requires ${requiredActualMonths}.`,
+        });
+      }
+    }
+    if (input.officiallyClassifiedHazardousOccupation !== true) {
+      missingRequirements.push({
+        ar: 'يجب أن تكون المهنة مدرجة ومثبتة رسمياً لدى الضمان، وأن يطابق المسمى والوصف الوظيفي الجدول المعتمد.',
+        en: 'The occupation must be officially recorded by SSC, with the job title and description matching the approved schedule.',
+      });
+    }
+    if (hazardousMonths === null || hazardousMonths < 60) {
+      missingRequirements.push({
+        ar: 'يلزم وجود 60 اشتراكاً على الأقل في المهنة الخطرة خلال آخر 10 سنوات، وفق سجل الضمان.',
+        en: 'At least 60 contributions in the hazardous occupation during the last 10 years are required, as recorded by SSC.',
+      });
+    }
+  }
   if (
     input.insuranceHistory === InsuranceHistoryContext.HAZARDOUS_OCCUPATION &&
     input.serviceEnded === true &&
@@ -730,6 +774,10 @@ export function assessPreliminaryEligibility(
     });
   }
 
+  if (input.insuranceHistory === InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY) {
+    preliminaryRouteMatches.length = 0;
+  }
+
   const isInputValid = validationErrors.length === 0;
 
   const historyLabels: Record<InsuranceHistoryContext, BilingualText> = {
@@ -738,16 +786,16 @@ export function assessPreliminaryEligibility(
       en: 'Standard general contribution history',
     },
     [InsuranceHistoryContext.PRE_2009_TRANSITION]: {
-      ar: 'اشتراك يسبق تشرين الأول 2009 (أحكام انتقالية محتملة)',
-      en: 'Coverage prior to October 2009 (potential transitional clauses)',
+      ar: 'شمول قبل 15 تشرين الأول 2009 (استثناء تاريخي لسقف الأجر، وليس مسار تقاعد مستقل)',
+      en: 'Coverage before 15 October 2009 (historical wage-ceiling exception, not a separate retirement route)',
     },
     [InsuranceHistoryContext.HAZARDOUS_OCCUPATION]: {
       ar: 'سجل عمل في مهن خطرة',
       en: 'Hazardous occupation service record',
     },
     [InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY]: {
-      ar: 'تقييم مرتبط بالعجز أو إصابة العمل',
-      en: 'Disability or work-injury related context',
+      ar: 'حالة عجز أو إصابة عمل (خارج نطاق فحص التقاعد هذا)',
+      en: 'Disability or work-injury case (outside this retirement checker)',
     },
   };
 
@@ -776,7 +824,7 @@ export function assessPreliminaryEligibility(
         outcome:
           !hasAge || !hasGender
             ? 'missing_requirement'
-            : input.insuranceHistory !== InsuranceHistoryContext.STANDARD_GENERAL
+            : !usesStandardOldAgeThresholds
             ? 'pending_legal_verification'
             : computedAgeYears! >= (input.gender === GenderOption.MALE ? 60 : 55)
             ? 'met_preliminary'
@@ -803,7 +851,7 @@ export function assessPreliminaryEligibility(
         outcome:
           subscribedMonths === null || actualServiceMonths === null
             ? 'missing_requirement'
-            : input.insuranceHistory !== InsuranceHistoryContext.STANDARD_GENERAL
+            : !usesStandardOldAgeThresholds
             ? 'pending_legal_verification'
             : subscribedMonths >= 180 && actualServiceMonths >= 84
             ? 'met_preliminary'
@@ -864,10 +912,13 @@ export function assessPreliminaryEligibility(
   // Derive this from the evaluated conditions so shortfalls (e.g. <180 total
   // months or <84 actual-service months) are not mislabeled as complete.
   const hasBasicPrerequisiteGap =
-    conditions.some((condition) => condition.outcome === 'missing_requirement');
+    conditions.some((condition) => condition.outcome === 'missing_requirement') ||
+    missingRequirements.length > 0;
 
   if (!isInputValid) {
     preliminaryStatus = 'incomplete_input';
+  } else if (input.insuranceHistory === InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY) {
+    preliminaryStatus = 'preliminary_records_complete_pending_legal';
   } else if (hasBasicPrerequisiteGap && preliminaryRouteMatches.length === 0) {
     preliminaryStatus = 'missing_basic_prerequisites';
   } else {
@@ -879,6 +930,11 @@ export function assessPreliminaryEligibility(
     resultExplanation = {
       ar: 'لا يمكن استكمال التقييم الأولي حالياً لوجود حقول ناقصة أو قيم غير صالحة. يرجى تصحيح الأخطاء المشار إليها (مثل تاريخ الميلاد أو عدد أشهر الاشتراك) لإعادة التقييم.',
       en: 'The preliminary assessment cannot be completed because required fields are empty or invalid. Correct the highlighted validation errors (such as date of birth or subscribed months) to update the assessment.',
+    };
+  } else if (input.insuranceHistory === InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY) {
+    resultExplanation = {
+      ar: 'هذا المسار خارج نطاق حاسبة الأهلية الحالية؛ SOCIVA لا يقرر استحقاق راتب اعتلال العجز أو تعويض إصابة العمل. لا تعتبر هذه الصفحة نتيجة قبول أو رفض لهذه المطالبات.',
+      en: 'This case is outside the scope of the current eligibility checker. SOCIVA does not determine entitlement to disability pensions or work-injury compensation. Do not treat this page as an approval or denial of those claims.',
     };
   } else if (preliminaryStatus === 'missing_basic_prerequisites') {
     resultExplanation = {
@@ -921,6 +977,7 @@ export function assessPreliminaryEligibility(
     conditions,
     sources: [
       OFFICIAL_LEGAL_SOURCES.lawNo1Of2014RetirementEligibility,
+      OFFICIAL_LEGAL_SOURCES.insuranceBenefitsBylaw,
       OFFICIAL_LEGAL_SOURCES.sscPortal,
     ],
   };

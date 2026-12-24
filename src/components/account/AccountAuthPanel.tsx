@@ -24,8 +24,11 @@ function isValidEmailFormat(value: string): boolean {
   const labels = domain.split('.');
   if (labels.length < 2 || labels.some((label) => !EMAIL_DOMAIN_LABEL.test(label))) return false;
 
-  const topLevelDomain = labels[labels.length - 1];
-  return /^[A-Z]{2,}$/i.test(topLevelDomain) && topLevelDomain.toLowerCase() !== 'con';
+  const topLevelDomain = labels[labels.length - 1].toLowerCase();
+  // Reject common misspellings of .com and other invalid endings before
+  // sending any sign-up, sign-in, or recovery request to Supabase.
+  const commonlyMistypedEndings = new Set(['con', 'jon', 'cmo', 'comm', 'ocm']);
+  return /^[A-Z]{2,}$/i.test(topLevelDomain) && !commonlyMistypedEndings.has(topLevelDomain);
 }
 
 export function AccountAuthPanel() {

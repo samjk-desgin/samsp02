@@ -9,10 +9,11 @@ import {
   RotateCcw,
   XCircle,
 } from 'lucide-react';
-import { FormEvent, useMemo, useRef, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
 import { useLanguage } from '../context/LanguageContext';
 import { assessPreliminaryEligibility } from '../engine/calculations';
+import { createUserSavedItem, deleteUserSavedItem, loadUserSavedItems } from '../lib/savedItems';
 import {
   EligibilityAssessmentInput,
   GenderOption,
@@ -23,6 +24,30 @@ import {
 
 interface EligibilityPageProps {
   onNavigate?: (page: PageId) => void;
+}
+
+interface SavedEligibilityPayload {
+  savedAt: string;
+  input: EligibilityAssessmentInput;
+  preliminaryStatus: string;
+  computedAgeYears: number | null;
+  subscribedMonths: number | null;
+  actualServiceMonths: number | null;
+}
+
+interface SavedEligibilityCheck extends SavedEligibilityPayload {
+  id: string;
+}
+
+function isSavedEligibilityPayload(value: unknown): value is SavedEligibilityPayload {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Partial<SavedEligibilityPayload>;
+  return typeof item.savedAt === 'string' &&
+    Boolean(item.input && typeof item.input === 'object') &&
+    typeof item.preliminaryStatus === 'string' &&
+    (typeof item.computedAgeYears === 'number' || item.computedAgeYears === null) &&
+    (typeof item.subscribedMonths === 'number' || item.subscribedMonths === null) &&
+    (typeof item.actualServiceMonths === 'number' || item.actualServiceMonths === null);
 }
 
 const SAMPLE_ELIGIBILITY_INPUT: EligibilityAssessmentInput = {
@@ -71,6 +96,28 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
   const [insuranceHistory, setInsuranceHistory] = useState<InsuranceHistoryContext>(EMPTY_ELIGIBILITY_INPUT.insuranceHistory);
   const [submittedInput, setSubmittedInput] = useState<EligibilityAssessmentInput>(EMPTY_ELIGIBILITY_INPUT);
   const [hasSubmittedAssessment, setHasSubmittedAssessment] = useState(false);
+  const [savedChecks, setSavedChecks] = useState<SavedEligibilityCheck[]>([]);
+  const [savedNotice, setSavedNotice] = useState('');
+  const [savingCheck, setSavingCheck] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    loadUserSavedItems<SavedEligibilityPayload>('eligibility_check')
+      .then((items) => {
+        if (!active || items === null) return;
+        const validItems = items
+          .filter((item) => isSavedEligibilityPayload(item.payload))
+          .map((item) => ({ ...item.payload, id: item.id }))
+          .slice(0, 10);
+        setSavedChecks(validItems);
+      })
+      .catch(() => {
+        if (active) setSavedNotice(dir === 'rtl'
+          ? 'تعذّر تحميل الفحوصات المحفوظة من الحساب.'
+          : 'Saved eligibility checks could not be loaded.');
+      });
+    return () => { active = false; };
+  }, [dir]);
 
   const draftInput: EligibilityAssessmentInput = useMemo(
     () => ({
@@ -149,6 +196,74 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     setSubmittedInput(draftInput);
     setHasSubmittedAssessment(true);
     resultsRef.current?.focus({ preventScroll: true });
+  };
+
+  const saveAssessment = async () => {
+    if (!hasSubmittedAssessment || savingCheck) return;
+    setSavingCheck(true);
+    setSavedNotice('');
+    const payload: SavedEligibilityPayload = {
+      savedAt: new Date().toISOString(),
+      input: { ...submittedInput },
+      preliminaryStatus: assessment.preliminaryStatus,
+      computedAgeYears: assessment.computedAgeYears,
+      subscribedMonths: assessment.subscribedMonths,
+      actualServiceMonths: assessment.actualServiceMonths,
+    };
+    try {
+      const duplicate = savedChecks.find((item) =>
+        JSON.stringify(item.input) === JSON.stringify(payload.input)
+      );
+      if (duplicate) {
+        setSavedNotice(dir === 'rtl'
+          ? 'هذا الفحص محفوظ مسبقاً في حسابك.'
+          : 'This eligibility check is already saved to your account.');
+        return;
+      }
+      const title = (dir === 'rtl' ? 'فحص أهلية · ' : 'Eligibility check · ')
+        + new Date(payload.savedAt).toLocaleDateString(dir === 'rtl' ? 'ar-JO' : 'en-GB');
+      const id = await createUserSavedItem('eligibility_check', title, payload);
+      if (!id) throw new Error('AUTH_REQUIRED');
+      setSavedChecks((current) => [{ ...payload, id }, ...current].slice(0, 10));
+      setSavedNotice(dir === 'rtl'
+        ? 'تم حفظ الفحص في حسابك ويمكنك استعادته لاحقاً.'
+        : 'Eligibility check saved to your account. You can restore it later.');
+    } catch {
+      setSavedNotice(dir === 'rtl'
+        ? 'تعذّر حفظ الفحص في الحساب. يرجى المحاولة مرة أخرى.'
+        : 'Could not save this check to your account. Please try again.');
+    } finally {
+      setSavingCheck(false);
+    }
+  };
+
+  const restoreSavedCheck = (saved: SavedEligibilityCheck) => {
+    const input = saved.input;
+    setDateOfBirth(input.dateOfBirth || '');
+    setGender(input.gender);
+    setMembershipType(input.membershipType);
+    setSubscribedMonthsInput(input.subscribedMonthsInput || '');
+    setActualServiceMonthsInput(input.actualServiceMonthsInput || '');
+    setServiceEnded(Boolean(input.serviceEnded));
+    setOfficiallyClassifiedHazardousOccupation(Boolean(input.officiallyClassifiedHazardousOccupation));
+    setHazardousOccupationMonthsLast10YearsInput(input.hazardousOccupationMonthsLast10YearsInput || '');
+    setActualServiceMonthsBefore20140301Input(input.actualServiceMonthsBefore20140301Input || '');
+    setFirstCoverageDateInput(input.firstCoverageDateInput || '');
+    setInsuranceHistory(input.insuranceHistory || InsuranceHistoryContext.STANDARD_GENERAL);
+    setSubmittedInput({ ...input });
+    setHasSubmittedAssessment(true);
+    setSavedNotice(dir === 'rtl' ? 'تمت استعادة بيانات الفحص.' : 'Eligibility check restored.');
+    resultsRef.current?.focus({ preventScroll: true });
+  };
+
+  const removeSavedCheck = async (id: string) => {
+    try {
+      await deleteUserSavedItem(id);
+      setSavedChecks((current) => current.filter((item) => item.id !== id));
+      setSavedNotice(dir === 'rtl' ? 'تم حذف الفحص المحفوظ.' : 'Saved check deleted.');
+    } catch {
+      setSavedNotice(dir === 'rtl' ? 'تعذّر حذف الفحص من الحساب.' : 'Could not delete the saved check.');
+    }
   };
 
   const hasDobError = draftValidation.validationErrors.some((err) =>
@@ -590,6 +705,19 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                           <p className="mt-1 text-sm leading-relaxed opacity-95">
                             {pickText(assessment.resultExplanation)}
                           </p>
+                          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-black/10 pt-3">
+                            <button
+                              type="button"
+                              onClick={() => void saveAssessment()}
+                              disabled={savingCheck}
+                              className="inline-flex min-h-[38px] items-center rounded-lg bg-[#10243A] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#176B87] disabled:cursor-wait disabled:opacity-50"
+                            >
+                              {savingCheck
+                                ? (dir === 'rtl' ? 'جارٍ الحفظ...' : 'Saving...')
+                                : (dir === 'rtl' ? 'حفظ نتيجة الفحص في حسابي' : 'Save eligibility check')}
+                            </button>
+                            {savedNotice && <p role="status" className="text-xs font-medium">{savedNotice}</p>}
+                          </div>
                         </div>
                       </div>
             
@@ -789,6 +917,45 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
 
         </section>
       </div>
+
+      {savedChecks.length > 0 && (
+        <section className="space-y-3 rounded-2xl border border-[#DCE4EC] bg-white p-5 shadow-[0_5px_22px_rgba(16,36,58,0.045)]" aria-labelledby="saved-eligibility-title">
+          <div>
+            <h2 id="saved-eligibility-title" className="text-base font-bold text-[#10243A]">
+              {dir === 'rtl' ? 'فحوصات الأهلية المحفوظة' : 'Saved eligibility checks'}
+            </h2>
+            <p className="mt-1 text-xs text-[#607286]">
+              {dir === 'rtl' ? 'تُحفظ هذه النتائج في حسابك ويمكنك استعادتها أو حذفها.' : 'These checks are saved to your account and can be restored or deleted.'}
+            </p>
+          </div>
+          <div className="space-y-2">
+            {savedChecks.map((saved) => (
+              <div key={saved.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F4F8FB] px-3 py-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[#10243A]">
+                    {t.eligibility.statusLabels[saved.preliminaryStatus as keyof typeof t.eligibility.statusLabels] || saved.preliminaryStatus}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#607286]">
+                    {(saved.computedAgeYears === null ? '—' : String(saved.computedAgeYears) + ' ' + t.common.yearsUnit)}
+                    {' · '}
+                    {(saved.subscribedMonths === null ? '—' : String(saved.subscribedMonths) + ' ' + t.common.monthsUnit)}
+                    {' · '}
+                    {new Date(saved.savedAt).toLocaleString(dir === 'rtl' ? 'ar-JO' : 'en-GB')}
+                  </p>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <button type="button" onClick={() => restoreSavedCheck(saved)} className="min-h-[34px] rounded-lg px-3 text-xs font-semibold text-[#176B87] hover:bg-[#EAF3F8]">
+                    {dir === 'rtl' ? 'استعادة' : 'Restore'}
+                  </button>
+                  <button type="button" onClick={() => void removeSavedCheck(saved.id)} className="min-h-[34px] rounded-lg px-3 text-xs font-semibold text-[#9B3F3F] hover:bg-[#FCEEEE]">
+                    {dir === 'rtl' ? 'حذف' : 'Delete'}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <DisclaimerBanner
         title={t.common.disclaimerTitle}

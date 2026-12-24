@@ -64,9 +64,17 @@ describe('Centralized legal rules & source integrity', () => {
   });
 
   it('marks unverified eligibility thresholds and wage schedules as pending_legal_verification', () => {
-    for (const src of Object.values(OFFICIAL_LEGAL_SOURCES)) {
-      assert.equal(src.effectiveDate, null);
+    for (const [key, src] of Object.entries(OFFICIAL_LEGAL_SOURCES)) {
+      if (key === 'coverageBylaw2026') {
+        assert.equal(src.effectiveDate, '2026-11-12');
+      } else {
+        assert.equal(src.effectiveDate, null);
+      }
     }
+    assert.equal(OFFICIAL_LEGAL_SOURCES.coverageBylaw2026.verificationStatus, 'pending_legal_verification');
+    assert.ok(OFFICIAL_LEGAL_SOURCES.coverageBylaw2026.url?.endsWith('/4068.pdf'));
+    assert.match(OFFICIAL_LEGAL_SOURCES.coverageBylaw2026.articleOrSection.en, /old-age insurance contribution rate only/i);
+    assert.match(OFFICIAL_LEGAL_SOURCES.coverageBylaw2026.articleOrSection.en, /1% disability-and-death contribution/i);
     assert.ok(OFFICIAL_LEGAL_SOURCES.lawNo1Of2014Branches.url?.startsWith('https://www.ssc.gov.jo/'));
     assert.equal(
       OFFICIAL_LEGAL_SOURCES.sscPortal.verificationStatus,

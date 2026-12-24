@@ -143,6 +143,88 @@ export function GuidePage({
       </div>
 
       <section
+        className="space-y-4 rounded-2xl border border-[#CFE1E8] bg-[#F5FAFC] p-5"
+        aria-labelledby="coverage-bylaw-2026-title"
+      >
+        <div className="space-y-1">
+          <h2 id="coverage-bylaw-2026-title" className="text-lg font-bold text-[#10243A]">
+            {language === 'ar' ? 'نظام الشمول المعدّل رقم 90 لسنة 2026 — نافذ' : 'Amended Coverage Bylaw No. 90 of 2026 — In force'}
+          </h2>
+          <p className="text-sm leading-relaxed text-[#4B6073]">
+            {language === 'ar'
+              ? 'هذا نظام نافذ ومختلف عن مشروع تعديل قانون الضمان الذي أقره مجلس النواب في ديسمبر 2026. نُشر نظام الشمول في الجريدة الرسمية وأعلنت المؤسسة نفاذه في 12 تشرين الثاني 2026.'
+              : 'This is an enacted bylaw, separate from the Social Security Law amendment bill passed by the Lower House in December 2026. The Coverage Bylaw was published in the Official Gazette, and the SSC announced its commencement on 12 November 2026.'}
+          </p>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <article className="rounded-xl border border-[#DCE4EC] bg-white p-4">
+            <h3 className="text-sm font-bold text-[#10243A]">
+              {language === 'ar' ? 'العاملون لحسابهم الخاص في مهن وحرف محددة' : 'Self-employed people in specified professions and crafts'}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#4B6073]">
+              {language === 'ar'
+                ? 'تقرر المادة 46 شمول فئات محددة إلزامياً، ومنها الزراعة والإنشاءات والنقل والسياحة والخدمات العامة والصيانة والفنون والإنتاج الإعلامي، وفق شروط النظام والتعليمات التنفيذية. شرائح 10% و25% و50% و75% و100% هي نسب من اشتراك تأمين الشيخوخة وحده، وليست من مجموع تأمين الشيخوخة والعجز والوفاة. وتضاف اشتراكات العجز والوفاة بنسبة 1%، وتطبق بقية التأمينات بحسب الفئة.'
+                : 'Article 46 provides mandatory coverage for specified categories, including agriculture, construction, transport, tourism, general services and maintenance, arts and media production, subject to the bylaw and implementing instructions. The 10%, 25%, 50%, 75% and 100% tiers are percentages of the old-age insurance contribution only—not combined OADD. A separate 1% disability-and-death contribution is payable, and other insurance branches apply according to the category.'}
+            </p>
+          </article>
+          <article className="rounded-xl border border-[#DCE4EC] bg-white p-4">
+            <h3 className="text-sm font-bold text-[#10243A]">
+              {language === 'ar' ? 'أثر الشرائح على مدة الاشتراك والمنافع' : 'How tiers affect contribution periods and benefits'}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#4B6073]">
+              {language === 'ar'
+                ? 'وفق المادة 47/ج، تُحتسب مدة الشمول كاملة ضمن مدد الاشتراك اللازمة لاستحقاق المنافع، لكن تُحتسب نسبة من المدة بما يتناسب مع الشريحة عند حساب راتب الشيخوخة والتقاعد المبكر وبعض التعويضات ومنافع العجز والوفاة. لذلك لا يجوز اعتبار أشهر الشريحة الجزئية مماثلة تماماً لأشهر الاشتراك الكامل عند تقدير قيمة المنفعة.'
+                : 'Under Article 47(c), the full coverage period counts toward the contribution periods required for benefits, but a tier-weighted portion is used to calculate old-age and early-retirement pensions and specified lump-sum, disability and death benefits. Months under a partial tier must therefore not be treated as fully equivalent to full-rate months when estimating benefit amounts.'}
+            </p>
+          </article>
+          <article className="rounded-xl border border-[#DCE4EC] bg-white p-4">
+            <h3 className="text-sm font-bold text-[#10243A]">
+              {language === 'ar' ? 'الانتقال من الاشتراك الاختياري إلى الإلزامي بأجر أقل' : 'Moving from voluntary to lower-paid mandatory coverage'}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#4B6073]">
+              {language === 'ar'
+                ? 'تسمح المادة 35/هـ للمشترك اختيارياً الذي يلتحق بعمل إلزامي بأجر خاضع للاقتطاع أقل من أجره الاختياري بالمحافظة على الأجر السابق، من خلال دفع فروقات اشتراك الشيخوخة والعجز والوفاة عن الفرق بين الأجرين. وتبقى المنشأة ملتزمة باشتراكاتها الإلزامية. لا تحسب SOCIVA هذه الفروقات حالياً.'
+                : 'Article 35(e) allows a voluntary subscriber who takes covered mandatory employment at a lower insurable wage to preserve the previous insured wage by paying the OADD contribution difference between the two wages. The employer remains responsible for its mandatory contributions. SOCIVA does not calculate this top-up yet.'}
+            </p>
+          </article>
+          <article className="rounded-xl border border-[#DCE4EC] bg-white p-4">
+            <h3 className="text-sm font-bold text-[#10243A]">
+              {language === 'ar' ? 'زيادات الأجر الاختياري والعودة بعد الانقطاع' : 'Voluntary wage increases and returning after a coverage gap'}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#4B6073]">
+              {language === 'ar'
+                ? 'عدّل النظام أسس تحديد الأجر عند العودة بعد الانقطاع وزيادة الأجر للمشترك اختيارياً، وربط النسب بتعليمات يصدرها المدير العام. تبقى الزيادة السنوية ضمن سقف 10%، ولا تتجاوز زيادات العودة بعد الانقطاع عشر زيادات وفق المادة 33. لذلك لا تفترض الحاسبة أن كل مشترك يستطيع تطبيق زيادة تلقائية ثابتة.'
+                : 'The bylaw revised how wages are set when coverage resumes after a gap and when a voluntary subscriber requests a wage increase, linking the applicable percentage to instructions issued by the Director General. The annual increase remains capped at 10%, and increases reflecting years of interruption under Article 33 are limited to ten increments. The calculator therefore does not assume every subscriber can apply a fixed automatic increase.'}
+            </p>
+          </article>
+          <article className="rounded-xl border border-[#DCE4EC] bg-white p-4">
+            <h3 className="text-sm font-bold text-[#10243A]">
+              {language === 'ar' ? 'مقدمو خدمات النقل عبر التطبيقات الذكية' : 'Transport-service providers using smart applications'}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#4B6073]">
+              {language === 'ar'
+                ? 'أضاف النظام أحكاماً لشمول مقدمي خدمات النقل عبر التطبيقات الذكية الذين لا ينطبق عليهم تعريف العامل، وربط تقديم الخدمة بالشمول، كما أجاز للمؤسسة تحديد مدد الاشتراك استناداً إلى قيمة الاشتراكات الفعلية ووفق تعليمات المجلس. لا يصدر SOCIVA حكماً على صفة العامل أو مدة الاشتراك في هذه الحالات.'
+                : 'The bylaw adds coverage rules for transport-service providers through smart applications who do not meet the legal definition of a worker, links service permits to coverage, and allows SSC to determine contribution periods from actual contributions under Council instructions. SOCIVA does not determine worker status or contribution periods for these cases.'}
+            </p>
+          </article>
+        </div>
+        <div className="rounded-lg border border-[#E7D7B4] bg-[#FFFBF2] p-3 text-xs leading-relaxed text-[#594A2D]">
+          {language === 'ar'
+            ? 'تنبيه: حاسبة SOCIVA ومستشار التقاعد لا يحسبان شرائح تأمين الشيخوخة الجزئية أو نسبة العجز والوفاة الإضافية أو فروقات الأجر أو مدد شمول العاملين عبر التطبيقات. لا تستخدم النتائج الحالية لهذه الفئات قبل مراجعة المؤسسة.'
+            : 'Notice: SOCIVA’s calculator and retirement advisor do not calculate partial old-age tiers, the additional disability-and-death contribution, wage-difference top-ups, or coverage periods for app-based transport providers. Do not use current results for these categories without SSC verification.'}
+        </div>
+        <a
+          href="https://ammanchamber.org.jo/wsimages/4068.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#176B87] underline underline-offset-4"
+        >
+          {language === 'ar' ? 'قراءة نص نظام الشمول المعدّل في الجريدة الرسمية (رقم 90 لسنة 2026)' : 'Read the amended Coverage Bylaw text (Bylaw No. 90 of 2026)'}
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
+      </section>
+
+      <section
         className="rounded-2xl border border-[#E7D7B4] bg-[#FFFBF2] p-4 text-sm leading-relaxed text-[#594A2D]"
         aria-labelledby="legislative-status-title"
       >

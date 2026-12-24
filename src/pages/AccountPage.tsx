@@ -738,7 +738,7 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
                   <div><p className="text-xs font-bold text-[#10243A]">{item.title}</p><p className="mt-1 text-[10px] text-[#8493A2]">{isAr ? 'تاريخ الحفظ' : 'Saved'}: {new Date(item.savedAt).toLocaleDateString(isAr ? 'ar-JO' : 'en-US')}</p></div>
                   <span className="rounded-full bg-[#EAF4F8] px-2 py-1 text-[10px] font-semibold text-[#176B87]">{item.source === 'account' ? (isAr ? 'حسابك' : 'Account') : (isAr ? 'هذا الجهاز' : 'This device')}</span>
                 </div>
-                <div className="mt-3 flex justify-end"><button type="button" onClick={() => onNavigate('planner')} className="rounded-lg bg-[#10243A] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#183B59]">{isAr ? 'فتح التخطيط' : 'Open planner'}</button></div>
+                <div className="mt-3 flex justify-end"><button type="button" onClick={() => { try { window.localStorage.setItem('sociva_pending_planner_restore', item.id); } catch { /* Navigation remains available if storage is blocked. */ } onNavigate('planner'); }} className="rounded-lg bg-[#10243A] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#183B59]">{isAr ? 'فتح المقارنة' : 'Open comparison'}</button></div>
               </div>
             )) : <p className="rounded-lg border border-dashed border-[#D5E0E9] bg-white p-4 text-xs text-[#718294]">{isAr ? 'لا توجد مقارنات محفوظة بعد. احفظ مقارنة من أداة التخطيط لتظهر هنا.' : 'No saved comparisons yet. Save a comparison in the planner to see it here.'}</p>}
           </div>

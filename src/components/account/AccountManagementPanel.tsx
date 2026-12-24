@@ -59,11 +59,12 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
         const { data: factors } = await client.auth.mfa.listFactors();
         if (active && factors) setMfaFactors(factors.all ?? []);
         const { data: profile } = await client.from('profiles')
-          .select('display_name, user_role')
+          .select('display_name, user_role, phone')
           .eq('id', currentUser.id)
           .maybeSingle();
         if (!active) return;
         if (profile?.display_name) setName(profile.display_name);
+        setPhone(String(profile?.phone || metadata.phone_number || ''));
         if (validRole(profile?.user_role)) setRole(profile.user_role);
         else if (validRole(metadata.user_role)) setRole(metadata.user_role);
       }
@@ -88,8 +89,9 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
       if (cleanName.length < 2) throw new Error(isAr ? 'يرجى إدخال اسم صحيح.' : 'Please enter a valid name.');
       const { error: authError } = await client.auth.updateUser({ data: { display_name: cleanName, user_role: role, phone_number: phone.trim() } });
       if (authError) throw authError;
+      const cleanPhone = phone.trim();
       const { error: profileError } = await client.from('profiles').upsert({
-        id: user.id, display_name: cleanName, user_role: role, updated_at: new Date().toISOString(),
+        id: user.id, display_name: cleanName, user_role: role, phone: cleanPhone || null, updated_at: new Date().toISOString(),
       }, { onConflict: 'id' });
       if (profileError) throw profileError;
       setMessage(isAr ? 'تم حفظ بيانات الملف الشخصي.' : 'Your profile has been saved.');

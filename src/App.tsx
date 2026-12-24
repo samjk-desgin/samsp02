@@ -21,7 +21,7 @@ const VALID_PAGES: PageId[] = [
   'account', 'profile', 'account-settings', 'contact', 'admin',
 ];
 const AUTH_REQUIRED_PAGES = new Set<PageId>([
-  'calculator', 'eligibility', 'planner', 'account', 'profile', 'account-settings', 'admin',
+  'account', 'profile', 'account-settings', 'admin',
 ]);
 const AUTH_RETURN_PAGE_KEY = 'sociva_auth_return_to';
 

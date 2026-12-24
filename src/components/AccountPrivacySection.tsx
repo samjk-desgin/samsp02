@@ -19,19 +19,19 @@ export function AccountPrivacySection({ isAr }: AccountPrivacySectionProps) {
       const { data: { user }, error: userError } = await client.auth.getUser();
       if (userError || !user) throw new Error(isAr ? 'يرجى تسجيل الدخول أولاً.' : 'Please sign in first.');
       const [{ data: profile, error: profileError }, { data: savedItems, error: savedItemsError }] = await Promise.all([
-        client.from('profiles').select('display_name,user_role,updated_at').eq('id', user.id).maybeSingle(),
+        client.from('profiles').select('display_name,user_role,phone,updated_at').eq('id', user.id).maybeSingle(),
         client.from('saved_items').select('id,item_type,title,payload,created_at').eq('user_id', user.id).order('created_at', { ascending: false }),
       ]);
       if (profileError || savedItemsError) throw new Error(isAr ? 'تعذر تجهيز نسخة بيانات الحساب.' : 'Could not prepare your account data export.');
       const backup = {
         product: 'SOCIVA',
-        schemaVersion: 2,
+        schemaVersion: 3,
         exportedAt: new Date().toISOString(),
         account: { email: user.email ?? null, createdAt: user.created_at, profile: profile ?? null },
         cloudSavedItems: savedItems ?? [],
         note: isAr
-          ? 'تشمل هذه النسخة البريد الإلكتروني وبيانات الملف الشخصي والعناصر المحفوظة سحابياً فقط. لا تشمل صور الحساب أو رسائل الدعم أو البيانات المحلية في المتصفح، وليست سجلاً رسمياً لدى المؤسسة.'
-          : 'This export includes email, profile data, and cloud-saved items only. It excludes profile photos, support messages, and browser-local data, and is not an official SSC record.',
+          ? 'تشمل هذه النسخة البريد الإلكتروني وبيانات الملف الشخصي (بما فيها رقم الهاتف) والعناصر المحفوظة سحابياً فقط. لا تشمل صور الحساب أو رسائل الدعم أو البيانات المحلية في المتصفح، وليست سجلاً رسمياً لدى المؤسسة.'
+          : 'This export includes email, profile data (including phone number), and cloud-saved items only. It excludes profile photos, support messages, and browser-local data, and is not an official SSC record.',
       };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);

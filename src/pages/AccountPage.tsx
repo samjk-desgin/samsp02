@@ -26,6 +26,7 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
   const [isAdmin, setIsAdmin] = useState(false);
   const [accountName, setAccountName] = useState('');
   const [accountEmail, setAccountEmail] = useState('');
+  const [accountPhone, setAccountPhone] = useState('');
   const [cloudSavedCount, setCloudSavedCount] = useState(0);
   const [cloudSavedLoading, setCloudSavedLoading] = useState(true);
 
@@ -39,8 +40,11 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
       setAccountEmail(user.email ?? '');
       const metadata = user.user_metadata ?? {};
       const metadataName = String(metadata.display_name || metadata.full_name || metadata.name || '').trim();
-      const { data: profile } = await client.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
-      if (active) setAccountName(String(profile?.display_name || metadataName).trim());
+      const { data: profile } = await client.from('profiles').select('display_name, phone').eq('id', user.id).maybeSingle();
+      if (active) {
+        setAccountName(String(profile?.display_name || metadataName).trim());
+        setAccountPhone(String(profile?.phone || metadata.phone_number || '').trim());
+      }
     };
     void loadAccountIdentity();
     return () => { active = false; };
@@ -376,6 +380,7 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
                 : 'Your personal SOCIVA space. Review your services, account details, and tools in one place.'}
             </p>
             {accountEmail && <p className="text-xs font-medium text-slate-300">{accountEmail}</p>}
+            {accountPhone && <p className="text-xs font-medium text-slate-300">{isAr ? 'الهاتف:' : 'Phone:'} {accountPhone}</p>}
             <div className="flex flex-wrap gap-2 pt-1">
               <button type="button" onClick={() => onNavigate('profile')} className="rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#10243A] transition hover:bg-[#EAF4F8]">{isAr ? 'ملفي الشخصي' : 'My profile'}</button>
               <button type="button" onClick={() => onNavigate('account-settings')} className="rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/15">{isAr ? 'إعدادات الحساب' : 'Account settings'}</button>

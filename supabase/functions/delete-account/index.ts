@@ -1,15 +1,29 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+const isAllowedOrigin = (origin: string) =>
+  origin === "https://samsp02.vercel.app" ||
+  origin === "http://localhost:5173" ||
+  origin === "http://127.0.0.1:5173" ||
+  /^https:\/\/samsp02-[a-z0-9-]+\.vercel\.app$/.test(origin) ||
+  /^https:\/\/ais-dev-[a-z0-9-]+\.europe-west2\.run\.app$/.test(origin);
+
+const buildCorsHeaders = (origin: string | null) => ({
+  "Access-Control-Allow-Origin": origin && isAllowedOrigin(origin) ? origin : "https://samsp02.vercel.app",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
-const json = (body: Record<string, unknown>, status = 200) =>
-  Response.json(body, { status, headers: corsHeaders });
+  "Access-Control-Max-Age": "86400",
+  "Vary": "Origin",
+});
 
 Deno.serve(async (req) => {
+  const origin = req.headers.get("Origin");
+  if (origin && !isAllowedOrigin(origin)) {
+    return new Response("Origin not allowed", { status: 403 });
+  }
+  const corsHeaders = buildCorsHeaders(origin);
+  const json = (body: Record<string, unknown>, status = 200) =>
+    Response.json(body, { status, headers: corsHeaders });
+
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 

@@ -14,6 +14,7 @@ import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
 import { useLanguage } from '../context/LanguageContext';
 import { assessPreliminaryEligibility } from '../engine/calculations';
 import { createUserSavedItem, deleteUserSavedItem, loadUserSavedItems } from '../lib/savedItems';
+import { useAuthenticationGate } from '../components/account/AuthenticationGate';
 import {
   EligibilityAssessmentInput,
   GenderOption,
@@ -79,6 +80,7 @@ const EMPTY_ELIGIBILITY_INPUT: EligibilityAssessmentInput = {
 
 export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
   const { t, dir, pickText } = useLanguage();
+  const { session, requestAuthentication } = useAuthenticationGate();
   const DirectionalArrow = dir === 'rtl' ? ArrowLeft : ArrowRight;
   const resultsRef = useRef<HTMLElement | null>(null);
 
@@ -200,6 +202,13 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
 
   const saveAssessment = async () => {
     if (!hasSubmittedAssessment || savingCheck) return;
+    if (!session) {
+      setSavedNotice(dir === 'rtl'
+        ? 'سجّلي الدخول لحفظ نتيجة الفحص في حسابك. ستبقى النتيجة ظاهرة؛ وبعد الدخول اضغطي حفظ مرة أخرى.'
+        : 'Sign in to save this check to your account. Your result will stay on screen; after signing in, press Save again.');
+      requestAuthentication();
+      return;
+    }
     setSavingCheck(true);
     setSavedNotice('');
     const payload: SavedEligibilityPayload = {

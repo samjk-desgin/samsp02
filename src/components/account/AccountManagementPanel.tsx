@@ -231,7 +231,7 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
 
   return (
     <section className="mb-6 overflow-hidden rounded-2xl border border-[#DCE4EC] bg-white shadow-sm" aria-labelledby="account-management-title">
-      <div className="border-b border-[#E8EEF3] bg-gradient-to-l from-[#F2F9FC] to-white px-5 py-5 sm:px-7">
+      <div className="sociva-account-heading border-b border-[#E8EEF3] bg-gradient-to-l from-[#F2F9FC] to-white px-5 py-5 sm:px-7">
         <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">SOCIVA · MY ACCOUNT</p>
         <h1 id="account-management-title" className="mt-1 text-xl font-bold text-[#10243A]">{isAr ? (name ? `أهلاً، ${name}` : 'مساحتك الشخصية في SOCIVA') : (name ? `Welcome, ${name}` : 'Your SOCIVA account')}</h1>
         <p className="mt-1 text-sm text-[#607286]">{isAr ? 'يمكنك مراجعة بيانات الحساب ونوع الاشتراك وإعدادات الأمان من هذه الصفحة.' : 'Review your profile, membership type, and account security here.'}</p>

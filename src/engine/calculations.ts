@@ -688,8 +688,8 @@ export function assessPreliminaryEligibility(
   // least 45 at application. It also provides a special pension calculation.
   const article64gMinimum = input.gender === GenderOption.MALE ? 216 : 180;
   if (
-    computedAgeYears >= 45 && historicalMonthsConsistent &&
-    historicalActualMonths! >= article64gMinimum
+    computedAgeYears !== null && computedAgeYears >= 45 &&
+    historicalMonthsConsistent && historicalActualMonths! >= article64gMinimum
   ) {
     preliminaryRouteMatches.push({
       ar: `تطابق أولي محتمل مع مسار التقاعد المبكر وفق المادة 64/ز: كان لديك ${historicalActualMonths} اشتراكاً فعلياً قبل 1 آذار 2014، وبلغت 45 سنة على الأقل عند التقييم. يجب تأكيد مدة الاشتراك التاريخية لدى الضمان.`,

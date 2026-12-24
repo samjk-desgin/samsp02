@@ -7,7 +7,26 @@ type AuthMode = 'signin' | 'signup';
 
 // Client-side syntax check only; Supabase email confirmation is still required
 // to prove that the person controls the mailbox.
-const EMAIL_FORMAT = /^[^\s@]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.(?!con$)[a-zA-Z]{2,}$/i;
+const EMAIL_LOCAL_PART = /^[A-Z0-9!#$%&'*+/=?^`_{|}~-]+(?:\.[A-Z0-9!#$%&'*+/=?^`_{|}~-]+)*$/i;
+const EMAIL_DOMAIN_LABEL = /^[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?$/i;
+
+function isValidEmailFormat(value: string): boolean {
+  const normalized = value.trim();
+  if (normalized.length > 254) return false;
+
+  const parts = normalized.split('@');
+  if (parts.length !== 2) return false;
+
+  const [localPart, domain] = parts;
+  if (!localPart || localPart.length > 64 || !domain || domain.length > 253) return false;
+  if (!EMAIL_LOCAL_PART.test(localPart)) return false;
+
+  const labels = domain.split('.');
+  if (labels.length < 2 || labels.some((label) => !EMAIL_DOMAIN_LABEL.test(label))) return false;
+
+  const topLevelDomain = labels[labels.length - 1];
+  return /^[A-Z]{2,}$/i.test(topLevelDomain) && topLevelDomain.toLowerCase() !== 'con';
+}
 
 export function AccountAuthPanel() {
   const { language } = useLanguage();
@@ -132,7 +151,7 @@ export function AccountAuthPanel() {
     setMessage('');
     if (!client) return;
     const normalizedEmail = email.trim();
-    if (!EMAIL_FORMAT.test(normalizedEmail)) {
+    if (!isValidEmailFormat(normalizedEmail)) {
       setError(isAr
         ? 'يرجى إدخال بريد إلكتروني صحيح، مثل name@example.com. تحققي من كتابة نطاق البريد بشكل صحيح.'
         : 'Enter a valid email address, such as name@example.com. Check that the email domain is spelled correctly.');

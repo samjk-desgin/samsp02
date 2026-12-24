@@ -681,7 +681,7 @@ export function assessPreliminaryEligibility(
         en: `Preliminary possible match for Article 64(b)(4): age was at least 45 before 1 March 2014, actual contributions then were below ${priorThreshold}, and current actual contributions are ${actualServiceMonths}. Verify both historical figures with SSC.`,
       });
     }
-
+  }
 
   // Article 64(g): independent early-retirement eligibility for insured persons
   // who had the required actual contributions before 1 March 2014 and are at

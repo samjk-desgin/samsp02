@@ -724,6 +724,10 @@ export function assessPreliminaryEligibility(
       ar: 'لا يحسب SOCIVA تكلفة إضافة مدة الاشتراك. تحدد المؤسسة المبلغ وفق الجدول (3) والأجر الخاضع للاقتطاع، مع مراعاة الحد الأدنى والشروط الواردة في التعليمات التنفيذية.',
       en: 'SOCIVA does not calculate the cost of adding service. SSC determines the amount under statutory Table 3 and the applicable deductible-wage basis, subject to the implementing bylaw conditions.',
     });
+    specialCalculationNotes.push({
+      ar: 'إذا كنت أردنياً، فقد يتيح لك نظام المنافع التأمينية خيار الاستمرار بالاشتراك الاختياري لاستكمال المدة اللازمة لتقاعد الشيخوخة، بدلاً من طلب إضافة المدة دفعة واحدة. لا يحدد SOCIVA أهليتك لهذا الخيار أو كلفته؛ يرجى تأكيد الشروط لدى المؤسسة.',
+      en: 'If you are a Jordanian insured person, the Insurance Benefits Bylaw may also allow voluntary continuation to complete the period required for an old-age pension, instead of purchasing the missing period in a lump sum. SOCIVA does not determine eligibility or cost for this option; confirm the conditions with SSC.',
+    });
   }
 
   const isInputValid = validationErrors.length === 0;

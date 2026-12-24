@@ -763,6 +763,22 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
     assert.ok(specialCalculation.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(g)')));
     assert.ok(specialCalculation.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(a)')));
 
+    // Article 64(g) is a special exception to paragraphs (a)-(d) and does not
+    // state the service-termination condition required by the general route.
+    const article64gStillWorking = assessPreliminaryEligibility({
+      dateOfBirth: '1970-02-28',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '216',
+      actualServiceMonthsInput: '216',
+      actualServiceMonthsBefore20140301Input: '216',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      serviceEnded: false,
+      referenceDate: refDate,
+    });
+    assert.ok(article64gStillWorking.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(g)')));
+    assert.ok(!article64gStillWorking.preliminaryRouteMatches.some((route) => route.en.includes('Article 64(a)')));
+
     const femaleArticle64g = assessPreliminaryEligibility({
       dateOfBirth: '1969-02-27',
       gender: GenderOption.FEMALE,

@@ -160,6 +160,25 @@ export function GuidePage({
         </a>
       </section>
 
+      <section className="space-y-3 rounded-2xl border border-[#DCE4EC] bg-white p-5 shadow-[0_5px_22px_rgba(16,36,58,0.045)]" aria-labelledby="official-resources-title">
+        <div>
+          <h2 id="official-resources-title" className="text-lg font-bold text-[#10243A]">{language === 'ar' ? 'مصادر المؤسسة الرسمية' : 'Official Corporation resources'}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-[#607286]">{language === 'ar' ? 'استخدم هذه الروابط للتحقق من الإجراءات والبيانات وإتمام المعاملات من مصدرها الرسمي. لا تتصل SOCIVA بسجلات المؤسسة.' : 'Use these links to verify procedures and records and complete transactions at their official source. SOCIVA does not connect to Corporation records.'}</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            { title: language === 'ar' ? 'الخدمات الإلكترونية' : 'E-services', description: language === 'ar' ? 'قائمة الخدمات والبوابة الرسمية' : 'Official services and portal', href: 'https://eservices.ssc.gov.jo/specialPages' },
+            { title: language === 'ar' ? 'تسجيل الأفراد' : 'Individual registration', description: language === 'ar' ? 'بدء إجراءات التسجيل لدى المؤسسة' : 'Start individual registration with SSC', href: `https://eservices.ssc.gov.jo/registerIndividual?lang=${language}` },
+            { title: language === 'ar' ? 'الموقع الرسمي' : 'Official website', description: language === 'ar' ? 'الأخبار والتشريعات والإعلانات' : 'News, legislation, and announcements', href: 'https://www.ssc.gov.jo/' },
+          ].map((resource) => (
+            <a key={resource.title} href={resource.href} target="_blank" rel="noopener noreferrer" className="flex min-h-[92px] items-start justify-between gap-3 rounded-xl border border-[#E0E7EF] bg-[#FBFDFF] p-4 transition-colors hover:border-[#A8C9DB] hover:bg-[#F4FAFD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">
+              <span><span className="block text-sm font-bold text-[#10243A]">{resource.title}</span><span className="mt-1 block text-xs leading-5 text-[#718294]">{resource.description}</span></span>
+              <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-[#168BC5]" aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      </section>
+
       {/* Filter & Search Toolbar */}
       <div className="flex flex-col gap-4 rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-4 sm:flex-row sm:items-center sm:justify-between">
         <div

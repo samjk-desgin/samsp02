@@ -8,6 +8,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { isValidYearMonth } from '../engine/calculations';
 import { MembershipType, PageId, UserRole } from '../types/socialSecurity';
 import { initializeSupabase } from '../lib/supabase';
+import { loadUserSavedItems } from '../lib/savedItems';
 
 interface AccountPageProps {
   onNavigate: (page: PageId) => void;
@@ -24,6 +25,8 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
   const [isAdmin, setIsAdmin] = useState(false);
   const [accountName, setAccountName] = useState('');
   const [accountEmail, setAccountEmail] = useState('');
+  const [cloudSavedCount, setCloudSavedCount] = useState(0);
+  const [cloudSavedLoading, setCloudSavedLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -39,6 +42,27 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
       if (active) setAccountName(String(profile?.display_name || metadataName).trim());
     };
     void loadAccountIdentity();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadCloudSavedCount = async () => {
+      try {
+        const [contributions, retirementPlans, eligibilityChecks] = await Promise.all([
+          loadUserSavedItems('contribution_calculation'),
+          loadUserSavedItems('retirement_scenario'),
+          loadUserSavedItems('eligibility_check'),
+        ]);
+        if (!active) return;
+        setCloudSavedCount((contributions?.length ?? 0) + (retirementPlans?.length ?? 0) + (eligibilityChecks?.length ?? 0));
+      } catch {
+        if (active) setCloudSavedCount(0);
+      } finally {
+        if (active) setCloudSavedLoading(false);
+      }
+    };
+    void loadCloudSavedCount();
     return () => { active = false; };
   }, []);
 
@@ -559,8 +583,13 @@ export function AccountPage({ onNavigate, onOpenCalculatorWith }: AccountPagePro
       </section>
       <section className="space-y-4 rounded-2xl border border-[#DCE6EE] bg-white p-5 shadow-[0_4px_18px_rgba(16,36,58,0.035)] sm:p-6">
         <div className="space-y-1"><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#168BC5]">{isAr ? 'ملخص مساحتك' : 'YOUR OVERVIEW'}</p><h2 className="text-lg font-bold text-[#10243A]">{isAr ? 'نظرة سريعة على نشاطك' : 'A quick view of your activity'}</h2><p className="text-xs leading-6 text-[#607286]">{isAr ? 'يعرض هذا الملخص البيانات المحلية على هذا الجهاز فقط؛ وقد تظهر العناصر المحفوظة في حسابك داخل أدواتها. ليس سجلاً رسمياً لدى المؤسسة.' : 'This summary counts local information on this device only; account-saved items appear in their respective tools. It is not an official SSC record.'}</p></div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {[{ label: isAr ? 'نتائج اشتراكات محفوظة' : 'Saved contribution results', value: savedCalculationsCount }, { label: isAr ? 'مقارنات تخطيط محفوظة' : 'Saved planning comparisons', value: savedPlansCount }, { label: isAr ? 'أشهر أجور مسجلة يدوياً' : 'Manually logged wage months', value: wageEntries.length }].map((item) => <div key={item.label} className="rounded-xl bg-[#F4F8FB] p-4"><p className="text-2xl font-bold tabular-nums text-[#10243A]">{item.value}</p><p className="mt-1 text-xs text-[#607286]">{item.label}</p></div>)}
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { label: isAr ? 'نتائج اشتراكات محفوظة محلياً' : 'Locally saved contribution results', value: savedCalculationsCount },
+            { label: isAr ? 'مقارنات تخطيط محفوظة محلياً' : 'Locally saved planning comparisons', value: savedPlansCount },
+            { label: isAr ? 'عناصر محفوظة في الحساب' : 'Items saved to your account', value: cloudSavedLoading ? '—' : cloudSavedCount },
+            { label: isAr ? 'أشهر أجور مسجلة يدوياً' : 'Manually logged wage months', value: wageEntries.length },
+          ].map((item) => <div key={item.label} className="rounded-xl bg-[#F4F8FB] p-4"><p className="text-2xl font-bold tabular-nums text-[#10243A]">{item.value}</p><p className="mt-1 text-xs text-[#607286]">{item.label}</p></div>)}
         </div>
       </section>
 

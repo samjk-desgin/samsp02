@@ -610,6 +610,62 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
     assert.equal(hazardousServiceActive.preliminaryRouteMatches.length, 0);
   });
 
+  it('applies standard old-age prerequisites to pre-2009 records without inventing a separate pension route', () => {
+    const assessment = assessPreliminaryEligibility({
+      dateOfBirth: '1975-01-01',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '120',
+      actualServiceMonthsInput: '80',
+      insuranceHistory: InsuranceHistoryContext.PRE_2009_TRANSITION,
+      serviceEnded: false,
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.equal(assessment.preliminaryStatus, 'missing_basic_prerequisites');
+    assert.ok(assessment.missingRequirements.some((item) => item.en.includes('180 months')));
+    assert.ok(assessment.missingRequirements.some((item) => item.en.includes('84')));
+    assert.equal(assessment.preliminaryRouteMatches.length, 0);
+  });
+
+  it('explains missing hazardous-route conditions instead of returning an unexplained pending result', () => {
+    const assessment = assessPreliminaryEligibility({
+      dateOfBirth: '1982-01-01',
+      gender: GenderOption.FEMALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '180',
+      actualServiceMonthsInput: '179',
+      insuranceHistory: InsuranceHistoryContext.HAZARDOUS_OCCUPATION,
+      serviceEnded: false,
+      officiallyClassifiedHazardousOccupation: false,
+      hazardousOccupationMonthsLast10YearsInput: '59',
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.equal(assessment.preliminaryStatus, 'missing_basic_prerequisites');
+    assert.equal(assessment.preliminaryRouteMatches.length, 0);
+    assert.ok(assessment.missingRequirements.some((item) => item.en.includes('service to have ended')));
+    assert.ok(assessment.missingRequirements.some((item) => item.en.includes('age 45')));
+    assert.ok(assessment.missingRequirements.some((item) => item.en.includes('180')));
+    assert.ok(assessment.missingRequirements.some((item) => item.en.includes('officially recorded')));
+    assert.ok(assessment.missingRequirements.some((item) => item.en.includes('60 contributions')));
+  });
+
+  it('does not present disability or work-injury claims as retirement eligibility results', () => {
+    const assessment = assessPreliminaryEligibility({
+      dateOfBirth: '1966-12-20',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '180',
+      actualServiceMonthsInput: '84',
+      insuranceHistory: InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY,
+      serviceEnded: true,
+      referenceDate: new Date(Date.UTC(2026, 11, 20)),
+    });
+    assert.equal(assessment.preliminaryStatus, 'preliminary_records_complete_pending_legal');
+    assert.equal(assessment.preliminaryRouteMatches.length, 0);
+    assert.ok(assessment.specialCalculationNotes.some((item) => item.en.includes('does not assess disability pensions')));
+    assert.ok(assessment.resultExplanation.en.includes('outside the scope'));
+  });
+
   it('checks Article 64(h) first-coverage date and gender-specific thresholds', () => {
     const maleMatch = assessPreliminaryEligibility({
       dateOfBirth: '1970-01-01',

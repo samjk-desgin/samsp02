@@ -43,7 +43,7 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       ar: 'أعلنت المؤسسة في 12/11/2026 صدور النظام المعدّل ونشره في الجريدة الرسمية ونفاذه. أضاف شرائح 10% و25% للعاملين لحسابهم الخاص في المهن الحرة إلى الشرائح 50% و75% و100% من نسبة اشتراك تأمين الشيخوخة والعجز والوفاة. هذه الشرائح تخص فئة العامل لحسابه الخاص وفق شروط النظام، ولا تعني أن كل مشترك اختياري يختار تلقائياً نسبة مخفضة. لا يطبق حاسوب SOCIVA هذه الشرائح حالياً إلى حين مطابقة النص المنشور وتعليماته التنفيذية وتحديد أهلية الفئة بدقة.',
       en: 'On 12 November 2026, the SSC announced that the amending bylaw had been published in the Official Gazette and entered into force. It added 10% and 25% tiers for self-employed workers in freelance professions alongside the 50%, 75% and 100% tiers of the OADD contribution rate. These tiers apply to the self-employed category subject to the bylaw conditions; they are not a general reduced rate for every voluntary subscriber. SOCIVA does not calculate these tiers until the published text, implementing instructions and category eligibility are fully verified.',
     },
-    effectiveDate: '2026-11-12',
+    effectiveDate: null, // 2026-11-12 is the SSC announcement date; the exact commencement date is not asserted.
     url: 'https://org.petra.gov.jo/Include/InnerPage.jsp?ID=365339&lang=ar&name=news',
     verificationStatus: 'pending_legal_verification',
   },

@@ -682,15 +682,21 @@ export function assessPreliminaryEligibility(
       });
     }
 
-    // Article 64(g) is a special pension-calculation provision, not a standalone
-    // eligibility route. Display it separately to avoid implying entitlement.
+    // Article 64(g): independent early-retirement eligibility for insured persons
+    // who had the required actual contributions before 1 March 2014 and are at
+    // least 45 at application. It also provides a special pension calculation.
+    const article64gMinimum = input.gender === GenderOption.MALE ? 216 : 180;
     if (
       computedAgeYears >= 45 && historicalMonthsConsistent &&
-      historicalActualMonths! >= priorThreshold
+      historicalActualMonths! >= article64gMinimum
     ) {
+      preliminaryRouteMatches.push({
+        ar: `تطابق أولي محتمل مع مسار التقاعد المبكر وفق المادة 64/ز: كان لديك ${historicalActualMonths} اشتراكاً فعلياً قبل 1 آذار 2014، وبلغت 45 سنة على الأقل عند التقييم. يجب تأكيد مدة الاشتراك التاريخية وانتهاء الخدمة لدى الضمان.`,
+        en: `Preliminary possible match for early retirement under Article 64(g): ${historicalActualMonths} actual contributions were completed before 1 March 2014, and age 45 has been reached at assessment. SSC must verify the historical contribution record and service termination.`,
+      });
       specialCalculationNotes.push({
-        ar: `قد ينطبق حكم احتساب خاص وفق المادة 64/ز: كان لديك ${historicalActualMonths} اشتراكاً فعلياً قبل 1 آذار 2014 وبلغت 45 سنة. هذا الحكم يتعلق بطريقة احتساب الراتب ولا ينشئ استحقاقاً مستقلاً؛ يجب تحقق أحد مسارات التقاعد المبكر الأخرى.`,
-        en: `The special pension-calculation provision in Article 64(g) may be relevant: ${historicalActualMonths} actual contributions existed before 1 March 2014 and age 45 has been reached. This affects calculation and is not an independent eligibility route; another early-retirement route must also be met.`,
+        ar: 'قد يخضع الراتب في هذا المسار لطريقة الاحتساب الخاصة بالمادة 64/ز، التي تعتمد على متوسط أجر آخر 24 اشتراكاً وتطبق تخفيضاً مرتبطاً بالعمر وفق النص القانوني. لا يحسب SOCIVA مبلغ الراتب أو نسبة التخفيض لهذا المسار.',
+        en: 'This route may use the special Article 64(g) pension formula, based on the average wage over the last 24 contributions with an age-related reduction under the statute. SOCIVA does not calculate the pension amount or reduction for this route.',
       });
     }
   }

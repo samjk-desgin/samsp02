@@ -774,6 +774,10 @@ export function assessPreliminaryEligibility(
     });
   }
 
+  if (input.insuranceHistory === InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY) {
+    preliminaryRouteMatches.length = 0;
+  }
+
   const isInputValid = validationErrors.length === 0;
 
   const historyLabels: Record<InsuranceHistoryContext, BilingualText> = {

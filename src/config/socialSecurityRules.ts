@@ -5,6 +5,20 @@ import {
 } from '../types/socialSecurity';
 
 export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
+  amendmentBill2026: {
+    id: 'ssc-amendment-bill-2026',
+    title: {
+      ar: 'مشروع القانون المعدّل لقانون الضمان الاجتماعي لسنة 2026',
+      en: '2026 Draft Amendments to the Social Security Law',
+    },
+    articleOrSection: {
+      ar: 'أقرّ مجلس النواب مشروع القانون بجميع مواده في 23/12/2026. وحتى تاريخ آخر مراجعة، لا يُعامل المشروع كقانون نافذ؛ يلزم استكمال المسار الدستوري وصدوره ونشره في الجريدة الرسمية، ويبدأ نفاذه وفق النص المنشور. لا تُطبّق SOCIVA أحكام المشروع على الحسابات أو فحوص الاستحقاق قبل التحقق من النص النهائي وتاريخ نفاذه.',
+      en: 'The Lower House passed the bill in full on 23 December 2026. As of the latest review, it is not treated as enacted law: the remaining constitutional process and publication in the Official Gazette are required, and commencement follows the enacted text. SOCIVA does not apply the draft to calculations or eligibility checks before the final text and effective date are verified.',
+    },
+    effectiveDate: null,
+    url: 'https://www.petra.gov.jo/GetSimple/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill',
+    verificationStatus: 'pending_legal_verification',
+  },
   sscPortal: {
     id: 'ssc-official-portal',
     title: {
@@ -69,7 +83,7 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
  * - They do NOT represent full multi-branch Social Security deductions.
  * - General wage figures are displayed for reference; applicability depends on insured category.
  * - The 3,733 JOD 2026 general ceiling is an advisory trigger, not an input cap.
- * - The consolidated official law PDF is amended through 16 April 2023; the 2026 amendment bill is not treated as enacted law.
+ * - The consolidated official law PDF is amended through 16 April 2023. The Lower House passed the 2026 amendment bill on 23 December 2026, but it is not treated as enacted law until the constitutional process and Official Gazette publication are verified.
  */
 export const ACTIVE_CONTRIBUTION_RULES: ContributionRuleSet = {
   ruleId: 'JO-SSC-OADD-ILLUSTRATIVE-2014',

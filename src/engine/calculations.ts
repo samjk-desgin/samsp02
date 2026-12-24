@@ -690,16 +690,16 @@ export function assessPreliminaryEligibility(
   if (
     computedAgeYears >= 45 && historicalMonthsConsistent &&
     historicalActualMonths! >= article64gMinimum
-    ) {
+  ) {
     preliminaryRouteMatches.push({
       ar: `تطابق أولي محتمل مع مسار التقاعد المبكر وفق المادة 64/ز: كان لديك ${historicalActualMonths} اشتراكاً فعلياً قبل 1 آذار 2014، وبلغت 45 سنة على الأقل عند التقييم. يجب تأكيد مدة الاشتراك التاريخية وانتهاء الخدمة لدى الضمان.`,
-      en: `Preliminary possible match for early retirement under Article 64(g): ${historicalActualMonths} actual contributions were completed before 1 March 2014, and age 45 has been reached at assessment. SSC must verify the historical contribution record and service termination.`,
+      en: `Preliminary possible match for early retirement under Article 64(g): ${historicalActualMonths} actual contributions were completed before 1 March 2014, and age 45 has been reached at assessment. SSC must verify the historical contribution record.`,
     });
     specialCalculationNotes.push({
       ar: 'قد يخضع الراتب في هذا المسار لطريقة الاحتساب الخاصة بالمادة 64/ز، التي تعتمد على متوسط أجر آخر 24 اشتراكاً وتطبق تخفيضاً مرتبطاً بالعمر وفق النص القانوني. لا يحسب SOCIVA مبلغ الراتب أو نسبة التخفيض لهذا المسار.',
       en: 'This route may use the special Article 64(g) pension formula, based on the average wage over the last 24 contributions with an age-related reduction under the statute. SOCIVA does not calculate the pension amount or reduction for this route.',
     });
-    }
+  }
 
   // Article 65 and Insurance Benefits Bylaw Article 48(B)(2):
   // after reaching the standard old-age age and ending service, an insured

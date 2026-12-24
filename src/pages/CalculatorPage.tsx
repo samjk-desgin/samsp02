@@ -24,6 +24,7 @@ import {
 } from '../engine/calculations';
 import { MembershipType, PageId } from '../types/socialSecurity';
 import { createUserSavedItem, deleteUserSavedItem, loadUserSavedItems } from '../lib/savedItems';
+import { useAuthenticationGate } from '../components/account/AuthenticationGate';
 
 interface SavedContributionCalculation {
   id: string;
@@ -65,6 +66,7 @@ export function CalculatorPage({
   initialWage = '1000',
 }: CalculatorPageProps) {
   const { t, dir, language, pickText, formatPercent } = useLanguage();
+  const { session, requestAuthentication } = useAuthenticationGate();
   const DirectionalArrow = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
   const [membershipType, setMembershipType] = useState<MembershipType>(
@@ -120,6 +122,11 @@ export function CalculatorPage({
 
   const saveCurrentCalculation = async () => {
     if (!calculationResult) return;
+    if (!session) {
+      setSavedNotice(language === 'ar' ? 'سجّلي الدخول لحفظ النتيجة في حسابك. ستبقى هذه الصفحة مفتوحة؛ وبعد الدخول اضغطي حفظ مرة أخرى.' : 'Sign in to save this result to your account. This page will stay open; after signing in, press Save again.');
+      requestAuthentication();
+      return;
+    }
     const saved: SavedContributionCalculation = {
       id: `${Date.now()}-${calculationResult.membershipType}-${calculationResult.monthlyInsuredWageJOD}`,
       membershipType: calculationResult.membershipType,
@@ -136,7 +143,7 @@ export function CalculatorPage({
       } : {}),
       savedAt: new Date().toISOString(),
     };
-    const existing = savedCalculations.find((item) => item.membershipType === saved.membershipType && item.wageJOD === saved.wageJOD);
+    const existing = savedCalculations.find((item) => /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(item.id) && item.membershipType === saved.membershipType && item.wageJOD === saved.wageJOD);
     if (existing) {
       setSavedNotice(language === 'ar' ? 'هذه النتيجة محفوظة مسبقاً؛ لم نضف نسخة مكررة.' : 'This result is already saved; no duplicate was added.');
       return;

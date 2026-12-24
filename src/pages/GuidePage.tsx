@@ -150,7 +150,7 @@ export function GuidePage({
             : 'The Lower House passed the 2026 Social Security Amendment Bill on 23 December 2026. House approval alone does not bring the bill into force; the remaining constitutional steps and publication in the Official Gazette are still required. SOCIVA therefore continues to use the law currently in force and will not apply proposed changes to eligibility or calculations until their official commencement is confirmed.'}
         </p>
         <a
-          href="https://www.petra.gov.jo/en/news/social-security-amendments-strengthen-social-protection-insurance-system-sustainability-says-official"
+          href="https://petra.gov.jo/pmd/index.php/ar/news/مجلس-النواب-يقر-معدل-الضمان-2"
           target="_blank"
           rel="noopener noreferrer"
           className="mt-2 inline-flex items-center gap-1.5 font-semibold text-[#76551A] underline underline-offset-4 hover:text-[#4E3912]"

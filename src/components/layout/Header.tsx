@@ -118,6 +118,7 @@ export function Header({
       setAvatarUrl('');
       setIsAdmin(false);
       setAccountMenuOpen(false);
+      setMobileMenuOpen(false);
       onNavigate('home');
     } catch (cause) {
       setSignOutError(cause instanceof Error ? cause.message : (language === 'ar' ? 'تعذّر تسجيل الخروج. يرجى المحاولة مرة أخرى.' : 'Could not sign out. Please try again.'));
@@ -352,6 +353,24 @@ export function Header({
               <button type="button" onClick={() => handleSelectPage('admin')} className="flex min-h-[44px] w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold text-[#176B87] hover:bg-[#F4F7FA]">
                 <ShieldCheck className="h-4 w-4" />{language === 'ar' ? 'لوحة الإدارة' : 'Admin dashboard'}
               </button>
+            )}
+            {session && (
+              <div className="mt-3 border-t border-[#EEF2F6] pt-3">
+                <div className="mb-2 px-3">
+                  <p className="text-sm font-bold text-[#10243A]">{profileName || session.user.email}</p>
+                  <p className="text-xs text-[#718296]">{session.user.email}</p>
+                </div>
+                <button type="button" onClick={() => handleSelectPage('profile')} className="flex min-h-[44px] w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-[#40566A] hover:bg-[#F4F7FA]">
+                  <UserRound className="h-4 w-4" />{language === 'ar' ? 'الملف الشخصي' : 'My profile'}
+                </button>
+                <button type="button" onClick={() => handleSelectPage('account-settings')} className="flex min-h-[44px] w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-[#40566A] hover:bg-[#F4F7FA]">
+                  <Settings className="h-4 w-4" />{language === 'ar' ? 'إعدادات الحساب' : 'Account settings'}
+                </button>
+                {signOutError && <p role="alert" className="mx-3 my-1 rounded-lg bg-[#FFF4F2] px-3 py-2 text-xs leading-5 text-[#A04444]">{signOutError}</p>}
+                <button type="button" onClick={() => void handleSignOut()} disabled={signOutBusy} className="flex min-h-[44px] w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold text-[#B42318] hover:bg-[#FFF4F2] disabled:cursor-wait disabled:opacity-60">
+                  <LogOut className="h-4 w-4" />{signOutBusy ? (language === 'ar' ? 'جارٍ تسجيل الخروج...' : 'Signing out...') : (language === 'ar' ? 'تسجيل الخروج' : 'Sign out')}
+                </button>
+              </div>
             )}
           </div>
         </nav>

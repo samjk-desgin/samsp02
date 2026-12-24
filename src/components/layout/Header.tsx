@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ChevronDown, Globe, LogOut, Menu, Moon, Settings, Sun, UserRound, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, Globe, LogOut, Menu, Moon, Settings, ShieldCheck, Sun, UserRound, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { initializeSupabase } from '../../lib/supabase';
@@ -32,6 +32,7 @@ export function Header({
   const [session, setSession] = useState<Session | null>(null);
   const [profileName, setProfileName] = useState('');
   const [profileRole, setProfileRole] = useState('');
+  const [isAdmin, setIsAdmin] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState('');
   const [signOutBusy, setSignOutBusy] = useState(false);
   const [signOutError, setSignOutError] = useState('');
@@ -52,13 +53,19 @@ export function Header({
           setAvatarUrl(String(metadata.avatar_url || metadata.picture || ''));
         }
       };
+      const syncAdmin = async (user: Session['user'] | null) => {
+        if (!user) { if (active) setIsAdmin(false); return; }
+        const { data, error } = await client.from('user_roles').select('role')
+          .eq('user_id', user.id).eq('role', 'admin').maybeSingle();
+        if (active) setIsAdmin(!error && Boolean(data));
+      };
       const { data: listener } = client.auth.onAuthStateChange((_event, nextSession) => {
         if (!active) return;
         setSession(nextSession);
         const metadata = nextSession?.user.user_metadata ?? {};
         setProfileName(String(metadata.display_name || metadata.full_name || metadata.name || nextSession?.user.email?.split('@')[0] || ''));
         setProfileRole(String(metadata.user_role || ''));
-        queueMicrotask(() => { void syncAvatar(nextSession?.user ?? null); });
+        queueMicrotask(() => { void syncAvatar(nextSession?.user ?? null); void syncAdmin(nextSession?.user ?? null); });
       });
       unsubscribe = () => listener.subscription.unsubscribe();
 
@@ -71,6 +78,7 @@ export function Header({
         setProfileName(String(metadata.display_name || metadata.full_name || metadata.name || user.email?.split('@')[0] || ''));
         setProfileRole(String(metadata.user_role || ''));
         await syncAvatar(user);
+        await syncAdmin(user);
         const { data: profile } = await client.from('profiles')
           .select('display_name, user_role')
           .eq('id', user.id)
@@ -83,6 +91,7 @@ export function Header({
         setProfileName('');
         setAvatarUrl('');
         setProfileRole('');
+        setIsAdmin(false);
       }
     });
 
@@ -107,6 +116,7 @@ export function Header({
       setProfileName('');
       setProfileRole('');
       setAvatarUrl('');
+      setIsAdmin(false);
       setAccountMenuOpen(false);
       onNavigate('home');
     } catch (cause) {
@@ -270,6 +280,9 @@ export function Header({
                   <button type="button" onClick={() => { handleSelectPage('account-settings'); setAccountMenuOpen(false); }} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#40566A] hover:bg-[#F4F7FA]">
                     <Settings className="h-4 w-4" />{language === 'ar' ? 'إعدادات الحساب' : 'Account settings'}
                   </button>
+                  {isAdmin && <button type="button" onClick={() => { handleSelectPage('admin'); setAccountMenuOpen(false); }} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#176B87] hover:bg-[#F4F7FA]">
+                    <ShieldCheck className="h-4 w-4" />{language === 'ar' ? 'لوحة الإدارة' : 'Admin dashboard'}
+                  </button>}
                   {signOutError && <p role="alert" className="mx-2 my-1 rounded-lg bg-[#FFF4F2] px-3 py-2 text-xs leading-5 text-[#A04444]">{signOutError}</p>}
                   <button type="button" onClick={() => void handleSignOut()} disabled={signOutBusy} className="flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#B42318] hover:bg-[#FFF4F2] disabled:cursor-wait disabled:opacity-60">
                     <LogOut className="h-4 w-4" />{signOutBusy ? (language === 'ar' ? 'جارٍ تسجيل الخروج...' : 'Signing out...') : (language === 'ar' ? 'تسجيل الخروج' : 'Sign out')}
@@ -335,7 +348,11 @@ export function Header({
                 </button>
               );
             })}
-
+            {session && isAdmin && (
+              <button type="button" onClick={() => handleSelectPage('admin')} className="flex min-h-[44px] w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold text-[#176B87] hover:bg-[#F4F7FA]">
+                <ShieldCheck className="h-4 w-4" />{language === 'ar' ? 'لوحة الإدارة' : 'Admin dashboard'}
+              </button>
+            )}
           </div>
         </nav>
       )}

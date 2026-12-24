@@ -5,6 +5,7 @@ import { RetirementAdvisor } from '../components/RetirementAdvisor';
 import { ACTIVE_CONTRIBUTION_RULES } from '../config/socialSecurityRules';
 import { useLanguage } from '../context/LanguageContext';
 import { createUserSavedItem, deleteUserSavedItem, loadUserSavedItems } from '../lib/savedItems';
+import { useAuthenticationGate } from '../components/account/AuthenticationGate';
 import { arDictionary } from '../i18n/ar';
 import { enDictionary } from '../i18n/en';
 import {
@@ -102,6 +103,7 @@ function createEmptyScenario(id: ScenarioId, name: string): RetirementScenarioIn
 
 export function PlannerPage() {
   const { t, pickText, formatCurrency, language } = useLanguage();
+  const { session, requestAuthentication } = useAuthenticationGate();
 
   const [scenarioA, setScenarioA] = useState<RetirementScenarioInput>(() =>
     createDefaultScenario('A', t.planner.scenarioDefaults.nameA)
@@ -225,6 +227,13 @@ export function PlannerPage() {
   };
 
   const handleSaveComparison = async () => {
+    if (!session) {
+      setSavedNotice(language === 'ar'
+        ? 'سجّلي الدخول لحفظ المقارنة في حسابك. ستبقى السيناريوهات كما هي؛ وبعد الدخول اضغطي حفظ مرة أخرى.'
+        : 'Sign in to save this comparison to your account. Your scenarios will stay on screen; after signing in, press Save again.');
+      requestAuthentication();
+      return;
+    }
     const payload = {
       savedAt: new Date().toISOString(),
       scenarioA: { ...scenarioA },

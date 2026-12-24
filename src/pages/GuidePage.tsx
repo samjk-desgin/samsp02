@@ -77,6 +77,7 @@ export function GuidePage({
               actions: [
                 { label: language === 'ar' ? 'حاسبة الاشتراكات' : 'Contribution calculator', membership: MembershipType.MANDATORY_EMPLOYEE },
                 { label: language === 'ar' ? 'التخطيط التقاعدي' : 'Retirement planner', page: 'planner' as PageId },
+                { label: language === 'ar' ? 'خدمات الضمان عبر التطبيق الرسمي' : 'SSC services in the official app', href: 'https://play.google.com/store/apps/details?id=jo.gov.ssc' },
               ],
             },
             {
@@ -88,6 +89,7 @@ export function GuidePage({
               actions: [
                 { label: language === 'ar' ? 'حاسبة الاشتراكات' : 'Contribution calculator', membership: MembershipType.VOLUNTARY_SUBSCRIBER },
                 { label: language === 'ar' ? 'التخطيط التقاعدي' : 'Retirement planner', page: 'planner' as PageId },
+                { label: language === 'ar' ? 'الخدمات الإلكترونية الرسمية' : 'Official e-services', href: 'https://eservices.ssc.gov.jo/specialPages' },
               ],
             },
             {
@@ -98,7 +100,9 @@ export function GuidePage({
                 : 'Use the official guide to understand the application process and prepare questions and documents before contacting the Corporation. SOCIVA does not issue official pension decisions or amounts.',
               actions: [
                 { label: language === 'ar' ? 'فحص مبدئي' : 'Preliminary check', page: 'eligibility' as PageId },
-                { label: language === 'ar' ? 'موقع الضمان الرسمي' : 'Official SSC website', href: 'https://www.ssc.gov.jo/' },
+                { label: language === 'ar' ? 'طلب راتب التقاعد والخدمات الإلكترونية' : 'Retirement applications and e-services', href: 'https://eservices.ssc.gov.jo/specialPages' },
+                { label: language === 'ar' ? 'الحاسبة الافتراضية للراتب التقاعدي' : 'Virtual pension calculator', href: 'https://play.google.com/store/apps/details?id=jo.gov.ssc' },
+                { label: language === 'ar' ? 'الموقع الرسمي للمؤسسة' : 'Official SSC website', href: 'https://www.ssc.gov.jo/' },
               ],
             },
           ]).map((pathway) => (

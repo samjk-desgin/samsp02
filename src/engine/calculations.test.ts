@@ -189,6 +189,21 @@ describe('calculateContributions', () => {
     assert.equal(result.ruleMetadata.minimumWageStatus, 'pending_legal_verification');
   });
 
+  it('applies the 2026 general ceiling to ordinary mandatory wages and allows a documented historical exception', () => {
+    const capped = calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 4500);
+    assert.equal(capped.enteredMonthlyWageJOD, 4500);
+    assert.equal(capped.monthlyInsuredWageJOD, 3733);
+    assert.equal(capped.wageCeilingApplied, true);
+    assert.equal(capped.monthlyEmployeeContributionJOD, roundToCurrency(3733 * 0.065));
+    assert.equal(capped.monthlyEmployerContributionJOD, roundToCurrency(3733 * 0.11));
+    const exception = calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 4500, ACTIVE_CONTRIBUTION_RULES, 'verified_historical_exception');
+    assert.equal(exception.monthlyInsuredWageJOD, 4500);
+    assert.equal(exception.wageCeilingApplied, false);
+    const voluntary = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 4500);
+    assert.equal(voluntary.monthlyInsuredWageJOD, 4500);
+    assert.equal(voluntary.wageCeilingApplied, false);
+  });
+
   it('computes Voluntary Subscriber (17.5% / 0%) monthly and annual amounts', () => {
     const result = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 800);
     assert.equal(result.employeeRate, 0.175);

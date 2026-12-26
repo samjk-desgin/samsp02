@@ -98,9 +98,9 @@ function AppShell() {
     if (session) {
       try { window.localStorage.removeItem('sociva_google_auth_pending'); } catch { /* Ignore unavailable storage. */ }
     }
-  // Run once when the auth session is first resolved; subsequent sign-ins are handled below.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authReady]);
+  // Re-run when Supabase resolves or restores a session after an OAuth redirect.
+  // This ensures a late SIGNED_IN event also completes the post-login navigation.
+  }, [authReady, session?.user.id, commitNavigation, requestAuthentication]);
 
   useEffect(() => {
     if (!authDialogOpen && !session && pendingPage) {

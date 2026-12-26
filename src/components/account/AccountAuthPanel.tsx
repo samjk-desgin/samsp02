@@ -78,13 +78,33 @@ export function AccountAuthPanel() {
       setConfigLoaded(true);
       if (!configuredClient) return;
 
-      // Subscribe before reading the session so PASSWORD_RECOVERY cannot be missed
-      // while Supabase is processing the incoming recovery link.
+      // The panel shares the OAuth callback with AuthenticationGate. Guard its
+      // session snapshot too, so a late getSession() cannot replace SIGNED_IN.
+      let authEventVersion = 0;
+      const syncUserProfile = (user: NonNullable<Session>['user']) => {
+        const metadataRole = user.user_metadata?.user_role;
+        const validMetadataRole = metadataRole === 'employee' || metadataRole === 'retiree' || metadataRole === 'voluntary_subscriber';
+        const metadataName = user.user_metadata?.display_name || user.user_metadata?.full_name || user.user_metadata?.name;
+        void configuredClient.from('profiles').upsert({
+          id: user.id,
+          ...(metadataName ? { display_name: metadataName } : {}),
+          ...(validMetadataRole ? { user_role: metadataRole } : {}),
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'id' }).then(({ error: profileError }) => {
+          if (active && profileError) {
+            setError(isAr ? 'تم تسجيل الدخول، لكن تعذّر تحديث ملف الحساب.' : 'Signed in, but the account profile could not be updated.');
+          }
+        });
+      };
       const { data: listener } = configuredClient.auth.onAuthStateChange((event, nextSession) => {
         if (!active) return;
+        authEventVersion += 1;
         setSession(nextSession);
         if (nextSession?.user) {
           try { window.localStorage.removeItem('sociva_google_auth_pending'); } catch { /* Storage may be unavailable. */ }
+          if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
+            syncUserProfile(nextSession.user);
+          }
         }
         if (event === 'PASSWORD_RECOVERY') {
           setRecoveryMode(true);
@@ -93,33 +113,19 @@ export function AccountAuthPanel() {
       });
       unsubscribe = () => listener.subscription.unsubscribe();
 
-      configuredClient.auth.getSession().then(({ data }) => {
-        if (!active) return;
+      configuredClient.auth.getSession().then(({ data, error: sessionError }) => {
+        if (!active || authEventVersion > 0 || sessionError) return;
         setSession(data.session);
         if (data.session?.user) {
           try { window.localStorage.removeItem('sociva_google_auth_pending'); } catch { /* Storage may be unavailable. */ }
+          syncUserProfile(data.session.user);
         }
         if (isRecoveryRedirect && data.session) {
           setRecoveryMode(true);
           try { window.localStorage.removeItem('sociva_password_recovery_pending'); } catch { /* Storage may be unavailable. */ }
         }
-        // OAuth returns to this page with an existing session; ensure its profile row exists too.
-        const user = data.session?.user;
-        if (user) {
-          const metadataRole = user.user_metadata?.user_role;
-          const validMetadataRole = metadataRole === 'employee' || metadataRole === 'retiree' || metadataRole === 'voluntary_subscriber';
-          const metadataName = user.user_metadata?.display_name || user.user_metadata?.full_name || user.user_metadata?.name;
-          configuredClient.from('profiles').upsert({
-            id: user.id,
-            ...(metadataName ? { display_name: metadataName } : {}),
-            ...(validMetadataRole ? { user_role: metadataRole } : {}),
-            updated_at: new Date().toISOString(),
-          }, { onConflict: 'id' }).then(({ error: profileError }) => {
-            if (active && profileError) {
-              setError(isAr ? 'تم تسجيل الدخول، لكن تعذّر تحديث ملف الحساب.' : 'Signed in, but the account profile could not be updated.');
-            }
-          });
-        }
+      }).catch(() => {
+        if (active) setError(isAr ? 'تعذّر استعادة جلسة الحساب. يرجى تحديث الصفحة مرة واحدة.' : 'Could not restore the account session. Please refresh once.');
       });
     });
 

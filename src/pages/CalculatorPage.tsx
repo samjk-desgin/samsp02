@@ -430,7 +430,7 @@ export function CalculatorPage({
             </p>
             <div
               role="note"
-              className="rounded-md border border-[#D8E5EE] bg-[#F2F7FA] p-3 text-xs leading-relaxed text-[#40596D]"
+              className="rounded-md border border-[#D8E5EE] bg-[#F2F7FA] p-3 text-xs leading-relaxed text-[#40596D] dark:border-[#52748B] dark:bg-[#183247] dark:text-[#F1F6FA]"
             >
               {language === 'ar'
                 ? 'أدخلي الأجر الشهري الخاضع للاقتطاع لدى الضمان، وليس بالضرورة كامل الراتب الإجمالي. السقف العام لعام 2026 هو 3,733 ديناراً؛ إذا كان شمولك عادياً ولم ينطبق عليك استثناء تاريخي، فلا تدخلي أجراً خاضعاً للاقتطاع أعلى من هذا السقف. لا تطبق الحاسبة السقف تلقائياً ولا تعدّل الأجر المدخل، لأن بعض السجلات السابقة لـ15/10/2009 قد تخضع لاستثناء مختلف. تحققي من الأجر المعتمد في كشف الضمان.'

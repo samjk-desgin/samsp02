@@ -440,9 +440,9 @@ export function CalculatorPage({
               {t.calculator.wageInputHelp}
             </p>
             {membershipType === MembershipType.MANDATORY_EMPLOYEE && (
-              <label className="flex cursor-pointer items-start gap-2 rounded-md border border-[#E8D9B7] bg-[#FFFBF2] p-3 text-xs leading-relaxed text-[#6D5832]">
+              <label className="historical-exception-option flex cursor-pointer items-start gap-2 rounded-md border border-[#E8D9B7] bg-[#FFFBF2] p-3 text-xs leading-relaxed text-[#6D5832]">
                 <input type="checkbox" checked={useVerifiedHistoricalException} onChange={(event) => setUseVerifiedHistoricalException(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#176B87]" />
-                <span>{language === 'ar' ? 'لدي استثناء تاريخي موثّق من سقف الأجر العام، وأدخلت الأجر الخاضع للاقتطاع كما هو مثبت في كشف الضمان. لا تفعّلي هذا الخيار لمجرد أن الراتب الإجمالي أعلى من السقف.' : 'I have a documented historical exception to the general wage ceiling and entered the insurable wage exactly as shown on my SSC statement. Do not select this merely because gross salary exceeds the ceiling.'}</span>
+                <span className="historical-exception-option__text">{language === 'ar' ? 'لدي استثناء تاريخي موثّق من سقف الأجر العام، وأدخلت الأجر الخاضع للاقتطاع كما هو مثبت في كشف الضمان. لا تفعّلي هذا الخيار لمجرد أن الراتب الإجمالي أعلى من السقف.' : 'I have a documented historical exception to the general wage ceiling and entered the insurable wage exactly as shown on my SSC statement. Do not select this merely because gross salary exceeds the ceiling.'}</span>
               </label>
             )}
             <div

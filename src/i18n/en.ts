@@ -168,7 +168,7 @@ export const enDictionary: TranslationDictionary = {
     },
     largeWageAdvisoryTitle: 'High-Wage & Statutory Ceiling Advisory',
     largeWageAdvisoryBody:
-      'Your entered wage exceeds the general 2026 insurable wage ceiling of JOD 3,733. This tool does not automatically cap the entered amount, so results may be overstated for categories subject to the ceiling. Legal exceptions apply to some cases; match the wage against your official SSC record.',
+      'Your entered wage exceeds the 2026 general ceiling of JOD 3,733, so contributions are calculated on the ceiling rather than the full entered wage. If you have a documented historical exception, select the exception option and enter the insurable wage exactly as shown on your SSC statement.',
     isolatedScopeWarningTitle: 'OADD branch detail below; mandatory employees also see the full standard branch total',
     isolatedScopeWarningBody:
       'The first breakdown table shows the Old-Age, Disability & Death branch only. Mandatory employees also see the standard private-sector branch estimate below, including Work Injury, Maternity and Unemployment. This is a standard estimate and does not apply statutory exceptions, including the possible employer OADD contribution reduction for certain Jordanian first-time insured workers under age 30 under Article 59(c) and its implementing bylaw. Voluntary coverage remains a separate 17.5% OADD-only calculation.',

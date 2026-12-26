@@ -147,7 +147,7 @@ export const enDictionary: TranslationDictionary = {
     wageInputLabel: 'Monthly Insured Wage (JOD)',
     wageInputPlaceholder: 'e.g., 850',
     wageInputHelp:
-      'Enter the monthly wage subject to deductions. The general minimum wage is JOD 290 through 2027 and the general 2026 ceiling is JOD 3,733, subject to category exceptions. The calculator does not automatically enforce these limits; review the legal notices.',
+      'Enter the monthly wage approved by SSC for contribution purposes, which may differ from gross pay. For ordinary mandatory coverage, the calculator automatically applies the general 2026 ceiling of JOD 3,733; a documented historical exception may apply. The general minimum wage is JOD 290 through 2027, but applicability depends on coverage category.',
     defaultWageNotice:
       'The displayed amount is a sample value for demonstration. Enter your monthly wage to calculate illustrative contributions.',
     samplePresetsLabel: 'Sample test values:',
@@ -171,7 +171,7 @@ export const enDictionary: TranslationDictionary = {
       'Your entered wage exceeds the 2026 general ceiling of JOD 3,733, so contributions are calculated on the ceiling rather than the full entered wage. If you have a documented historical exception, select the exception option and enter the insurable wage exactly as shown on your SSC statement.',
     isolatedScopeWarningTitle: 'OADD branch detail below; mandatory employees also see the full standard branch total',
     isolatedScopeWarningBody:
-      'The first breakdown table shows the Old-Age, Disability & Death branch only. Mandatory employees also see the standard private-sector branch estimate below, including Work Injury, Maternity and Unemployment. This is a standard estimate and does not apply statutory exceptions, including the possible employer OADD contribution reduction for certain Jordanian first-time insured workers under age 30 under Article 59(c) and its implementing bylaw. Voluntary coverage remains a separate 17.5% OADD-only calculation.',
+      'The first breakdown table shows Old-Age, Disability & Death only. Mandatory employees also see the standard private-sector estimate for Work Injury, Maternity and Unemployment. It excludes establishment/category exceptions, such as reduced employer OADD rates for certain first-time insured Jordanian workers under 30, and higher work-injury rates for hazardous occupations. Voluntary coverage is shown at 17.5% for OADD only, using the wage approved by SSC; its maximum wage depends on age and coverage history, and the special partial-coverage tiers for self-employed workers are not calculated here.',
     saveResultLabel: 'Save result',
     savedResultsTitle: 'Saved Results',
     savedResultsEmpty: 'No saved results yet.',
@@ -295,9 +295,9 @@ export const enDictionary: TranslationDictionary = {
       INVALID_MONTHS: 'Subscribed months must be a whole integer.',
       NEGATIVE_MONTHS: 'Subscribed months cannot be negative.',
       EXCESSIVE_MONTHS: 'Entered months exceed realistic working career bounds (> 900 months).',
-      MISSING_ACTUAL_MONTHS: 'Actual-service months are required.',
-      INVALID_ACTUAL_MONTHS: 'Actual-service months must be a whole number between 0 and 900.',
-      ACTUAL_EXCEEDS_TOTAL: 'Actual-service months cannot exceed total subscribed months.',
+      MISSING_ACTUAL_MONTHS: 'Actual contribution months are required.',
+      INVALID_ACTUAL_MONTHS: 'Actual contribution months must be a whole number between 0 and 900.',
+      ACTUAL_EXCEEDS_TOTAL: 'Actual contribution months cannot exceed total subscribed months.',
       INVALID_HISTORICAL_ACTUAL_MONTHS: 'Pre-2014 actual-service months must be a whole number from 0 to 900.',
       HISTORICAL_ACTUAL_EXCEEDS_TOTAL: 'Pre-2014 actual-service months cannot exceed total actual-service months.'
     },

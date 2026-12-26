@@ -42,9 +42,19 @@ export function AuthenticationGate({ children }: AuthenticationGateProps) {
   useEffect(() => {
     let active = true;
     let unsubscribe: (() => void) | undefined;
+    // Never keep the public site behind the auth bootstrap screen indefinitely.
+    // If Supabase is slow, allow public browsing and resolve auth when it responds.
+    const readinessFallback = window.setTimeout(() => {
+      if (active) setReady(true);
+    }, 8000);
+
     initializeSupabase().then(async (client) => {
       if (!active) return;
-      if (!client) { setReady(true); return; }
+      if (!client) {
+        window.clearTimeout(readinessFallback);
+        setReady(true);
+        return;
+      }
       const { data: listener } = client.auth.onAuthStateChange((_event, nextSession) => {
         if (!active) return;
         setSession(nextSession);
@@ -58,9 +68,19 @@ export function AuthenticationGate({ children }: AuthenticationGateProps) {
       const { data, error } = await client.auth.getSession();
       if (!active) return;
       if (!error) setSession(data.session);
+      window.clearTimeout(readinessFallback);
+      setReady(true);
+    }).catch(() => {
+      if (!active) return;
+      window.clearTimeout(readinessFallback);
       setReady(true);
     });
-    return () => { active = false; unsubscribe?.(); };
+
+    return () => {
+      active = false;
+      window.clearTimeout(readinessFallback);
+      unsubscribe?.();
+    };
   }, []);
 
   useEffect(() => {
@@ -113,10 +133,6 @@ export function AuthenticationGate({ children }: AuthenticationGateProps) {
   const contextValue = useMemo(() => ({
     session, ready, authDialogOpen, requestAuthentication, closeAuthentication,
   }), [session, ready, authDialogOpen, requestAuthentication, closeAuthentication]);
-
-  if (!ready) {
-    return <main className="flex min-h-screen items-center justify-center bg-[#F4F7FA] px-4"><p className="text-sm font-medium text-[#496477]">{isAr ? 'جارٍ تجهيز SOCIVA...' : 'Preparing SOCIVA...'}</p></main>;
-  }
 
   return (
     <AuthenticationGateContext.Provider value={contextValue}>

@@ -38,6 +38,9 @@ interface SavedContributionCalculation {
   fullBranchEmployerMonthlyJOD?: number;
   fullBranchTotalMonthlyJOD?: number;
   fullBranchTotalAnnualJOD?: number;
+  insuredWageJOD?: number;
+  wageCeilingApplied?: boolean;
+  wageCeilingTreatment?: 'standard' | 'verified_historical_exception';
   savedAt: string;
 }
 
@@ -129,9 +132,12 @@ export function CalculatorPage({
       return;
     }
     const saved: SavedContributionCalculation = {
-      id: `${Date.now()}-${calculationResult.membershipType}-${calculationResult.monthlyInsuredWageJOD}`,
+      id: `${Date.now()}-${calculationResult.membershipType}-${calculationResult.enteredMonthlyWageJOD}`,
       membershipType: calculationResult.membershipType,
-      wageJOD: calculationResult.monthlyInsuredWageJOD,
+      wageJOD: calculationResult.enteredMonthlyWageJOD,
+      insuredWageJOD: calculationResult.monthlyInsuredWageJOD,
+      wageCeilingApplied: calculationResult.wageCeilingApplied,
+      wageCeilingTreatment: calculationResult.wageCeilingTreatment,
       monthlyEmployeeJOD: calculationResult.monthlyEmployeeContributionJOD,
       monthlyEmployerJOD: calculationResult.monthlyEmployerContributionJOD,
       monthlyTotalJOD: calculationResult.monthlyTotalContributionJOD,
@@ -353,7 +359,7 @@ export function CalculatorPage({
                   <button
                     key={type}
                     type="button"
-                    onClick={() => setMembershipType(type)}
+                    onClick={() => { setMembershipType(type); setUseVerifiedHistoricalException(false); }}
                     aria-pressed={isSelected}
                     className={`min-h-[44px] w-full min-w-0 cursor-pointer rounded-md border p-4 text-start transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${
                       isSelected

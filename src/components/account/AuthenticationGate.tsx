@@ -45,8 +45,12 @@ export function AuthenticationGate({ children }: AuthenticationGateProps) {
     initializeSupabase().then(async (client) => {
       if (!active) return;
       if (!client) { setReady(true); return; }
+      // The OAuth callback may emit SIGNED_IN while getSession() is resolving.
+      // Never let an older session snapshot overwrite a newer auth event.
+      let authEventVersion = 0;
       const { data: listener } = client.auth.onAuthStateChange((_event, nextSession) => {
         if (!active) return;
+        authEventVersion += 1;
         setSession(nextSession);
         if (nextSession) setAuthDialogOpen(false);
         setMfaRequired(false);
@@ -55,10 +59,15 @@ export function AuthenticationGate({ children }: AuthenticationGateProps) {
         setReady(true);
       });
       unsubscribe = () => listener.subscription.unsubscribe();
-      const { data, error } = await client.auth.getSession();
-      if (!active) return;
-      if (!error) setSession(data.session);
-      setReady(true);
+      try {
+        const { data, error } = await client.auth.getSession();
+        if (!active) return;
+        if (!error && authEventVersion === 0) setSession(data.session);
+      } finally {
+        if (active) setReady(true);
+      }
+    }).catch(() => {
+      if (active) setReady(true);
     });
     return () => { active = false; unsubscribe?.(); };
   }, []);

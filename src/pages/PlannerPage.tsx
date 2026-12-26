@@ -17,7 +17,6 @@ import {
 } from '../engine/calculations';
 import {
   MembershipType,
-  WageCeilingTreatment,
   RetirementScenarioInput,
   ScenarioId,
   ScenarioValidationErrorCode,

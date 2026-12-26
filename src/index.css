@@ -307,3 +307,23 @@ html[data-theme="dark"] #root .sociva-account-heading h1 {
 html[data-theme="dark"] #root .sociva-account-heading p {
   color: #C8D7E2 !important;
 }
+
+
+/* Improve note/disclaimer contrast in the dark theme. */
+html[data-theme="dark"] #root main [role="note"] {
+  color: #F7EBD0 !important;
+  background-color: #4A402C !important;
+  border-color: #D6BD83 !important;
+}
+
+html[data-theme="dark"] #root main [role="note"] p,
+html[data-theme="dark"] #root main [role="note"] span {
+  color: #F3E7CE !important;
+  opacity: 1 !important;
+  font-weight: 500;
+}
+
+html[data-theme="dark"] #root main [role="note"] p:first-child {
+  color: #FFF4D6 !important;
+  font-weight: 700;
+}

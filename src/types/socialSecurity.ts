@@ -20,6 +20,8 @@ export enum MembershipType {
   VOLUNTARY_SUBSCRIBER = 'voluntary_subscriber',
 }
 
+export type WageCeilingTreatment = 'standard' | 'verified_historical_exception';
+
 export enum GenderOption {
   UNSPECIFIED = 'unspecified',
   MALE = 'male',
@@ -92,7 +94,10 @@ export interface WageValidationResult {
 
 export interface ContributionCalculationResult {
   membershipType: MembershipType;
+  enteredMonthlyWageJOD: number;
   monthlyInsuredWageJOD: number;
+  wageCeilingApplied: boolean;
+  wageCeilingTreatment: WageCeilingTreatment;
   employeeRate: number;
   employerRate: number;
   totalRate: number;
@@ -198,6 +203,7 @@ export interface RetirementScenarioInput {
   targetRetirementDate: string; // YYYY-MM
   assumedMonthlyWageInput: string;
   annualWageGrowthPercentInput: string;
+  wageCeilingTreatment?: WageCeilingTreatment;
 }
 
 export type ScenarioValidationErrorCode =

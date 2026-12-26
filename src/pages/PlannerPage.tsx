@@ -42,7 +42,8 @@ function isScenarioInput(value: unknown): value is RetirementScenarioInput {
     typeof item.currentSubscribedMonthsInput === 'string' &&
     typeof item.targetRetirementDate === 'string' &&
     typeof item.assumedMonthlyWageInput === 'string' &&
-    typeof item.annualWageGrowthPercentInput === 'string';
+    typeof item.annualWageGrowthPercentInput === 'string' &&
+    (item.wageCeilingTreatment === undefined || item.wageCeilingTreatment === 'standard' || item.wageCeilingTreatment === 'verified_historical_exception');
 }
 
 function isSavedPlannerComparison(value: unknown): value is SavedPlannerComparison {
@@ -318,10 +319,9 @@ export function PlannerPage() {
       errorCodes.includes('INVALID_WAGE') ||
       errorCodes.includes('ZERO_OR_NEGATIVE_WAGE');
     const hasGrowthErr = errorCodes.includes('INVALID_GROWTH_RATE');
-    const wageAdvisory = validateMonthlyWageInput(
-      scenario.assumedMonthlyWageInput,
-      ACTIVE_CONTRIBUTION_RULES
-    ).largeWageAdvisory;
+    const wageAdvisory = scenario.membershipType === MembershipType.MANDATORY_EMPLOYEE &&
+      scenario.wageCeilingTreatment !== 'verified_historical_exception' &&
+      validateMonthlyWageInput(scenario.assumedMonthlyWageInput, ACTIVE_CONTRIBUTION_RULES).largeWageAdvisory;
 
     return (
       <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 space-y-4">
@@ -469,11 +469,17 @@ export function PlannerPage() {
             <p className="text-[11px] leading-relaxed text-[#5A6F82]">
               {t.planner.fieldHelp.assumedWage}
             </p>
+            {scenario.membershipType === MembershipType.MANDATORY_EMPLOYEE && (
+              <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-[#E8D9B7] bg-[#FFFBF2] p-2 text-[11px] leading-relaxed text-[#6D5832]">
+                <input type="checkbox" checked={scenario.wageCeilingTreatment === 'verified_historical_exception'} onChange={(e) => onChange({ ...scenario, wageCeilingTreatment: e.target.checked ? 'verified_historical_exception' : 'standard' })} className="mt-0.5 h-4 w-4 shrink-0 accent-[#176B87]" />
+                <span>{language === 'ar' ? 'استثناء تاريخي موثّق: أدخلت الأجر الخاضع للاقتطاع المثبت في كشف الضمان.' : 'Documented historical exception: entered wage is the insurable wage shown on the SSC statement.'}</span>
+              </label>
+            )}
             {wageAdvisory && (
               <p className="rounded-lg border border-[#E8D9B7] bg-[#FFFBF2] p-2 text-[11px] leading-relaxed text-[#6D5832]">
                 {language === 'ar'
-                  ? 'تنبيه: الأجر المدخل يتجاوز السقف العام للأجر الخاضع للضمان لعام 2026 (3,733 د.أ). يعرض هذا السيناريو إسقاطاً على الأجر المدخل دون تطبيق السقف؛ وقد تنطبق استثناءات تاريخية أو فئوية. تحقّق من الأجر الخاضع للاقتطاع لدى المؤسسة.'
-                  : 'Notice: The entered wage exceeds the general 2026 SSC insurable-wage ceiling (JOD 3,733). This scenario projects using the entered wage without applying the ceiling; historical or category exceptions may apply. Verify the insurable wage with SSC.'}
+                  ? 'سيُحتسب الاشتراك على سقف 3,733 د.أ شهرياً لعام 2026، وليس على كامل الأجر المدخل. لا يُطبّق هذا السقف على الاشتراك الاختياري المعتاد، وتوجد استثناءات تاريخية تتطلب توثيق الأجر المعتمد لدى الضمان.'
+                  : 'Contributions will be calculated on the 2026 monthly ceiling of JOD 3,733, not the full entered wage. This ceiling is not applied to standard voluntary coverage; historical exceptions require verification of the insurable wage with SSC.'}
               </p>
             )}
           </div>

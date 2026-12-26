@@ -189,6 +189,21 @@ describe('calculateContributions', () => {
     assert.equal(result.ruleMetadata.minimumWageStatus, 'pending_legal_verification');
   });
 
+  it('applies the 2026 general ceiling to ordinary mandatory wages and allows a documented historical exception', () => {
+    const capped = calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 4500);
+    assert.equal(capped.enteredMonthlyWageJOD, 4500);
+    assert.equal(capped.monthlyInsuredWageJOD, 3733);
+    assert.equal(capped.wageCeilingApplied, true);
+    assert.equal(capped.monthlyEmployeeContributionJOD, roundToCurrency(3733 * 0.065));
+    assert.equal(capped.monthlyEmployerContributionJOD, roundToCurrency(3733 * 0.11));
+    const exception = calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 4500, ACTIVE_CONTRIBUTION_RULES, 'verified_historical_exception');
+    assert.equal(exception.monthlyInsuredWageJOD, 4500);
+    assert.equal(exception.wageCeilingApplied, false);
+    const voluntary = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 4500);
+    assert.equal(voluntary.monthlyInsuredWageJOD, 4500);
+    assert.equal(voluntary.wageCeilingApplied, false);
+  });
+
   it('computes Voluntary Subscriber (17.5% / 0%) monthly and annual amounts', () => {
     const result = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 800);
     assert.equal(result.employeeRate, 0.175);
@@ -350,15 +365,21 @@ describe('calculateContributions', () => {
     );
   });
 
-  it('flags wages above 3,733 JOD with largeWageAdvisory without capping calculation', () => {
-    const atThreshold = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 3733);
+  it('caps ordinary mandatory wages above the 2026 ceiling while leaving standard voluntary coverage uncapped by this rule', () => {
+    const atThreshold = calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 3733);
     assert.equal(atThreshold.largeWageAdvisory, false);
-    assert.equal(atThreshold.monthlyTotalContributionJOD, 653.275);
+    assert.equal(atThreshold.monthlyInsuredWageJOD, 3733);
 
-    const aboveThreshold = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 4000);
+    const aboveThreshold = calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 4000);
     assert.equal(aboveThreshold.largeWageAdvisory, true);
-    assert.equal(aboveThreshold.monthlyTotalContributionJOD, 700);
-    assert.equal(aboveThreshold.annualTotalContributionJOD, 8400);
+    assert.equal(aboveThreshold.enteredMonthlyWageJOD, 4000);
+    assert.equal(aboveThreshold.monthlyInsuredWageJOD, 3733);
+
+    const voluntary = calculateContributions(MembershipType.VOLUNTARY_SUBSCRIBER, 4000);
+    assert.equal(voluntary.largeWageAdvisory, false);
+    assert.equal(voluntary.monthlyInsuredWageJOD, 4000);
+    assert.equal(voluntary.monthlyTotalContributionJOD, 700);
+    assert.equal(voluntary.annualTotalContributionJOD, 8400);
   });
 });
 
@@ -1106,6 +1127,19 @@ describe('projectRetirementScenario & compareRetirementScenarios', () => {
     assert.equal(immediateProj.additionalMonthsUntilRetirement, 0);
     assert.equal(immediateProj.totalProjectedMonths, 240);
     assert.equal(immediateProj.cumulativeTotalBranchContributionJOD, 0);
+  });
+
+  it('applies the general ceiling month by month in mandatory retirement projections, unless a documented exception is selected', () => {
+    const standard = projectRetirementScenario({ id: 'A', name: 'Capped', membershipType: MembershipType.MANDATORY_EMPLOYEE, currentSubscribedMonthsInput: '120', targetRetirementDate: '2028-11', assumedMonthlyWageInput: '4500', annualWageGrowthPercentInput: '0' }, ACTIVE_CONTRIBUTION_RULES, refDate);
+    assert.equal(standard.initialMonthlyWageJOD, 3733);
+    assert.equal(standard.projectedFinalMonthlyWageJOD, 3733);
+    assert.equal(standard.cumulativeEmployeeOrVoluntaryJOD, roundToCurrency(24 * roundToCurrency(3733 * 0.065)));
+    assert.equal(standard.cumulativeEmployerJOD, roundToCurrency(24 * roundToCurrency(3733 * 0.11)));
+
+    const exception = projectRetirementScenario({ id: 'B', name: 'Verified exception', membershipType: MembershipType.MANDATORY_EMPLOYEE, currentSubscribedMonthsInput: '120', targetRetirementDate: '2028-11', assumedMonthlyWageInput: '4500', annualWageGrowthPercentInput: '0', wageCeilingTreatment: 'verified_historical_exception' }, ACTIVE_CONTRIBUTION_RULES, refDate);
+    assert.equal(exception.initialMonthlyWageJOD, 4500);
+    assert.equal(exception.projectedFinalMonthlyWageJOD, 4500);
+    assert.equal(exception.cumulativeEmployeeOrVoluntaryJOD, roundToCurrency(24 * roundToCurrency(4500 * 0.065)));
   });
 
   it('rounds projected monthly wages and contribution shares to fils before accumulating', () => {

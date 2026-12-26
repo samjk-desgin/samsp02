@@ -255,6 +255,7 @@ export function CalculatorPage({
         `${isArabic ? 'إجمالي حصة الموظف لجميع الفروع شهرياً' : 'All-branch employee monthly share'}: ${formatAmount(fullEmployeeMonthly)} ${t.meta.currencyCode} (${formatBranchPercent(fullEmployeeRate)})`,
         `${isArabic ? 'إجمالي حصة صاحب العمل لجميع الفروع شهرياً' : 'All-branch employer monthly share'}: ${formatAmount(fullEmployerMonthly)} ${t.meta.currencyCode} (${formatBranchPercent(fullEmployerRate)})`,
         `${isArabic ? 'إجمالي الاشتراك لجميع الفروع شهرياً' : 'All-branch monthly contribution total'}: ${formatAmount(fullTotalMonthly)} ${t.meta.currencyCode} (${formatBranchPercent(fullEmployeeRate + fullEmployerRate)})`,
+        `${isArabic ? 'إجمالي الاشتراك لجميع الفروع سنوياً (12 شهراً)' : 'All-branch annual contribution total (12 months)'}: ${formatAmount(roundToCurrency(fullTotalMonthly * 12))} ${t.meta.currencyCode}`,
         isArabic ? 'تنبيه: إجمالي الفروع تقدير اعتيادي للقطاع الخاص ولا يطبق الاستثناءات القانونية، ومنها تخفيض حصة المنشأة من فرع الشيخوخة لبعض الأردنيين دون 30 عاماً ممن لم يسبق شمولهم؛ وتختلف النسب أيضاً بحسب الفئة ودرجة مخاطر المنشأة.' : 'Notice: This is the standard private-sector branch total; category and establishment-risk exceptions apply.',
       ] : [
         isArabic ? 'تنبيه: هذه نتيجة للاشتراك الاختياري المعتاد الكامل في فرع الشيخوخة والعجز والوفاة بنسبة 17.5% فقط. لا تمثل شرائح نظام الشمول المعدّل رقم 90 لسنة 2026؛ فشرائح 10% و25% و50% و75% و100% تخص تأمين الشيخوخة وحده لفئات محددة من العاملين لحسابهم الخاص، مع اشتراكات منفصلة للعجز والوفاة وبقية التأمينات. كما لا تحتسب الحاسبة فروقات الأجر للمشترك اختيارياً الذي ينتقل إلى عمل إلزامي بأجر أقل.' : 'Notice: This result is for standard full voluntary OADD coverage at 17.5% only. It does not represent the tiers under amended Coverage Bylaw No. 90 of 2026: the 10%, 25%, 50%, 75% and 100% tiers apply to old-age insurance only for specified self-employed categories, with separate disability-and-death and other applicable contributions. The calculator also does not calculate wage-difference top-ups for voluntary subscribers moving to lower-paid mandatory employment.',
@@ -563,7 +564,11 @@ export function CalculatorPage({
                                   ? (language === 'ar' ? 'فرع الشيخوخة والعجز والوفاة فقط' : 'OADD branch only')
                                   : t.calculator.monthlySummaryTitle}
                               : <span className="font-numeric font-semibold">{formatAmount(item.fullBranchTotalMonthlyJOD ?? item.monthlyTotalJOD)}</span>
-                              {' · '}{t.calculator.annualSummaryTitle}: <span className="font-numeric font-semibold">{formatAmount(item.fullBranchTotalAnnualJOD ?? item.annualTotalJOD)}</span>
+                              {' · '}{item.membershipType === MembershipType.MANDATORY_EMPLOYEE && typeof item.fullBranchTotalAnnualJOD === 'number'
+                                ? (language === 'ar' ? 'الملخص السنوي لجميع الفروع' : 'All-branch annual total')
+                                : item.membershipType === MembershipType.MANDATORY_EMPLOYEE
+                                  ? t.calculator.annualSummaryTitle
+                                  : t.calculator.annualSummaryTitle}: <span className="font-numeric font-semibold">{formatAmount(item.fullBranchTotalAnnualJOD ?? item.annualTotalJOD)}</span>
                             </p>
                             <p className="mt-1 text-[10px] text-[#8493A2]">{new Date(item.savedAt).toLocaleString(language === 'ar' ? 'ar-JO' : 'en-US')}</p>
                           </div>
@@ -602,8 +607,9 @@ export function CalculatorPage({
 
                 <div className="rounded-2xl border border-[#BFD5E2] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5">
                   <p className="text-xs font-medium text-[#5A6F82]">
-                    {t.calculator.annualSummaryTitle}
-                    {isMandatory && (language === 'ar' ? ' — جميع الفروع' : ' — all branches')}
+                    {isMandatory
+                      ? (language === 'ar' ? 'الملخص السنوي (12 شهراً) — جميع الفروع' : 'Annual summary (12 months) — all branches')
+                      : t.calculator.annualSummaryTitle}
                   </p>
                   <p className="font-numeric mt-2 text-2xl font-bold text-[#20A58A]">
                     {formatAmount(isMandatory ? roundToCurrency(fullTotalMonthly * 12) : calculationResult.annualTotalContributionJOD)}

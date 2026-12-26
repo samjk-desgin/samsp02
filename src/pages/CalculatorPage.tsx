@@ -220,6 +220,8 @@ export function CalculatorPage({
 
   const formatAmount = (value: number) =>
     formatJodAmount(value, language, displayDecimals);
+  const formatBranchPercent = (rate: number) =>
+    `${(rate * 100).toFixed(2).replace(/\.?0+$/, '')}%`;
 
   const annualInsuredWageJOD = calculationResult
     ? roundToCurrency(calculationResult.monthlyInsuredWageJOD * 12)
@@ -247,12 +249,12 @@ export function CalculatorPage({
       `${isArabic ? 'نسبة حصة المشترك' : 'Insured person rate'}: ${formatPercent(calculationResult.employeeRate)}`,
       `${isArabic ? 'قيمة حصة المشترك شهرياً' : 'Insured person monthly share'}: ${formatAmount(calculationResult.monthlyEmployeeContributionJOD)} ${t.meta.currencyCode}`,
       `${isArabic ? 'حصة صاحب العمل شهرياً' : 'Employer monthly share'}: ${formatAmount(calculationResult.monthlyEmployerContributionJOD)} ${t.meta.currencyCode}`,
-      `${isArabic ? 'الإجمالي الشهري' : 'Monthly total'}: ${formatAmount(calculationResult.monthlyTotalContributionJOD)} ${t.meta.currencyCode}`,
+      `${isArabic ? 'إجمالي فرع الشيخوخة والعجز والوفاة شهرياً' : 'Monthly OADD branch total'}: ${formatAmount(calculationResult.monthlyTotalContributionJOD)} ${t.meta.currencyCode}`,
       `${isArabic ? 'إجمالي فرع الشيخوخة والعجز والوفاة سنوياً' : 'Annual OADD branch total'}: ${formatAmount(calculationResult.annualTotalContributionJOD)} ${t.meta.currencyCode}`,
       ...(isMandatory ? [
-        `${isArabic ? 'إجمالي حصة الموظف لجميع الفروع شهرياً' : 'All-branch employee monthly share'}: ${formatAmount(fullEmployeeMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployeeRate)})`,
-        `${isArabic ? 'إجمالي حصة صاحب العمل لجميع الفروع شهرياً' : 'All-branch employer monthly share'}: ${formatAmount(fullEmployerMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployerRate)})`,
-        `${isArabic ? 'إجمالي الاشتراك لجميع الفروع شهرياً' : 'All-branch monthly contribution total'}: ${formatAmount(fullTotalMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployeeRate + fullEmployerRate)})`,
+        `${isArabic ? 'إجمالي حصة الموظف لجميع الفروع شهرياً' : 'All-branch employee monthly share'}: ${formatAmount(fullEmployeeMonthly)} ${t.meta.currencyCode} (${formatBranchPercent(fullEmployeeRate)})`,
+        `${isArabic ? 'إجمالي حصة صاحب العمل لجميع الفروع شهرياً' : 'All-branch employer monthly share'}: ${formatAmount(fullEmployerMonthly)} ${t.meta.currencyCode} (${formatBranchPercent(fullEmployerRate)})`,
+        `${isArabic ? 'إجمالي الاشتراك لجميع الفروع شهرياً' : 'All-branch monthly contribution total'}: ${formatAmount(fullTotalMonthly)} ${t.meta.currencyCode} (${formatBranchPercent(fullEmployeeRate + fullEmployerRate)})`,
         isArabic ? 'تنبيه: إجمالي الفروع تقدير اعتيادي للقطاع الخاص ولا يطبق الاستثناءات القانونية، ومنها تخفيض حصة المنشأة من فرع الشيخوخة لبعض الأردنيين دون 30 عاماً ممن لم يسبق شمولهم؛ وتختلف النسب أيضاً بحسب الفئة ودرجة مخاطر المنشأة.' : 'Notice: This is the standard private-sector branch total; category and establishment-risk exceptions apply.',
       ] : [
         isArabic ? 'تنبيه: هذه نتيجة للاشتراك الاختياري المعتاد الكامل في فرع الشيخوخة والعجز والوفاة بنسبة 17.5% فقط. لا تمثل شرائح نظام الشمول المعدّل رقم 90 لسنة 2026؛ فشرائح 10% و25% و50% و75% و100% تخص تأمين الشيخوخة وحده لفئات محددة من العاملين لحسابهم الخاص، مع اشتراكات منفصلة للعجز والوفاة وبقية التأمينات. كما لا تحتسب الحاسبة فروقات الأجر للمشترك اختيارياً الذي ينتقل إلى عمل إلزامي بأجر أقل.' : 'Notice: This result is for standard full voluntary OADD coverage at 17.5% only. It does not represent the tiers under amended Coverage Bylaw No. 90 of 2026: the 10%, 25%, 50%, 75% and 100% tiers apply to old-age insurance only for specified self-employed categories, with separate disability-and-death and other applicable contributions. The calculator also does not calculate wage-difference top-ups for voluntary subscribers moving to lower-paid mandatory employment.',
@@ -313,12 +315,14 @@ export function CalculatorPage({
         </p>
       </div>
 
-      {/* Pre-Calculation Legal Scope Warning */}
-      <DisclaimerBanner
-        title={t.calculator.isolatedScopeWarningTitle}
-        body={t.calculator.isolatedScopeWarningBody}
-        tone="warning"
-      />
+      {/* The isolated-branch notice is relevant to voluntary coverage only. */}
+      {membershipType === MembershipType.VOLUNTARY_SUBSCRIBER && (
+        <DisclaimerBanner
+          title={t.calculator.isolatedScopeWarningTitle}
+          body={t.calculator.isolatedScopeWarningBody}
+          tone="warning"
+        />
+      )}
 
       {/* Main Two-Column Calculator Workspace */}
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
@@ -507,24 +511,15 @@ export function CalculatorPage({
 
           {calculationResult ? (
             <>
-              {/* Beside-Result Isolated Scope Warning */}
-              <div
-                role="note"
-                className="flex items-start gap-3 rounded-md border border-[#D8E5EE] bg-[#F2F7FA] p-4"
-              >
-                <Info
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#176B87]"
-                  aria-hidden="true"
-                />
-                <div className="space-y-1 text-xs leading-relaxed">
-                  <p className="font-bold text-[#10243A]">
-                    {t.calculator.resultScopeNoticeTitle}
-                  </p>
-                  <p className="text-[#4B6073]">
-                    {t.calculator.resultScopeNoticeBody}
-                  </p>
+              {calculationResult.membershipType === MembershipType.VOLUNTARY_SUBSCRIBER && (
+                <div role="note" className="flex items-start gap-3 rounded-md border border-[#D8E5EE] bg-[#F2F7FA] p-4">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#176B87]" aria-hidden="true" />
+                  <div className="space-y-1 text-xs leading-relaxed">
+                    <p className="font-bold text-[#10243A]">{t.calculator.resultScopeNoticeTitle}</p>
+                    <p className="text-[#4B6073]">{t.calculator.resultScopeNoticeBody}</p>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {calculationResult.largeWageAdvisory && (
                 <DisclaimerBanner
@@ -561,7 +556,15 @@ export function CalculatorPage({
                         <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F6F9FB] px-3 py-2.5">
                           <div className="min-w-0">
                             <p className="text-xs font-bold text-[#10243A]">{savedMembershipLabel} · {formatAmount(item.wageJOD)}</p>
-                            <p className="mt-1 text-[11px] text-[#607286]">{t.calculator.monthlySummaryTitle}: <span className="font-numeric font-semibold">{formatAmount(item.monthlyTotalJOD)}</span> · {t.calculator.annualSummaryTitle}: <span className="font-numeric font-semibold">{formatAmount(item.annualTotalJOD)}</span></p>
+                            <p className="mt-1 text-[11px] text-[#607286]">
+                              {item.membershipType === MembershipType.MANDATORY_EMPLOYEE && typeof item.fullBranchTotalMonthlyJOD === 'number'
+                                ? (language === 'ar' ? 'الإجمالي الشهري لجميع الفروع' : 'All-branch monthly total')
+                                : item.membershipType === MembershipType.MANDATORY_EMPLOYEE
+                                  ? (language === 'ar' ? 'فرع الشيخوخة والعجز والوفاة فقط' : 'OADD branch only')
+                                  : t.calculator.monthlySummaryTitle}
+                              : <span className="font-numeric font-semibold">{formatAmount(item.fullBranchTotalMonthlyJOD ?? item.monthlyTotalJOD)}</span>
+                              {' · '}{t.calculator.annualSummaryTitle}: <span className="font-numeric font-semibold">{formatAmount(item.fullBranchTotalAnnualJOD ?? item.annualTotalJOD)}</span>
+                            </p>
                             <p className="mt-1 text-[10px] text-[#8493A2]">{new Date(item.savedAt).toLocaleString(language === 'ar' ? 'ar-JO' : 'en-US')}</p>
                           </div>
                           <div className="flex shrink-0 items-center gap-1">
@@ -575,34 +578,40 @@ export function CalculatorPage({
                 )}
               </div>
 
-              {/* Monthly & Annual Highlight Strip */}
+              {/* Primary contribution totals: all standard branches for mandatory employees. */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5">
+                <div className="rounded-2xl border border-[#BFD5E2] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5">
                   <p className="text-xs font-medium text-[#5A6F82]">
-                    {t.calculator.monthlySummaryTitle}
+                    {isMandatory
+                      ? (language === 'ar' ? 'إجمالي الاشتراك الشهري — جميع الفروع' : 'Total monthly contribution — all branches')
+                      : t.calculator.monthlySummaryTitle}
                   </p>
                   <p className="font-numeric mt-2 text-2xl font-bold text-[#10243A]">
-                    {formatAmount(calculationResult.monthlyTotalContributionJOD)}
+                    {formatAmount(isMandatory ? fullTotalMonthly : calculationResult.monthlyTotalContributionJOD)}
                   </p>
                   <p className="mt-1 text-xs text-[#176B87]">
-                    {t.common.illustrativeScopeLabel} ·{' '}
+                    {isMandatory
+                      ? (language === 'ar' ? 'الموظف وصاحب العمل معاً' : 'Employee and employer combined')
+                      : t.common.illustrativeScopeLabel}
+                    {' · '}
                     <span className="font-numeric">
-                      {formatPercent(calculationResult.totalRate)}
+                      {isMandatory ? formatBranchPercent(fullEmployeeRate + fullEmployerRate) : formatPercent(calculationResult.totalRate)}
                     </span>
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5">
+                <div className="rounded-2xl border border-[#BFD5E2] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5">
                   <p className="text-xs font-medium text-[#5A6F82]">
                     {t.calculator.annualSummaryTitle}
+                    {isMandatory && (language === 'ar' ? ' — جميع الفروع' : ' — all branches')}
                   </p>
                   <p className="font-numeric mt-2 text-2xl font-bold text-[#20A58A]">
-                    {formatAmount(calculationResult.annualTotalContributionJOD)}
+                    {formatAmount(isMandatory ? roundToCurrency(fullTotalMonthly * 12) : calculationResult.annualTotalContributionJOD)}
                   </p>
                   <p className="mt-1 text-xs text-[#4B6073]">
                     {t.common.perYear} (12 ×{' '}
                     <span className="font-numeric">
-                      {formatAmount(calculationResult.monthlyTotalContributionJOD)}
+                      {formatAmount(isMandatory ? fullTotalMonthly : calculationResult.monthlyTotalContributionJOD)}
                     </span>
                     )
                   </p>
@@ -627,22 +636,18 @@ export function CalculatorPage({
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-medium text-[#5A6F82]">
                       {isMandatory
-                        ? t.calculator.employeeShareCardTitle
+                        ? (language === 'ar' ? 'حصة الموظف — جميع الفروع' : 'Employee share — all branches')
                         : t.calculator.voluntaryShareCardTitle}
                     </p>
                     <span className="font-numeric text-xs font-bold tracking-[0.08em] text-[#176B87]">
-                      {formatPercent(calculationResult.employeeRate)}
+                      {isMandatory ? formatBranchPercent(fullEmployeeRate) : formatPercent(calculationResult.employeeRate)}
                     </span>
                   </div>
                   <p className="font-numeric mt-1.5 text-lg font-bold text-[#10243A]">
-                    {formatAmount(
-                      calculationResult.monthlyEmployeeContributionJOD
-                    )}
+                    {formatAmount(isMandatory ? fullEmployeeMonthly : calculationResult.monthlyEmployeeContributionJOD)}
                   </p>
                   <p className="font-numeric mt-1 text-xs text-[#5A6F82]">
-                    {formatAmount(
-                      calculationResult.annualEmployeeContributionJOD
-                    )}{' '}
+                    {formatAmount(isMandatory ? roundToCurrency(fullEmployeeMonthly * 12) : calculationResult.annualEmployeeContributionJOD)}{' '}
                     · {t.common.perYear}
                   </p>
                 </div>
@@ -650,23 +655,19 @@ export function CalculatorPage({
                 <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-4">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-medium text-[#5A6F82]">
-                      {t.calculator.employerShareCardTitle}
+                      {isMandatory ? (language === 'ar' ? 'حصة صاحب العمل — جميع الفروع' : 'Employer share — all branches') : t.calculator.employerShareCardTitle}
                     </p>
                     <span className="font-numeric text-xs font-bold tracking-[0.08em] text-[#176B87]">
-                      {formatPercent(calculationResult.employerRate)}
+                      {isMandatory ? formatBranchPercent(fullEmployerRate) : formatPercent(calculationResult.employerRate)}
                     </span>
                   </div>
                   <p className="font-numeric mt-1.5 text-lg font-bold text-[#10243A]">
-                    {formatAmount(
-                      calculationResult.monthlyEmployerContributionJOD
-                    )}
+                    {formatAmount(isMandatory ? fullEmployerMonthly : calculationResult.monthlyEmployerContributionJOD)}
                   </p>
                   <p className="mt-1 text-xs text-[#5A6F82]">
                     {isMandatory ? (
                       <span className="font-numeric">
-                        {formatAmount(
-                          calculationResult.annualEmployerContributionJOD
-                        )}{' '}
+                        {formatAmount(isMandatory ? roundToCurrency(fullEmployerMonthly * 12) : calculationResult.annualEmployerContributionJOD)}{' '}
                         · {t.common.perYear}
                       </span>
                     ) : (
@@ -680,7 +681,7 @@ export function CalculatorPage({
               <div className="overflow-hidden rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)]">
                 <div className="border-b border-[#DCE4EC] px-5 py-4 sm:px-6">
                   <h2 className="text-base font-bold text-[#10243A]">
-                    {t.calculator.resultsHeading}
+                    {isMandatory && language === 'ar' ? 'تفصيل فرع الشيخوخة والعجز والوفاة فقط' : t.calculator.resultsHeading}
                   </h2>
                 </div>
                 <div className="overflow-x-auto">
@@ -832,16 +833,16 @@ export function CalculatorPage({
                         {fullBranchBreakdown.map((branch) => (
                           <tr key={branch.key}>
                             <td className="px-3 py-3 font-medium text-[#172B3A]">{language === 'ar' ? branch.ar : branch.en}</td>
-                            <td className="font-numeric px-3 py-3 text-end">{formatPercent(branch.employeeRate)} · {formatAmount(branch.monthlyEmployee)}</td>
-                            <td className="font-numeric px-3 py-3 text-end">{formatPercent(branch.employerRate)} · {formatAmount(branch.monthlyEmployer)}</td>
+                            <td className="font-numeric px-3 py-3 text-end">{formatBranchPercent(branch.employeeRate)} · {formatAmount(branch.monthlyEmployee)}</td>
+                            <td className="font-numeric px-3 py-3 text-end">{formatBranchPercent(branch.employerRate)} · {formatAmount(branch.monthlyEmployer)}</td>
                             <td className="font-numeric px-3 py-3 text-end font-semibold">{formatAmount(roundToCurrency(branch.monthlyEmployee + branch.monthlyEmployer))}</td>
                           </tr>
                         ))}
                         <tr className="bg-[#F4F7FA] font-bold text-[#10243A]">
                           <td className="px-3 py-3">{language === 'ar' ? 'الإجمالي' : 'Total'}</td>
-                          <td className="font-numeric px-3 py-3 text-end">{formatPercent(fullEmployeeRate)} · {formatAmount(fullEmployeeMonthly)}</td>
-                          <td className="font-numeric px-3 py-3 text-end">{formatPercent(fullEmployerRate)} · {formatAmount(fullEmployerMonthly)}</td>
-                          <td className="font-numeric px-3 py-3 text-end">{formatPercent(fullEmployeeRate + fullEmployerRate)} · {formatAmount(fullTotalMonthly)}</td>
+                          <td className="font-numeric px-3 py-3 text-end">{formatBranchPercent(fullEmployeeRate)} · {formatAmount(fullEmployeeMonthly)}</td>
+                          <td className="font-numeric px-3 py-3 text-end">{formatBranchPercent(fullEmployerRate)} · {formatAmount(fullEmployerMonthly)}</td>
+                          <td className="font-numeric px-3 py-3 text-end">{formatBranchPercent(fullEmployeeRate + fullEmployerRate)} · {formatAmount(fullTotalMonthly)}</td>
                         </tr>
                       </tbody>
                     </table>

@@ -348,3 +348,23 @@ html[data-theme="dark"] #root main label:has(input[type="checkbox"]) input[type=
   border: 2px solid #D6BD83 !important;
   opacity: 1 !important;
 }
+
+
+/* Explicitly target the historical exception copy; force readable text in dark mode. */
+html[data-theme="dark"] #root main .historical-exception-option,
+html[data-theme="dark"] #root main .historical-exception-option__text,
+html[data-theme="dark"] #root main .historical-exception-option *:not(input) {
+  color: #FFF4D6 !important;
+  -webkit-text-fill-color: #FFF4D6 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+html[data-theme="dark"] #root main .historical-exception-option {
+  background-color: #4A402C !important;
+  border-color: #D6BD83 !important;
+  font-weight: 600 !important;
+}
+html[data-theme="dark"] #root main .historical-exception-option input[type="checkbox"] {
+  accent-color: #176B87 !important;
+  opacity: 1 !important;
+}

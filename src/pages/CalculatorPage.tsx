@@ -73,6 +73,7 @@ export function CalculatorPage({
     initialMembership
   );
   const [wageInput, setWageInput] = useState<string>(initialWage);
+  const [useVerifiedHistoricalException, setUseVerifiedHistoricalException] = useState(false);
   const [isDefaultWageUntouched, setIsDefaultWageUntouched] = useState<boolean>(
     () => initialWage === '1000'
   );
@@ -206,9 +207,10 @@ export function CalculatorPage({
     return calculateContributions(
       membershipType,
       validation.parsedWageJOD,
-      ACTIVE_CONTRIBUTION_RULES
+      ACTIVE_CONTRIBUTION_RULES,
+      membershipType === MembershipType.MANDATORY_EMPLOYEE && useVerifiedHistoricalException ? 'verified_historical_exception' : 'standard'
     );
-  }, [membershipType, validation]);
+  }, [membershipType, validation, useVerifiedHistoricalException]);
 
   const displayDecimals = useMemo<2 | 3>(
     () =>
@@ -234,6 +236,7 @@ export function CalculatorPage({
 
   const handleReset = () => {
     setMembershipType(MembershipType.MANDATORY_EMPLOYEE);
+    setUseVerifiedHistoricalException(false);
     setWageInput('1000');
     setIsDefaultWageUntouched(true);
   };
@@ -245,7 +248,9 @@ export function CalculatorPage({
     const summary = [
       `SOCIVA — ${isArabic ? 'ملخص احتساب توضيحي' : 'Illustrative calculation summary'}`,
       `${isArabic ? 'نوع الاشتراك' : 'Membership type'}: ${membershipLabel}`,
-      `${isArabic ? 'الأجر الشهري المدخل' : 'Entered monthly wage'}: ${formatAmount(calculationResult.monthlyInsuredWageJOD)} ${t.meta.currencyCode}`,
+      `${isArabic ? 'الأجر الشهري المدخل' : 'Entered monthly wage'}: ${formatAmount(calculationResult.enteredMonthlyWageJOD)} ${t.meta.currencyCode}`,
+      `${isArabic ? 'الأجر المعتمد للاقتطاع' : 'Insurable wage basis'}: ${formatAmount(calculationResult.monthlyInsuredWageJOD)} ${t.meta.currencyCode}`,
+      ...(calculationResult.wageCeilingApplied ? [isArabic ? 'تم تطبيق سقف الأجر العام لعام 2026 (3,733 د.أ).' : 'The 2026 general wage ceiling (JOD 3,733) was applied.'] : []),
       `${isArabic ? 'نسبة حصة المشترك' : 'Insured person rate'}: ${formatPercent(calculationResult.employeeRate)}`,
       `${isArabic ? 'قيمة حصة المشترك شهرياً' : 'Insured person monthly share'}: ${formatAmount(calculationResult.monthlyEmployeeContributionJOD)} ${t.meta.currencyCode}`,
       `${isArabic ? 'حصة صاحب العمل شهرياً' : 'Employer monthly share'}: ${formatAmount(calculationResult.monthlyEmployerContributionJOD)} ${t.meta.currencyCode}`,
@@ -428,6 +433,12 @@ export function CalculatorPage({
             >
               {t.calculator.wageInputHelp}
             </p>
+            {membershipType === MembershipType.MANDATORY_EMPLOYEE && (
+              <label className="flex cursor-pointer items-start gap-2 rounded-md border border-[#E8D9B7] bg-[#FFFBF2] p-3 text-xs leading-relaxed text-[#6D5832]">
+                <input type="checkbox" checked={useVerifiedHistoricalException} onChange={(event) => setUseVerifiedHistoricalException(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#176B87]" />
+                <span>{language === 'ar' ? 'لدي استثناء تاريخي موثّق من سقف الأجر العام، وأدخلت الأجر الخاضع للاقتطاع كما هو مثبت في كشف الضمان. لا تفعّلي هذا الخيار لمجرد أن الراتب الإجمالي أعلى من السقف.' : 'I have a documented historical exception to the general wage ceiling and entered the insurable wage exactly as shown on my SSC statement. Do not select this merely because gross salary exceeds the ceiling.'}</span>
+              </label>
+            )}
             <div
               role="note"
               className="rounded-md border border-[#D8E5EE] bg-[#F2F7FA] p-3 text-xs leading-relaxed text-[#40596D] dark:border-[#52748B] dark:bg-[#183247] dark:text-[#F1F6FA]"
@@ -631,8 +642,9 @@ export function CalculatorPage({
                     {t.calculator.enteredWageCardTitle}
                   </p>
                   <p className="font-numeric mt-1.5 text-lg font-bold text-[#10243A]">
-                    {formatAmount(calculationResult.monthlyInsuredWageJOD)}
+                    {formatAmount(calculationResult.enteredMonthlyWageJOD)}
                   </p>
+                  {calculationResult.wageCeilingApplied && <p className="mt-1 text-[11px] leading-relaxed text-[#9A6700]">{language === 'ar' ? `أساس الاقتطاع بعد تطبيق السقف: ${formatAmount(calculationResult.monthlyInsuredWageJOD)}` : `Insurable wage after ceiling: ${formatAmount(calculationResult.monthlyInsuredWageJOD)}`}</p>}
                   <p className="font-numeric mt-1 text-xs text-[#5A6F82]">
                     {formatAmount(annualInsuredWageJOD)} · {t.common.perYear}
                   </p>

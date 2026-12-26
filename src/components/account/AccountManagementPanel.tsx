@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { BadgeCheck, KeyRound, Mail, ShieldCheck, UserRound, Save, Camera, ShieldCheck as MfaIcon, LogOut } from 'lucide-react';
+import { BadgeCheck, KeyRound, Mail, ShieldCheck, UserRound, Save, Camera, ShieldCheck as MfaIcon, LogOut, Trash2 } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { initializeSupabase } from '../../lib/supabase';
 import { useLanguage } from '../../context/LanguageContext';
@@ -33,6 +33,7 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
   const [mfaFactorId, setMfaFactorId] = useState('');
   const [mfaCode, setMfaCode] = useState('');
   const [mfaBusy, setMfaBusy] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -220,6 +221,29 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
     } finally { setBusy(false); }
   };
 
+  const deleteAccount = async () => {
+    if (deleteConfirmation !== 'DELETE') return;
+    if (!window.confirm(isAr
+      ? 'هذا الإجراء نهائي وسيحذف حسابك وبيانات ملفك الشخصي ورسائل التواصل المرتبطة به. هل تريد المتابعة؟'
+      : 'This is permanent and will delete your account, profile data, and linked contact messages. Continue?')) return;
+    setBusy(true); setMessage(''); setError('');
+    try {
+      const client = await initializeSupabase();
+      if (!client) throw new Error(isAr ? 'تعذّر الاتصال بالحساب.' : 'Could not connect to your account.');
+      const { data, error: deleteError } = await client.functions.invoke('delete-account', {
+        body: { confirmation: 'DELETE' },
+      });
+      if (deleteError) throw deleteError;
+      if (!data?.success) throw new Error(data?.error || (isAr ? 'تعذّر حذف الحساب.' : 'Account deletion could not be completed.'));
+      await client.auth.signOut();
+      setUser(null);
+      setMessage(isAr ? 'تم حذف الحساب بنجاح.' : 'Your account has been deleted.');
+      onNavigate?.('home');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : (isAr ? 'تعذّر حذف الحساب. يرجى تسجيل الدخول مجدداً والمحاولة.' : 'Could not delete the account. Sign in again and retry.'));
+    } finally { setBusy(false); }
+  };
+
   const roleLabel = role === 'employee' ? (isAr ? 'موظف' : 'Employee')
     : role === 'retiree' ? (isAr ? 'متقاعد' : 'Retiree')
     : (isAr ? 'مشترك اختيارياً' : 'Voluntary subscriber');
@@ -303,6 +327,16 @@ export function AccountManagementPanel({ initialTab = 'profile', standalone = fa
               <h3 className="flex items-center gap-2 text-sm font-bold text-[#10243A]"><LogOut className="h-4 w-4 text-[#168BC5]" />{isAr ? 'الجلسات النشطة' : 'Active sessions'}</h3>
               <p className="mt-1 text-xs leading-5 text-[#718296]">{isAr ? 'يمكنك إنهاء جلسات SOCIVA على الأجهزة الأخرى مع إبقاء هذا الجهاز متصلاً.' : 'Sign out of SOCIVA on other devices while keeping this device signed in.'}</p>
               <button type="button" disabled={busy} onClick={() => void signOutOtherSessions()} className="mt-3 rounded-lg border border-[#C9DCE8] px-4 py-2.5 text-xs font-semibold text-[#176B87] disabled:opacity-50">{isAr ? 'تسجيل الخروج من الأجهزة الأخرى' : 'Sign out other devices'}</button>
+            </section>
+            <section className="rounded-xl border border-[#E8C9C5] bg-[#FFF9F8] p-4 lg:col-span-2">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-[#9B3F3F]"><Trash2 className="h-4 w-4" />{isAr ? 'حذف الحساب نهائياً' : 'Permanently delete account'}</h3>
+              <p className="mt-1 text-xs leading-6 text-[#7C5552]">{isAr ? 'سيؤدي هذا الإجراء إلى حذف حساب الدخول وبيانات الملف الشخصي والصورة ورسائل التواصل المرتبطة بالحساب. لا يمكن التراجع عنه. لأسباب أمنية، يجب أن يكون تسجيل دخولك حديثاً (خلال آخر 10 دقائق).' : 'This permanently deletes your sign-in account, profile data, profile photos, and contact messages linked to this account. This cannot be undone. For security, you must have signed in within the last 10 minutes.'}</p>
+              <label className="mt-3 block text-xs font-semibold text-[#7C5552]">{isAr ? 'اكتب DELETE باللغة الإنجليزية للتأكيد' : 'Type DELETE to confirm'}
+                <input className={fieldClass} value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} autoComplete="off" spellCheck={false} />
+              </label>
+              <button type="button" disabled={busy || deleteConfirmation !== 'DELETE'} onClick={() => void deleteAccount()} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#A04444] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#843535] disabled:cursor-not-allowed disabled:opacity-40">
+                <Trash2 className="h-4 w-4" />{isAr ? 'حذف حسابي نهائياً' : 'Delete my account permanently'}
+              </button>
             </section>
           </div>}
           {onNavigate && <section className="mx-5 mb-5 rounded-xl border border-[#DCE6EE] bg-[#F7FAFC] p-4 sm:mx-7">

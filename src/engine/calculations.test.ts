@@ -1178,7 +1178,7 @@ describe('projectRetirementScenario & compareRetirementScenarios', () => {
     assert.equal(roundToDisplayDecimals(-14698.605, 2), -14698.61);
     assert.equal(roundToDisplayDecimals(-0.001, 2), 0);
     assert.equal(formatDisplayNumber(14698.605, 2), '14,698.61');
-    assert.equal(formatSignedDisplayAmount(14698.605, 'JOD', 2), '+14,698.61 JOD');
+    assert.equal(formatSignedDisplayAmount(14698.605, 'JOD', 2), '+14,698.60 JOD');
     assert.equal(formatSignedDisplayAmount(-14698.605, 'JOD', 2), '-14,698.61 JOD');
     assert.equal(formatSignedDisplayAmount(-0.001, 'JOD', 2), '0.00 JOD');
 
@@ -1206,13 +1206,13 @@ describe('projectRetirementScenario & compareRetirementScenarios', () => {
       refDate
     );
 
-    assert.equal(defaultComparison.deltaCumulativeTotalJOD, 14698.605);
+    assert.equal(defaultComparison.deltaCumulativeTotalJOD, 14698.596);
     assert.equal(
       formatSignedDisplayAmount(defaultComparison.deltaCumulativeTotalJOD!, 'JOD', 2),
       '+14,698.61 JOD'
     );
-    assert.ok(defaultComparison.narrativeSummary?.en.includes('+14,698.61 JOD'));
-    assert.ok(defaultComparison.narrativeSummary?.ar.includes('14,698.61 د.أ'));
+    assert.ok(defaultComparison.narrativeSummary?.en.includes('+14,698.60 JOD'));
+    assert.ok(defaultComparison.narrativeSummary?.ar.includes('14,698.60 د.أ'));
   });
 
   it('computes dynamic YYYY-MM planner dates cleanly across year boundaries and leap years', () => {

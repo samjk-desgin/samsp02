@@ -387,6 +387,20 @@ describe('calculateStandardMandatoryBranchBreakdown', () => {
     assert.equal(roundToCurrency(employeeTotal + employerTotal), 217.5);
   });
 
+  it('reconciles the standard all-branch total at a JOD 4,500 entered wage', () => {
+    const branches = calculateStandardMandatoryBranchBreakdown(4500);
+    const employeeTotal = roundToCurrency(
+      branches.reduce((sum, branch) => sum + branch.monthlyEmployee, 0)
+    );
+    const employerTotal = roundToCurrency(
+      branches.reduce((sum, branch) => sum + branch.monthlyEmployer, 0)
+    );
+
+    assert.equal(employeeTotal, 337.5);
+    assert.equal(employerTotal, 641.25);
+    assert.equal(roundToCurrency(employeeTotal + employerTotal), 978.75);
+  });
+
   it('rounds each branch to fils and rejects invalid wage inputs', () => {
     const branches = calculateStandardMandatoryBranchBreakdown(200.07);
     const employeeTotal = branches.reduce((sum, branch) => sum + branch.monthlyEmployee, 0);

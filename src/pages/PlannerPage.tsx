@@ -13,6 +13,7 @@ import {
   compareRetirementScenarios,
   formatSignedDisplayAmount,
   projectRetirementScenario,
+  validateMonthlyWageInput,
 } from '../engine/calculations';
 import {
   MembershipType,
@@ -317,6 +318,10 @@ export function PlannerPage() {
       errorCodes.includes('INVALID_WAGE') ||
       errorCodes.includes('ZERO_OR_NEGATIVE_WAGE');
     const hasGrowthErr = errorCodes.includes('INVALID_GROWTH_RATE');
+    const wageAdvisory = validateMonthlyWageInput(
+      scenario.assumedMonthlyWageInput,
+      ACTIVE_CONTRIBUTION_RULES
+    ).largeWageAdvisory;
 
     return (
       <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 space-y-4">
@@ -464,6 +469,13 @@ export function PlannerPage() {
             <p className="text-[11px] leading-relaxed text-[#5A6F82]">
               {t.planner.fieldHelp.assumedWage}
             </p>
+            {wageAdvisory && (
+              <p className="rounded-lg border border-[#E8D9B7] bg-[#FFFBF2] p-2 text-[11px] leading-relaxed text-[#6D5832]">
+                {language === 'ar'
+                  ? 'تنبيه: الأجر المدخل يتجاوز السقف العام للأجر الخاضع للضمان لعام 2026 (3,733 د.أ). يعرض هذا السيناريو إسقاطاً على الأجر المدخل دون تطبيق السقف؛ وقد تنطبق استثناءات تاريخية أو فئوية. تحقّق من الأجر الخاضع للاقتطاع لدى المؤسسة.'
+                  : 'Notice: The entered wage exceeds the general 2026 SSC insurable-wage ceiling (JOD 3,733). This scenario projects using the entered wage without applying the ceiling; historical or category exceptions may apply. Verify the insurable wage with SSC.'}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">

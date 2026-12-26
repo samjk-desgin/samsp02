@@ -1,3 +1,6 @@
+// Exercise calendar calculations in Jordan's local timezone, including UTC date boundaries.
+process.env.TZ = 'Asia/Amman';
+
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
@@ -384,6 +387,20 @@ describe('calculateStandardMandatoryBranchBreakdown', () => {
     assert.equal(roundToCurrency(employeeTotal + employerTotal), 217.5);
   });
 
+  it('reconciles the standard all-branch total at a JOD 4,500 entered wage', () => {
+    const branches = calculateStandardMandatoryBranchBreakdown(4500);
+    const employeeTotal = roundToCurrency(
+      branches.reduce((sum, branch) => sum + branch.monthlyEmployee, 0)
+    );
+    const employerTotal = roundToCurrency(
+      branches.reduce((sum, branch) => sum + branch.monthlyEmployer, 0)
+    );
+
+    assert.equal(employeeTotal, 337.5);
+    assert.equal(employerTotal, 641.25);
+    assert.equal(roundToCurrency(employeeTotal + employerTotal), 978.75);
+  });
+
   it('rounds each branch to fils and rejects invalid wage inputs', () => {
     const branches = calculateStandardMandatoryBranchBreakdown(200.07);
     const employeeTotal = branches.reduce((sum, branch) => sum + branch.monthlyEmployee, 0);
@@ -414,6 +431,17 @@ describe('validateSubscribedMonthsInput', () => {
     assert.equal(validateSubscribedMonthsInput('1e2').errorCode, 'INVALID_MONTHS');
     assert.equal(validateSubscribedMonthsInput('-1').errorCode, 'NEGATIVE_MONTHS');
     assert.equal(validateSubscribedMonthsInput('901').errorCode, 'EXCESSIVE_MONTHS');
+  });
+});
+
+describe('local calendar boundaries', () => {
+  it('uses the Jordan local date for age and planner month calculations near UTC midnight', () => {
+    // 21:30 UTC on 31 Dec is 00:30 on 1 Jan in Jordan.
+    const justAfterJordanMidnight = new Date('2026-12-31T21:30:00.000Z');
+
+    assert.equal(computeAgeParts('2000-01-01', justAfterJordanMidnight)?.years, 27);
+    assert.equal(calculateMonthsBetweenYearMonth('2027-01', justAfterJordanMidnight), 0);
+    assert.equal(addMonthsToYearMonth(0, justAfterJordanMidnight), '2027-01');
   });
 });
 
@@ -1080,6 +1108,33 @@ describe('projectRetirementScenario & compareRetirementScenarios', () => {
     assert.equal(immediateProj.cumulativeTotalBranchContributionJOD, 0);
   });
 
+  it('rounds projected monthly wages and contribution shares to fils before accumulating', () => {
+    const projection = projectRetirementScenario(
+      {
+        id: 'A',
+        name: 'Fils rounding',
+        membershipType: MembershipType.VOLUNTARY_SUBSCRIBER,
+        currentSubscribedMonthsInput: '0',
+        targetRetirementDate: '2028-11',
+        assumedMonthlyWageInput: '200.07',
+        annualWageGrowthPercentInput: '1.25',
+      },
+      undefined,
+      refDate
+    );
+
+    const yearTwoWage = roundToCurrency(200.07 * 1.0125);
+    const firstYearMonthlyShare = roundToCurrency(200.07 * 0.175);
+    const secondYearMonthlyShare = roundToCurrency(yearTwoWage * 0.175);
+
+    assert.equal(projection.isValid, true);
+    assert.equal(projection.projectedFinalMonthlyWageJOD, yearTwoWage);
+    assert.equal(
+      projection.cumulativeTotalBranchContributionJOD,
+      roundToCurrency(12 * firstYearMonthlyShare + 12 * secondYearMonthlyShare)
+    );
+  });
+
   it('rejects invalid scenario inputs and suppresses comparison deltas when either scenario is invalid', () => {
     const invalidAll = projectRetirementScenario(
       {
@@ -1165,13 +1220,13 @@ describe('projectRetirementScenario & compareRetirementScenarios', () => {
       refDate
     );
 
-    assert.equal(defaultComparison.deltaCumulativeTotalJOD, 14698.605);
+    assert.equal(defaultComparison.deltaCumulativeTotalJOD, 14698.596);
     assert.equal(
       formatSignedDisplayAmount(defaultComparison.deltaCumulativeTotalJOD!, 'JOD', 2),
-      '+14,698.61 JOD'
+      '+14,698.60 JOD'
     );
-    assert.ok(defaultComparison.narrativeSummary?.en.includes('+14,698.61 JOD'));
-    assert.ok(defaultComparison.narrativeSummary?.ar.includes('14,698.61 د.أ'));
+    assert.ok(defaultComparison.narrativeSummary?.en.includes('+14,698.60 JOD'));
+    assert.ok(defaultComparison.narrativeSummary?.ar.includes('14,698.60 د.أ'));
   });
 
   it('computes dynamic YYYY-MM planner dates cleanly across year boundaries and leap years', () => {

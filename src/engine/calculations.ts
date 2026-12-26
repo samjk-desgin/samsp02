@@ -347,9 +347,10 @@ export function computeAgeParts(
     return null;
   }
 
-  const refYear = referenceDate.getUTCFullYear();
-  const refMonth = referenceDate.getUTCMonth() + 1;
-  const refDay = referenceDate.getUTCDate();
+  // Eligibility is evaluated against the user's local calendar date, not the UTC date.
+  const refYear = referenceDate.getFullYear();
+  const refMonth = referenceDate.getMonth() + 1;
+  const refDay = referenceDate.getDate();
 
   let totalMonths = (refYear - birthYear) * 12 + (refMonth - birthMonth);
   if (refDay < birthDay) {
@@ -1000,8 +1001,9 @@ export function calculateMonthsBetweenYearMonth(
     return null;
   }
 
-  const refYear = referenceDate.getUTCFullYear();
-  const refMonth = referenceDate.getUTCMonth() + 1;
+  // Planner dates follow the user's local calendar month.
+  const refYear = referenceDate.getFullYear();
+  const refMonth = referenceDate.getMonth() + 1;
 
   return (targetYear - refYear) * 12 + (targetMonth - refMonth);
 }
@@ -1010,8 +1012,9 @@ export function addMonthsToYearMonth(
   monthsToAdd: number,
   referenceDate: Date = new Date()
 ): string {
-  const refYear = referenceDate.getUTCFullYear();
-  const refMonthIndex = referenceDate.getUTCMonth(); // 0..11
+  // Keep month arithmetic aligned with the user's local calendar month.
+  const refYear = referenceDate.getFullYear();
+  const refMonthIndex = referenceDate.getMonth(); // 0..11
   const totalMonths = refYear * 12 + refMonthIndex + Math.trunc(monthsToAdd);
   const targetYear = Math.floor(totalMonths / 12);
   const targetMonth = (((totalMonths % 12) + 12) % 12) + 1;
@@ -1132,10 +1135,15 @@ export function projectRetirementScenario(
 
   for (let m = 0; m < additionalMonths; m++) {
     const yearIndex = Math.floor(m / 12);
-    const wageForMonth = initialWage * Math.pow(1 + annualGrowthPercent / 100, yearIndex);
+    // Project the wage to Jordanian fils before calculating that month's contributions.
+    const wageForMonth = roundToCurrency(
+      initialWage * Math.pow(1 + annualGrowthPercent / 100, yearIndex)
+    );
     finalWage = wageForMonth;
-    cumulativeEmp += wageForMonth * empRate;
-    cumulativeEr += wageForMonth * erRate;
+    // Match the calculator's monthly payroll convention: round each share to fils,
+    // then accumulate the rounded monthly amounts rather than rounding only the grand total.
+    cumulativeEmp += roundToCurrency(wageForMonth * empRate);
+    cumulativeEr += roundToCurrency(wageForMonth * erRate);
   }
 
   const totalProjectedMonths = currentMonths + additionalMonths;

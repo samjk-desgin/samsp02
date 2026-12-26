@@ -450,8 +450,8 @@ export function CalculatorPage({
               className="rounded-md border border-[#D8E5EE] bg-[#F2F7FA] p-3 text-xs leading-relaxed text-[#40596D] dark:border-[#52748B] dark:bg-[#183247] dark:text-[#F1F6FA]"
             >
               {language === 'ar'
-                ? 'أدخلي الأجر الشهري الخاضع للاقتطاع لدى الضمان، وليس بالضرورة كامل الراتب الإجمالي. السقف العام لعام 2026 هو 3,733 ديناراً؛ إذا كان شمولك عادياً ولم ينطبق عليك استثناء تاريخي، فلا تدخلي أجراً خاضعاً للاقتطاع أعلى من هذا السقف. لا تطبق الحاسبة السقف تلقائياً ولا تعدّل الأجر المدخل، لأن بعض السجلات السابقة لـ15/10/2009 قد تخضع لاستثناء مختلف. تحققي من الأجر المعتمد في كشف الضمان.'
-                : 'Enter the monthly wage subject to SSC deductions, which may differ from gross pay. The general 2026 ceiling is JOD 3,733; if your coverage is ordinary and no historical exception applies, do not enter an insurable wage above this ceiling. The calculator does not automatically cap or change your input because certain records covered before 15 October 2009 may have a different statutory ceiling. Confirm the insured wage shown in your SSC statement.'}
+                ? 'أدخلي الأجر الشهري الخاضع للاقتطاع لدى الضمان، وليس بالضرورة كامل الراتب الإجمالي. السقف العام لعام 2026 هو 3,733 ديناراً؛ إذا كان شمولك عادياً ولم ينطبق عليك استثناء تاريخي، فلا تدخلي أجراً خاضعاً للاقتطاع أعلى من هذا السقف. تطبق الحاسبة السقف العام تلقائياً على الاشتراك الإلزامي العادي، وتعرض الأجر المدخل منفصلاً عن الأجر المعتمد للاقتطاع. إذا كان لديك استثناء تاريخي موثّق، فعّلي خيار الاستثناء وأدخلي الأجر المعتمد كما يظهر في كشف الضمان.'
+                : 'Enter the monthly wage subject to SSC deductions, which may differ from gross pay. The general 2026 ceiling is JOD 3,733; if your coverage is ordinary and no historical exception applies, do not enter an insurable wage above this ceiling. The calculator automatically applies the general ceiling to ordinary mandatory coverage and displays the entered wage separately from the insurable wage. If you have a documented historical exception, select the exception option and enter the insurable wage exactly as shown on your SSC statement.'}
             </div>
 
             {!validation.isValid && validation.errorCode && (
@@ -652,7 +652,7 @@ export function CalculatorPage({
                   </p>
                   {calculationResult.wageCeilingApplied && <p className="mt-1 text-[11px] leading-relaxed text-[#9A6700]">{language === 'ar' ? `أساس الاقتطاع بعد تطبيق السقف: ${formatAmount(calculationResult.monthlyInsuredWageJOD)}` : `Insurable wage after ceiling: ${formatAmount(calculationResult.monthlyInsuredWageJOD)}`}</p>}
                   <p className="font-numeric mt-1 text-xs text-[#5A6F82]">
-                    {formatAmount(annualInsuredWageJOD)} · {t.common.perYear}
+                    {formatAmount(roundToCurrency(calculationResult.enteredMonthlyWageJOD * 12))} · {t.common.perYear}
                   </p>
                 </div>
 

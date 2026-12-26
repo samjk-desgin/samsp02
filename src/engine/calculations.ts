@@ -74,6 +74,7 @@ export function getContributionDisplayDecimals(
   result: ContributionCalculationResult
 ): 2 | 3 {
   const valuesToCheck = [
+    result.enteredMonthlyWageJOD,
     result.monthlyInsuredWageJOD,
     roundToCurrency(result.monthlyInsuredWageJOD * 12),
     result.monthlyEmployeeContributionJOD,

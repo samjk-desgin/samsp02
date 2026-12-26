@@ -449,9 +449,13 @@ export function CalculatorPage({
               role="note"
               className="rounded-md border border-[#D8E5EE] bg-[#F2F7FA] p-3 text-xs leading-relaxed text-[#40596D] dark:border-[#52748B] dark:bg-[#183247] dark:text-[#F1F6FA]"
             >
-              {language === 'ar'
-                ? 'أدخلي الأجر الشهري الخاضع للاقتطاع لدى الضمان، وليس بالضرورة كامل الراتب الإجمالي. السقف العام لعام 2026 هو 3,733 ديناراً؛ إذا كان شمولك عادياً ولم ينطبق عليك استثناء تاريخي، فلا تدخلي أجراً خاضعاً للاقتطاع أعلى من هذا السقف. تطبق الحاسبة السقف العام تلقائياً على الاشتراك الإلزامي العادي، وتعرض الأجر المدخل منفصلاً عن الأجر المعتمد للاقتطاع. إذا كان لديك استثناء تاريخي موثّق، فعّلي خيار الاستثناء وأدخلي الأجر المعتمد كما يظهر في كشف الضمان.'
-                : 'Enter the monthly wage subject to SSC deductions, which may differ from gross pay. The general 2026 ceiling is JOD 3,733; if your coverage is ordinary and no historical exception applies, do not enter an insurable wage above this ceiling. The calculator automatically applies the general ceiling to ordinary mandatory coverage and displays the entered wage separately from the insurable wage. If you have a documented historical exception, select the exception option and enter the insurable wage exactly as shown on your SSC statement.'}
+              {membershipType === MembershipType.MANDATORY_EMPLOYEE
+                ? (language === 'ar'
+                  ? 'أدخلي الأجر الخاضع للاقتطاع لدى الضمان، وليس بالضرورة كامل الراتب الإجمالي. تطبق الحاسبة سقف الأجر العام لعام 2026 (3,733 د.أ) تلقائياً على الاشتراك الإلزامي العادي. إذا كان لديك استثناء تاريخي موثّق، فعّلي الخيار أعلاه وأدخلي الأجر المعتمد كما يظهر في كشف الضمان.'
+                  : 'Enter the wage subject to SSC deductions, which may differ from gross pay. The calculator automatically applies the 2026 general ceiling (JOD 3,733) to ordinary mandatory coverage. If you have a documented historical exception, select the option above and enter the approved wage shown on your SSC statement.')
+                : (language === 'ar'
+                  ? 'في الاشتراك الاختياري، أدخلي الأجر الذي وافقت المؤسسة على اعتماده، وليس الراتب أو الدخل التقديري. الحد الأعلى للمنتسب لأول مرة يرتبط بعمره ومتوسط الأجر لدى المؤسسة، ولمن سبق شموله قواعد مختلفة مرتبطة بأجره السابق والزيادات المسموحة. لا تتحقق هذه الحاسبة من الحد الأعلى الفردي أو شرائح الشمول الجزئي للمهن الحرة.'
+                  : 'For voluntary coverage, enter the wage SSC has approved, not an estimated salary or income. The first-time applicant’s maximum depends on age and SSC average wage; previously covered applicants follow different rules tied to their prior insured wage and permitted increases. This calculator does not validate individual voluntary wage limits or partial-coverage tiers for self-employed professions.')}
             </div>
 
             {!validation.isValid && validation.errorCode && (

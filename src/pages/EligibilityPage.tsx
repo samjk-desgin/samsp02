@@ -469,7 +469,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
               htmlFor="eligibility-actual-months"
               className="block text-sm font-semibold text-[#10243A]"
             >
-              {dir === 'rtl' ? 'عدد أشهر الخدمة الفعلية' : 'Actual-Service Months'}
+              {dir === 'rtl' ? 'عدد أشهر الاشتراكات الفعلية' : 'Actual Contribution Months'}
             </label>
             <input
               id="eligibility-actual-months"
@@ -644,7 +644,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                   <p className="mt-1 text-sm font-semibold text-[#176B87]">{dir === 'rtl' ? 'بانتظار مدة الاشتراك' : 'Awaiting contribution months'}</p>
                 </div>
                 <div className="rounded-lg bg-[#F7FAFC] p-3">
-                  <p className="text-xs text-[#5A6F82]">{dir === 'rtl' ? 'أشهر الخدمة الفعلية' : 'Actual-service months'}</p>
+                  <p className="text-xs text-[#5A6F82]">{dir === 'rtl' ? 'أشهر الاشتراكات الفعلية' : 'Actual contribution months'}</p>
                   <p className="mt-1 text-sm font-semibold text-[#176B87]">{dir === 'rtl' ? 'بانتظار الإدخال' : 'Awaiting input'}</p>
                 </div>
               </div>

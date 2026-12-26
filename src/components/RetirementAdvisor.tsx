@@ -116,7 +116,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
             <input className={fieldClass} type="number" min="0" max="900" step="1" required inputMode="numeric" placeholder={ar ? 'مثال: 180' : 'e.g. 180'} value={input.subscribedMonthsInput} onChange={(e) => update('subscribedMonthsInput', e.target.value)} />
           </label>
           <label className={labelClass}>
-            {ar ? 'أشهر الخدمة الفعلية' : 'Actual service months'}
+            {ar ? 'أشهر الاشتراكات الفعلية' : 'Actual contribution months'}
             <input className={fieldClass} type="number" min="0" max="900" step="1" required inputMode="numeric" placeholder={ar ? 'مثال: 120' : 'e.g. 120'} value={input.actualServiceMonthsInput} onChange={(e) => update('actualServiceMonthsInput', e.target.value)} />
           </label>
           <label className={labelClass}>
@@ -154,7 +154,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div><p className="text-xs text-[#607286]">{ar ? 'العمر المحسوب' : 'Calculated age'}</p><p className="mt-1 font-numeric text-lg font-bold text-[#10243A]">{result.computedAgeYears === null ? '—' : `${result.computedAgeYears} ${ar ? 'سنة' : 'years'}`}</p></div>
                 <div><p className="text-xs text-[#607286]">{ar ? 'مدة الاشتراك' : 'Contribution period'}</p><p className="mt-1 font-numeric text-lg font-bold text-[#10243A]">{result.subscribedMonths === null ? '—' : `${result.subscribedMonths} ${ar ? 'شهر' : 'months'}`}</p></div>
-                <div><p className="text-xs text-[#607286]">{ar ? 'الخدمة الفعلية' : 'Actual service'}</p><p className="mt-1 font-numeric text-lg font-bold text-[#10243A]">{result.actualServiceMonths === null ? '—' : `${result.actualServiceMonths} ${ar ? 'شهر' : 'months'}`}</p></div>
+                <div><p className="text-xs text-[#607286]">{ar ? 'الاشتراكات الفعلية' : 'Actual contributions'}</p><p className="mt-1 font-numeric text-lg font-bold text-[#10243A]">{result.actualServiceMonths === null ? '—' : `${result.actualServiceMonths} ${ar ? 'شهر' : 'months'}`}</p></div>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-[#30485E]">{ar ? result.resultExplanation.ar : result.resultExplanation.en}</p>
             </div>

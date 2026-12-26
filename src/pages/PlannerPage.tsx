@@ -375,6 +375,7 @@ export function PlannerPage() {
                 onChange({
                   ...scenario,
                   membershipType: e.target.value as MembershipType,
+                  wageCeilingTreatment: 'standard',
                 })
               }
               className="w-full min-h-[40px] rounded-md border border-[#CBD6E2] bg-white px-3 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
@@ -469,6 +470,11 @@ export function PlannerPage() {
             <p className="text-[11px] leading-relaxed text-[#5A6F82]">
               {t.planner.fieldHelp.assumedWage}
             </p>
+            {scenario.membershipType === MembershipType.VOLUNTARY_SUBSCRIBER && (
+              <p className="rounded-lg border border-[#D8E5EE] bg-[#F2F7FA] p-2 text-[11px] leading-relaxed text-[#40596D]">
+                {language === 'ar' ? 'هذا السيناريو يفترض أن الأجر المدخل هو الأجر المعتمد من الضمان للاشتراك الاختياري. الحد الأعلى للمنتسب لأول مرة يرتبط بالعمر ومتوسط الأجر، وتختلف قواعد من سبق شموله؛ لا تتحقق الأداة من هذه الحدود الفردية.' : 'This scenario assumes the entered wage is the wage approved by SSC for voluntary coverage. First-time maximums depend on age and average wage, while previously covered subscribers follow different rules; this tool does not validate those individual limits.'}
+              </p>
+            )}
             {scenario.membershipType === MembershipType.MANDATORY_EMPLOYEE && (
               <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-[#E8D9B7] bg-[#FFFBF2] p-2 text-[11px] leading-relaxed text-[#6D5832]">
                 <input type="checkbox" checked={scenario.wageCeilingTreatment === 'verified_historical_exception'} onChange={(e) => onChange({ ...scenario, wageCeilingTreatment: e.target.checked ? 'verified_historical_exception' : 'standard' })} className="mt-0.5 h-4 w-4 shrink-0 accent-[#176B87]" />

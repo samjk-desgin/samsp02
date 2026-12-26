@@ -384,6 +384,17 @@ describe('calculateContributions', () => {
 });
 
 describe('calculateStandardMandatoryBranchBreakdown', () => {
+  it('reconciles full standard mandatory branch totals after applying the 2026 wage ceiling', () => {
+    const capped = calculateContributions(MembershipType.MANDATORY_EMPLOYEE, 4500);
+    const branches = calculateStandardMandatoryBranchBreakdown(capped.monthlyInsuredWageJOD);
+    const employee = roundToCurrency(branches.reduce((sum, item) => sum + item.monthlyEmployee, 0));
+    const employer = roundToCurrency(branches.reduce((sum, item) => sum + item.monthlyEmployer, 0));
+    assert.equal(capped.monthlyInsuredWageJOD, 3733);
+    assert.equal(employee, 279.975);
+    assert.equal(employer, 531.953);
+    assert.equal(roundToCurrency(employee + employer), 811.928);
+  });
+
   it('computes every standard private-sector branch and reconciles totals', () => {
     const branches = calculateStandardMandatoryBranchBreakdown(1000);
     assert.deepEqual(branches.map((branch) => branch.key), [

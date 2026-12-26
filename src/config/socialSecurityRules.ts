@@ -96,8 +96,8 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'General Minimum Wage & 2026 SSC Insurable Wage Ceiling',
     },
     articleOrSection: {
-      ar: 'الحد الأدنى العام للأجور 290 ديناراً من 1/1/2025 إلى 31/12/2027 للعاملين المشمولين بأحكام قانون العمل وفق قرار وزارة العمل. وسقف الأجر العام الذي تُحتسب على أساسه اشتراكات الضمان لعام 2026 هو 3,733 ديناراً وفق إعلان المؤسسة بتاريخ 14/5/2026، ويُعدّل سنوياً وفق التضخم. يستثني قانون الضمان من السقف العام فئات تاريخية محددة، ومنها من كان مشمولاً قبل نفاذ تعديل قانون 2009 بتاريخ 15/10/2009، ويجب التحقق من السقف الفعلي في السجل لدى المؤسسة. لا يفرض SOCIVA هذين الرقمين كحدين آليين على كل إدخال.',
-      en: 'General minimum wage: JOD 290 from 2025-01-01 through 2027-12-31 for workers covered by the Labour Law, under the Ministry of Labour decision. The general 2026 wage base used to calculate SSC contributions is capped at JOD 3,733 according to the Corporation announcement dated 2026-05-14 and is adjusted annually for inflation. The Social Security Law exempts certain historical coverage categories from the general ceiling, including insured persons covered before the 2009 amendment took effect on 2009-10-15; the actual applicable ceiling must be confirmed from the SSC record. SOCIVA does not automatically enforce either figure as an input cap.',
+      ar: 'الحد الأدنى العام للأجور 290 ديناراً من 1/1/2025 إلى 31/12/2027 للعاملين المشمولين بأحكام قانون العمل وفق قرار وزارة العمل. وسقف الأجر العام لعام 2026 هو 3,733 ديناراً وفق إعلان المؤسسة بتاريخ 14/5/2026، ويُعدّل سنوياً وفق التضخم. تطبق SOCIVA هذا السقف على الاشتراك الإلزامي العادي، مع خيار إدخال الأجر التاريخي المعتمد كما يظهر في كشف الضمان. أما الاشتراك الاختياري فيخضع لحدود مرتبطة بالعمر وسجل الشمول ومتوسط الأجر وفق المادة 33 من نظام الشمول، ولا تتحقق الحاسبة من هذه الحدود الفردية.',
+      en: 'General minimum wage: JOD 290 from 2025-01-01 through 2027-12-31 for workers covered by the Labour Law, under the Ministry of Labour decision. The general 2026 wage ceiling is JOD 3,733 according to the SSC announcement dated 2026-05-14 and is adjusted annually for inflation. SOCIVA applies it to ordinary mandatory coverage and allows a documented historical insured wage to be entered as shown in the SSC record. Voluntary coverage has age-, history- and average-wage-based limits under Article 33 of the Coverage Bylaw; the calculator does not validate those individual limits.',
     },
     effectiveDate: null,
     url: 'https://petra.gov.jo/index.php/ar/news/الضمان-3733-ديناراً-الحد-الأعلى-للأجر-المشمول-بأحكام-القانون',
@@ -109,8 +109,7 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
  * Centralized, configurable contribution rules module.
  * - Rates (6.5%, 11.0%, 17.5%) apply strictly to the isolated Old-Age, Disability & Death branch.
  * - They do NOT represent full multi-branch Social Security deductions.
- * - General wage figures are displayed for reference; applicability depends on insured category.
- * - The 3,733 JOD 2026 general ceiling is an advisory trigger, not an input cap.
+ * - The mandatory wage ceiling is applied to ordinary mandatory coverage; voluntary wages must be pre-approved by SSC because their maximum depends on age and coverage history.
  * - The consolidated official law PDF is amended through 16 April 2023. The Lower House passed the 2026 amendment bill on 23 December 2026, but it is not treated as enacted law until the constitutional process and Official Gazette publication are verified.
  */
 export const ACTIVE_CONTRIBUTION_RULES: ContributionRuleSet = {
@@ -127,7 +126,7 @@ export const ACTIVE_CONTRIBUTION_RULES: ContributionRuleSet = {
   voluntarySubscriberOldAgeDisabilityDeathRate: 0.175, // Standard full voluntary OADD rate only; self-employed partial tiers under the 2026 Coverage Bylaw are not modeled here.
   statutoryMinimumWageJOD: 290, // General Labor Law minimum wage through 2027-12-31; applicability depends on coverage category
   statutoryWageCeilingJOD: 3733, // Verified general 2026 SSC ceiling; category / historical exceptions may apply.
-  largeWageNoticeThresholdJOD: 3733, // Advisory notice only; not an input cap and category / historical exceptions may apply.
+  largeWageNoticeThresholdJOD: 3733, // Reference threshold for the general mandatory ceiling; validation alone does not determine category applicability.
   largeWageNoticeIsStatutoryLimit: false,
   otherBranchesIncluded: false,
   excludedBranchesNote: {

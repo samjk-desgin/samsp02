@@ -368,3 +368,35 @@ html[data-theme="dark"] #root main .historical-exception-option input[type="chec
   accent-color: #176B87 !important;
   opacity: 1 !important;
 }
+
+
+/* Social Security Guide: make the unsupported-coverage warning readable in dark mode. */
+html[data-theme="dark"] #root main [class*="bg-amber-50"],
+html[data-theme="dark"] #root main [class*="bg-[#FFFBF2]"],
+html[data-theme="dark"] #root main [class*="bg-[#FFFCF4]"],
+html[data-theme="dark"] #root main [class*="bg-[#FFF8E7]"],
+html[data-theme="dark"] #root main [class*="bg-[#FEF3C7]"] {
+  background-color: #4A402C !important;
+  border-color: #D6BD83 !important;
+  color: #FFF4D6 !important;
+}
+
+html[data-theme="dark"] #root main [class*="bg-amber-50"] *,
+html[data-theme="dark"] #root main [class*="bg-[#FFFBF2]"] *,
+html[data-theme="dark"] #root main [class*="bg-[#FFFCF4]"] *,
+html[data-theme="dark"] #root main [class*="bg-[#FFF8E7]"] *,
+html[data-theme="dark"] #root main [class*="bg-[#FEF3C7]"] * {
+  color: #FFF4D6 !important;
+  -webkit-text-fill-color: #FFF4D6 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] #root main [class*="bg-amber-50"] p,
+html[data-theme="dark"] #root main [class*="bg-[#FFFBF2]"] p,
+html[data-theme="dark"] #root main [class*="bg-[#FFFCF4]"] p,
+html[data-theme="dark"] #root main [class*="bg-[#FFF8E7]"] p,
+html[data-theme="dark"] #root main [class*="bg-[#FEF3C7]"] p {
+  font-size: 0.9375rem !important;
+  line-height: 1.8 !important;
+  font-weight: 600 !important;
+}

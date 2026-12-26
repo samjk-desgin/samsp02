@@ -327,3 +327,24 @@ html[data-theme="dark"] #root main [role="note"] p:first-child {
   color: #FFF4D6 !important;
   font-weight: 700;
 }
+
+
+/* Historical wage-exception checkbox: preserve readable text and control contrast in dark mode. */
+html[data-theme="dark"] #root main label:has(input[type="checkbox"]) {
+  color: #F3E7CE !important;
+  background-color: #4A402C !important;
+  border-color: #D6BD83 !important;
+  font-weight: 500;
+}
+
+html[data-theme="dark"] #root main label:has(input[type="checkbox"]) span {
+  color: #F3E7CE !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] #root main label:has(input[type="checkbox"]) input[type="checkbox"] {
+  accent-color: #8BD5F2 !important;
+  background-color: #F7F1E3 !important;
+  border: 2px solid #D6BD83 !important;
+  opacity: 1 !important;
+}

@@ -69,6 +69,11 @@ function AppShell() {
   }, []);
 
   const handleNavigate = useCallback((page: PageId) => {
+    if (AUTH_REQUIRED_PAGES.has(page) && !authReady) {
+      setPendingPage(page);
+      try { window.localStorage.setItem(AUTH_RETURN_PAGE_KEY, page); } catch { /* Storage may be unavailable. */ }
+      return;
+    }
     if (AUTH_REQUIRED_PAGES.has(page) && !session) {
       setPendingPage(page);
       try { window.localStorage.setItem(AUTH_RETURN_PAGE_KEY, page); } catch { /* Session flow still works in memory. */ }
@@ -78,7 +83,7 @@ function AppShell() {
     setPendingPage(null);
     try { window.localStorage.removeItem(AUTH_RETURN_PAGE_KEY); } catch { /* Ignore unavailable storage. */ }
     commitNavigation(page);
-  }, [commitNavigation, requestAuthentication, session]);
+  }, [authReady, commitNavigation, requestAuthentication, session]);
 
   useEffect(() => {
     if (!authReady) return;

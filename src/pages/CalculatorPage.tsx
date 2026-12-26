@@ -252,9 +252,9 @@ export function CalculatorPage({
       `${isArabic ? 'إجمالي فرع الشيخوخة والعجز والوفاة شهرياً' : 'Monthly OADD branch total'}: ${formatAmount(calculationResult.monthlyTotalContributionJOD)} ${t.meta.currencyCode}`,
       `${isArabic ? 'إجمالي فرع الشيخوخة والعجز والوفاة سنوياً' : 'Annual OADD branch total'}: ${formatAmount(calculationResult.annualTotalContributionJOD)} ${t.meta.currencyCode}`,
       ...(isMandatory ? [
-        `${isArabic ? 'إجمالي حصة الموظف لجميع الفروع شهرياً' : 'All-branch employee monthly share'}: ${formatAmount(fullEmployeeMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployeeRate)})`,
-        `${isArabic ? 'إجمالي حصة صاحب العمل لجميع الفروع شهرياً' : 'All-branch employer monthly share'}: ${formatAmount(fullEmployerMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployerRate)})`,
-        `${isArabic ? 'إجمالي الاشتراك لجميع الفروع شهرياً' : 'All-branch monthly contribution total'}: ${formatAmount(fullTotalMonthly)} ${t.meta.currencyCode} (${formatPercent(fullEmployeeRate + fullEmployerRate)})`,
+        `${isArabic ? 'إجمالي حصة الموظف لجميع الفروع شهرياً' : 'All-branch employee monthly share'}: ${formatAmount(fullEmployeeMonthly)} ${t.meta.currencyCode} (${formatBranchPercent(fullEmployeeRate)})`,
+        `${isArabic ? 'إجمالي حصة صاحب العمل لجميع الفروع شهرياً' : 'All-branch employer monthly share'}: ${formatAmount(fullEmployerMonthly)} ${t.meta.currencyCode} (${formatBranchPercent(fullEmployerRate)})`,
+        `${isArabic ? 'إجمالي الاشتراك لجميع الفروع شهرياً' : 'All-branch monthly contribution total'}: ${formatAmount(fullTotalMonthly)} ${t.meta.currencyCode} (${formatBranchPercent(fullEmployeeRate + fullEmployerRate)})`,
         isArabic ? 'تنبيه: إجمالي الفروع تقدير اعتيادي للقطاع الخاص ولا يطبق الاستثناءات القانونية، ومنها تخفيض حصة المنشأة من فرع الشيخوخة لبعض الأردنيين دون 30 عاماً ممن لم يسبق شمولهم؛ وتختلف النسب أيضاً بحسب الفئة ودرجة مخاطر المنشأة.' : 'Notice: This is the standard private-sector branch total; category and establishment-risk exceptions apply.',
       ] : [
         isArabic ? 'تنبيه: هذه نتيجة للاشتراك الاختياري المعتاد الكامل في فرع الشيخوخة والعجز والوفاة بنسبة 17.5% فقط. لا تمثل شرائح نظام الشمول المعدّل رقم 90 لسنة 2026؛ فشرائح 10% و25% و50% و75% و100% تخص تأمين الشيخوخة وحده لفئات محددة من العاملين لحسابهم الخاص، مع اشتراكات منفصلة للعجز والوفاة وبقية التأمينات. كما لا تحتسب الحاسبة فروقات الأجر للمشترك اختيارياً الذي ينتقل إلى عمل إلزامي بأجر أقل.' : 'Notice: This result is for standard full voluntary OADD coverage at 17.5% only. It does not represent the tiers under amended Coverage Bylaw No. 90 of 2026: the 10%, 25%, 50%, 75% and 100% tiers apply to old-age insurance only for specified self-employed categories, with separate disability-and-death and other applicable contributions. The calculator also does not calculate wage-difference top-ups for voluntary subscribers moving to lower-paid mandatory employment.',
@@ -556,7 +556,15 @@ export function CalculatorPage({
                         <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F6F9FB] px-3 py-2.5">
                           <div className="min-w-0">
                             <p className="text-xs font-bold text-[#10243A]">{savedMembershipLabel} · {formatAmount(item.wageJOD)}</p>
-                            <p className="mt-1 text-[11px] text-[#607286]">{t.calculator.monthlySummaryTitle}: <span className="font-numeric font-semibold">{formatAmount(item.monthlyTotalJOD)}</span> · {t.calculator.annualSummaryTitle}: <span className="font-numeric font-semibold">{formatAmount(item.annualTotalJOD)}</span></p>
+                            <p className="mt-1 text-[11px] text-[#607286]">
+                              {item.membershipType === MembershipType.MANDATORY_EMPLOYEE && typeof item.fullBranchTotalMonthlyJOD === 'number'
+                                ? (language === 'ar' ? 'الإجمالي الشهري لجميع الفروع' : 'All-branch monthly total')
+                                : item.membershipType === MembershipType.MANDATORY_EMPLOYEE
+                                  ? (language === 'ar' ? 'فرع الشيخوخة والعجز والوفاة فقط' : 'OADD branch only')
+                                  : t.calculator.monthlySummaryTitle}
+                              : <span className="font-numeric font-semibold">{formatAmount(item.fullBranchTotalMonthlyJOD ?? item.monthlyTotalJOD)}</span>
+                              {' · '}{t.calculator.annualSummaryTitle}: <span className="font-numeric font-semibold">{formatAmount(item.fullBranchTotalAnnualJOD ?? item.annualTotalJOD)}</span>
+                            </p>
                             <p className="mt-1 text-[10px] text-[#8493A2]">{new Date(item.savedAt).toLocaleString(language === 'ar' ? 'ar-JO' : 'en-US')}</p>
                           </div>
                           <div className="flex shrink-0 items-center gap-1">
@@ -647,7 +655,7 @@ export function CalculatorPage({
                 <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-4">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-medium text-[#5A6F82]">
-                      {isMandatory && language === 'ar' ? 'حصة صاحب العمل — جميع الفروع' : t.calculator.employerShareCardTitle}
+                      {isMandatory ? (language === 'ar' ? 'حصة صاحب العمل — جميع الفروع' : 'Employer share — all branches') : t.calculator.employerShareCardTitle}
                     </p>
                     <span className="font-numeric text-xs font-bold tracking-[0.08em] text-[#176B87]">
                       {isMandatory ? formatBranchPercent(fullEmployerRate) : formatPercent(calculationResult.employerRate)}

@@ -21,6 +21,7 @@ import {
   ScenarioComparisonResult,
   ScenarioValidationErrorCode,
   WageValidationResult,
+  WageCeilingTreatment,
 } from '../types/socialSecurity';
 
 const MAX_SAFE_MONTHLY_WAGE_JOD = 100_000_000;
@@ -223,7 +224,8 @@ export function validateSubscribedMonthsInput(
 export function calculateContributions(
   membershipType: MembershipType,
   monthlyWageJOD: number,
-  rules: ContributionRuleSet = ACTIVE_CONTRIBUTION_RULES
+  rules: ContributionRuleSet = ACTIVE_CONTRIBUTION_RULES,
+  wageCeilingTreatment: WageCeilingTreatment = 'standard'
 ): ContributionCalculationResult {
   if (!Number.isFinite(monthlyWageJOD) || monthlyWageJOD <= 0) {
     throw new Error('Monthly insured wage must be a positive finite number.');
@@ -237,6 +239,9 @@ export function calculateContributions(
   }
 
   const isMandatory = membershipType === MembershipType.MANDATORY_EMPLOYEE;
+  const wageCeilingApplied = isMandatory && wageCeilingTreatment === 'standard' &&
+    rules.statutoryWageCeilingJOD !== null && roundedWage > rules.statutoryWageCeilingJOD;
+  const insuredWage = wageCeilingApplied ? rules.statutoryWageCeilingJOD! : roundedWage;
 
   const employeeRate = isMandatory
     ? rules.mandatoryEmployeeOldAgeDisabilityDeathRate
@@ -248,8 +253,8 @@ export function calculateContributions(
 
   const totalRate = roundToCurrency(employeeRate + employerRate);
 
-  const monthlyEmployeeContributionJOD = roundToCurrency(roundedWage * employeeRate);
-  const monthlyEmployerContributionJOD = roundToCurrency(roundedWage * employerRate);
+  const monthlyEmployeeContributionJOD = roundToCurrency(insuredWage * employeeRate);
+  const monthlyEmployerContributionJOD = roundToCurrency(insuredWage * employerRate);
   const monthlyTotalContributionJOD = roundToCurrency(
     monthlyEmployeeContributionJOD + monthlyEmployerContributionJOD
   );
@@ -270,7 +275,10 @@ export function calculateContributions(
 
   return {
     membershipType,
-    monthlyInsuredWageJOD: roundedWage,
+    enteredMonthlyWageJOD: roundedWage,
+    monthlyInsuredWageJOD: insuredWage,
+    wageCeilingApplied,
+    wageCeilingTreatment,
     employeeRate,
     employerRate,
     totalRate,
@@ -280,7 +288,7 @@ export function calculateContributions(
     annualEmployeeContributionJOD,
     annualEmployerContributionJOD,
     annualTotalContributionJOD,
-    largeWageAdvisory: monthlyWageJOD > rules.largeWageNoticeThresholdJOD,
+    largeWageAdvisory: wageCeilingApplied,
     ruleMetadata: {
       ruleId: rules.ruleId,
       effectiveDate: rules.effectiveDate,
@@ -1121,7 +1129,8 @@ export function projectRetirementScenario(
   }
 
   const initialWage = wageValidation.parsedWageJOD;
-  const baseContrib = calculateContributions(input.membershipType, initialWage, rules);
+  const wageCeilingTreatment = input.wageCeilingTreatment ?? 'standard';
+  const baseContrib = calculateContributions(input.membershipType, initialWage, rules, wageCeilingTreatment);
   const isMandatory = input.membershipType === MembershipType.MANDATORY_EMPLOYEE;
   const empRate = isMandatory
     ? rules.mandatoryEmployeeOldAgeDisabilityDeathRate
@@ -1140,10 +1149,12 @@ export function projectRetirementScenario(
       initialWage * Math.pow(1 + annualGrowthPercent / 100, yearIndex)
     );
     finalWage = wageForMonth;
+    const appliesGeneralCeiling = isMandatory && wageCeilingTreatment === 'standard' && rules.statutoryWageCeilingJOD !== null;
+    const insuredWageForMonth = appliesGeneralCeiling ? Math.min(wageForMonth, rules.statutoryWageCeilingJOD!) : wageForMonth;
     // Match the calculator's monthly payroll convention: round each share to fils,
     // then accumulate the rounded monthly amounts rather than rounding only the grand total.
-    cumulativeEmp += roundToCurrency(wageForMonth * empRate);
-    cumulativeEr += roundToCurrency(wageForMonth * erRate);
+    cumulativeEmp += roundToCurrency(insuredWageForMonth * empRate);
+    cumulativeEr += roundToCurrency(insuredWageForMonth * erRate);
   }
 
   const totalProjectedMonths = currentMonths + additionalMonths;
@@ -1159,8 +1170,10 @@ export function projectRetirementScenario(
     totalProjectedMonths,
     totalProjectedYears: Math.floor(totalProjectedMonths / 12),
     totalProjectedRemainderMonths: totalProjectedMonths % 12,
-    initialMonthlyWageJOD: roundToCurrency(initialWage),
-    projectedFinalMonthlyWageJOD: roundToCurrency(finalWage),
+    initialMonthlyWageJOD: baseContrib.monthlyInsuredWageJOD,
+    projectedFinalMonthlyWageJOD: isMandatory && wageCeilingTreatment === 'standard' && rules.statutoryWageCeilingJOD !== null
+      ? roundToCurrency(Math.min(finalWage, rules.statutoryWageCeilingJOD))
+      : roundToCurrency(finalWage),
     initialMonthlyEmployeeOrVoluntaryJOD: baseContrib.monthlyEmployeeContributionJOD,
     initialMonthlyEmployerJOD: baseContrib.monthlyEmployerContributionJOD,
     initialMonthlyTotalJOD: baseContrib.monthlyTotalContributionJOD,

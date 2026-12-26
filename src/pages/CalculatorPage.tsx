@@ -221,7 +221,7 @@ export function CalculatorPage({
   const formatAmount = (value: number) =>
     formatJodAmount(value, language, displayDecimals);
   const formatBranchPercent = (rate: number) =>
-    `${(rate * 100).toFixed(2).replace(/\\.?0+$/, '')}%`;
+    `${(rate * 100).toFixed(2).replace(/\.?0+$/, '')}%`;
 
   const annualInsuredWageJOD = calculationResult
     ? roundToCurrency(calculationResult.monthlyInsuredWageJOD * 12)

@@ -1,3 +1,6 @@
+// Exercise calendar calculations in Jordan's local timezone, including UTC date boundaries.
+process.env.TZ = 'Asia/Amman';
+
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
@@ -414,6 +417,17 @@ describe('validateSubscribedMonthsInput', () => {
     assert.equal(validateSubscribedMonthsInput('1e2').errorCode, 'INVALID_MONTHS');
     assert.equal(validateSubscribedMonthsInput('-1').errorCode, 'NEGATIVE_MONTHS');
     assert.equal(validateSubscribedMonthsInput('901').errorCode, 'EXCESSIVE_MONTHS');
+  });
+});
+
+describe('local calendar boundaries', () => {
+  it('uses the Jordan local date for age and planner month calculations near UTC midnight', () => {
+    // 21:30 UTC on 31 Dec is 00:30 on 1 Jan in Jordan.
+    const justAfterJordanMidnight = new Date('2026-12-31T21:30:00.000Z');
+
+    assert.equal(computeAgeParts('2000-01-01', justAfterJordanMidnight)?.years, 27);
+    assert.equal(calculateMonthsBetweenYearMonth('2027-01', justAfterJordanMidnight), 0);
+    assert.equal(addMonthsToYearMonth(0, justAfterJordanMidnight), '2027-01');
   });
 });
 

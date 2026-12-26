@@ -1132,10 +1132,15 @@ export function projectRetirementScenario(
 
   for (let m = 0; m < additionalMonths; m++) {
     const yearIndex = Math.floor(m / 12);
-    const wageForMonth = initialWage * Math.pow(1 + annualGrowthPercent / 100, yearIndex);
+    // Project the wage to Jordanian fils before calculating that month's contributions.
+    const wageForMonth = roundToCurrency(
+      initialWage * Math.pow(1 + annualGrowthPercent / 100, yearIndex)
+    );
     finalWage = wageForMonth;
-    cumulativeEmp += wageForMonth * empRate;
-    cumulativeEr += wageForMonth * erRate;
+    // Match the calculator's monthly payroll convention: round each share to fils,
+    // then accumulate the rounded monthly amounts rather than rounding only the grand total.
+    cumulativeEmp += roundToCurrency(wageForMonth * empRate);
+    cumulativeEr += roundToCurrency(wageForMonth * erRate);
   }
 
   const totalProjectedMonths = currentMonths + additionalMonths;

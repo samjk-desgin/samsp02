@@ -1080,6 +1080,33 @@ describe('projectRetirementScenario & compareRetirementScenarios', () => {
     assert.equal(immediateProj.cumulativeTotalBranchContributionJOD, 0);
   });
 
+  it('rounds projected monthly wages and contribution shares to fils before accumulating', () => {
+    const projection = projectRetirementScenario(
+      {
+        id: 'A',
+        name: 'Fils rounding',
+        membershipType: MembershipType.VOLUNTARY_SUBSCRIBER,
+        currentSubscribedMonthsInput: '0',
+        targetRetirementDate: '2028-11',
+        assumedMonthlyWageInput: '200.07',
+        annualWageGrowthPercentInput: '1.25',
+      },
+      undefined,
+      refDate
+    );
+
+    const yearTwoWage = roundToCurrency(200.07 * 1.0125);
+    const firstYearMonthlyShare = roundToCurrency(200.07 * 0.175);
+    const secondYearMonthlyShare = roundToCurrency(yearTwoWage * 0.175);
+
+    assert.equal(projection.isValid, true);
+    assert.equal(projection.projectedFinalMonthlyWageJOD, yearTwoWage);
+    assert.equal(
+      projection.cumulativeTotalBranchContributionJOD,
+      roundToCurrency(12 * firstYearMonthlyShare + 12 * secondYearMonthlyShare)
+    );
+  });
+
   it('rejects invalid scenario inputs and suppresses comparison deltas when either scenario is invalid', () => {
     const invalidAll = projectRetirementScenario(
       {

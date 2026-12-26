@@ -230,6 +230,11 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
               </div>
             </div>
 
+            {previewResult?.wageCeilingApplied && (
+              <p className="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-xs font-semibold leading-relaxed text-amber-950">
+                {language === 'ar' ? 'تم تطبيق سقف الأجر العام لعام 2026 (3,733 د.أ) على أساس الاحتساب في هذه النتيجة.' : 'The 2026 general wage ceiling (JOD 3,733) was applied to this calculation base.'}
+              </p>
+            )}
             <div
               role="note"
               className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-xs font-semibold leading-relaxed text-amber-950"

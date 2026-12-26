@@ -1123,6 +1123,19 @@ describe('projectRetirementScenario & compareRetirementScenarios', () => {
     assert.equal(immediateProj.cumulativeTotalBranchContributionJOD, 0);
   });
 
+  it('applies the general ceiling month by month in mandatory retirement projections, unless a documented exception is selected', () => {
+    const standard = projectRetirementScenario({ id: 'A', name: 'Capped', membershipType: MembershipType.MANDATORY_EMPLOYEE, currentSubscribedMonthsInput: '120', targetRetirementDate: '2028-11', assumedMonthlyWageInput: '4500', annualWageGrowthPercentInput: '0' }, ACTIVE_CONTRIBUTION_RULES, refDate);
+    assert.equal(standard.initialMonthlyWageJOD, 3733);
+    assert.equal(standard.projectedFinalMonthlyWageJOD, 3733);
+    assert.equal(standard.cumulativeEmployeeOrVoluntaryJOD, 24 * roundToCurrency(3733 * 0.065));
+    assert.equal(standard.cumulativeEmployerJOD, 24 * roundToCurrency(3733 * 0.11));
+
+    const exception = projectRetirementScenario({ id: 'B', name: 'Verified exception', membershipType: MembershipType.MANDATORY_EMPLOYEE, currentSubscribedMonthsInput: '120', targetRetirementDate: '2028-11', assumedMonthlyWageInput: '4500', annualWageGrowthPercentInput: '0', wageCeilingTreatment: 'verified_historical_exception' }, ACTIVE_CONTRIBUTION_RULES, refDate);
+    assert.equal(exception.initialMonthlyWageJOD, 4500);
+    assert.equal(exception.projectedFinalMonthlyWageJOD, 4500);
+    assert.equal(exception.cumulativeEmployeeOrVoluntaryJOD, 24 * roundToCurrency(4500 * 0.065));
+  });
+
   it('rounds projected monthly wages and contribution shares to fils before accumulating', () => {
     const projection = projectRetirementScenario(
       {

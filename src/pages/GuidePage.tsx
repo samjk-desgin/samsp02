@@ -39,6 +39,10 @@ export function GuidePage({
         ' '
       )} ${article.legalNote}`.toLowerCase();
       return haystack.includes(q);
+    }).sort((a, b) => {
+      if (a.category !== 'retirement' || b.category !== 'retirement') return 0;
+      const priority = (id: string) => id === 'old-age-retirement' ? 0 : id === 'early-retirement' ? 1 : 2;
+      return priority(a.id) - priority(b.id);
     });
   }, [t.guide.articles, selectedCategory, searchQuery]);
 
@@ -103,7 +107,6 @@ export function GuidePage({
                 { label: language === 'ar' ? 'فحص مبدئي' : 'Preliminary check', page: 'eligibility' as PageId },
                 { label: language === 'ar' ? 'طلب راتب التقاعد والخدمات الإلكترونية' : 'Retirement applications and e-services', href: 'https://eservices.ssc.gov.jo/specialPages' },
                 { label: language === 'ar' ? 'الحاسبة الافتراضية للراتب التقاعدي' : 'Virtual pension calculator', href: 'https://play.google.com/store/apps/details?id=jo.gov.ssc' },
-                { label: language === 'ar' ? 'الموقع الرسمي للمؤسسة' : 'Official SSC website', href: 'https://www.ssc.gov.jo/' },
               ],
             },
           ]).map((pathway) => (
@@ -229,22 +232,42 @@ export function GuidePage({
         aria-labelledby="legislative-status-title"
       >
         <h2 id="legislative-status-title" className="font-bold">
-          {language === 'ar' ? 'تحديث تشريعي — 24 كانون الأول 2026' : 'Legislative update — 24 December 2026'}
+          {language === 'ar' ? 'تحديث تشريعي — 27 كانون الأول 2026' : 'Legislative update — 27 December 2026'}
         </h2>
         <p className="mt-1">
           {language === 'ar'
-            ? 'أقر مجلس النواب مشروع القانون المعدل لقانون الضمان الاجتماعي لسنة 2026 بتاريخ 23/12/2026. ولا يُعد إقرار مجلس النواب وحده نفاذاً للقانون؛ إذ ما زال يلزم استكمال المراحل الدستورية ونشره في الجريدة الرسمية. لذلك تعتمد SOCIVA حالياً أحكام القانون النافذ فقط، ولا تطبق المقترحات الجديدة على الأهلية أو الحسابات قبل ثبوت تاريخ نفاذها رسمياً.'
-            : 'The Lower House passed the 2026 Social Security Amendment Bill on 23 December 2026. House approval alone does not bring the bill into force; the remaining constitutional steps and publication in the Official Gazette are still required. SOCIVA therefore continues to use the law currently in force and will not apply proposed changes to eligibility or calculations until their official commencement is confirmed.'}
+            ? 'في 27/12/2026 أقرت لجنة العمل والتنمية الاجتماعية في مجلس الأعيان مشروع القانون المعدل لقانون الضمان الاجتماعي لسنة 2026 كما ورد من مجلس النواب، دون أن يعني ذلك نفاذه. ما زال المشروع بحاجة إلى استكمال إقراره في مجلس الأعيان والإجراءات الدستورية، ثم صدوره ونشره في الجريدة الرسمية وفق الأصول. تعتمد SOCIVA أحكام القانون النافذ حالياً، ولا تطبق أي تعديل على الأهلية أو الحسابات قبل ثبوت تاريخ نفاذه رسمياً.'
+            : 'On 27 December 2026, the Senate Labour and Social Development Committee approved the 2026 Social Security Amendment Bill as received from the Lower House. This committee approval does not bring the bill into force. The bill must still complete Senate consideration and the remaining constitutional steps before promulgation and publication in the Official Gazette. SOCIVA continues to apply the law currently in force and will not apply amendments to eligibility or calculations before their official commencement is confirmed.'}
         </p>
         <a
-          href="https://petra.gov.jo/pmd/index.php/ar/news/مجلس-النواب-يقر-معدل-الضمان-2"
+          href="https://www.petra.gov.jo/GetSimple/index.php/ar/news/لجنة-العمل-في-الأعيان-تقر-معدل-الضمان-الاجتماعي"
           target="_blank"
           rel="noopener noreferrer"
           className="mt-2 inline-flex items-center gap-1.5 font-semibold text-[#76551A] underline underline-offset-4 hover:text-[#4E3912]"
         >
-          {language === 'ar' ? 'متابعة آخر توضيحات وكالة الأنباء الأردنية' : 'Read the latest Jordan News Agency update'}
+          {language === 'ar' ? 'بترا: لجنة العمل في الأعيان تقر مشروع التعديل كما ورد من النواب — 27/12/2026' : 'Petra: Senate Labour Committee approves the bill as received from the Lower House — 27 Dec 2026'}
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
+        <details className="mt-4 rounded-xl border border-[#E7D7B4] bg-white/70 p-3">
+          <summary className="cursor-pointer text-sm font-bold text-[#594A2D]">{language === 'ar' ? 'زيادة الـ40 ديناراً: تفسيران منشوران لم يُحسم أيّهما' : 'JOD 40 increase: two published interpretations remain unresolved'}</summary>
+          <div className="mt-3 space-y-3 text-sm leading-relaxed text-[#594A2D]">
+            <p>{language === 'ar'
+              ? 'تفسير المؤسسة العامة للضمان الاجتماعي المنشور في 23/12/2026: الإبقاء على الزيادة العامة البالغة 40 ديناراً للرواتب التقاعدية التي تقل عن 1,000 دينار.'
+              : 'SSC interpretation published on 23 December 2026: retain the JOD 40 general increase for pensions below JOD 1,000.'}</p>
+            <a className="inline-flex font-semibold text-[#76551A] underline underline-offset-4" href="https://www.petra.gov.jo/GetSimple/index.php/ar/news/الضمان-الإبقاء-على-الزيادة-البالغة-40-دينارا-لرواتب-تقل-عن-1000-دينار" target="_blank" rel="noopener noreferrer">
+              {language === 'ar' ? 'بيان المؤسسة: 40 ديناراً للرواتب التي تقل عن 1,000 دينار' : 'SSC statement: JOD 40 for pensions below JOD 1,000'}
+            </a>
+            <p>{language === 'ar'
+              ? 'تفسير خبير التأمينات موسى الصبيحي المنشور: 40 ديناراً للرواتب التي تقل عن 500 دينار، و20 ديناراً للرواتب من 500 إلى أقل من 1,000 دينار. ويختلف هذا عن تفسير المؤسسة المنشور.'
+              : 'Insurance expert Musa Al-Sobaihi’s published interpretation: JOD 40 for pensions below JOD 500, and JOD 20 for pensions from JOD 500 to below JOD 1,000. This differs from the SSC’s published interpretation.'}</p>
+            <a className="inline-flex font-semibold text-[#76551A] underline underline-offset-4" href="https://www.assawsana.com/article/742147" target="_blank" rel="noopener noreferrer">
+              {language === 'ar' ? 'تفسير موسى الصبيحي: 40 ديناراً دون 500 و20 ديناراً من 500 إلى أقل من 1,000' : 'Musa Al-Sobaihi’s interpretation: JOD 40 below 500 and JOD 20 from 500 to below 1,000'}
+            </a>
+            <p className="font-semibold">{language === 'ar'
+              ? 'لا تعتمد SOCIVA أياً من التفسيرين قبل صدور النص النهائي والتحقق من الصياغة القانونية النافذة.'
+              : 'SOCIVA does not adopt either interpretation before the final text is issued and the effective legal wording is verified.'}</p>
+          </div>
+        </details>
       </section>
 
       <Law2026Comparison language={language} />
@@ -299,10 +322,10 @@ export function GuidePage({
                 : 'The bill restructures the Corporation’s board and insurance and investment councils, including their responsibilities and powers.',
             },
           ].map((item) => (
-            <article key={item.title} className="rounded-xl border border-[#E0E7EF] bg-[#FBFDFF] p-4">
-              <h3 className="text-sm font-bold text-[#10243A]">{item.title}</h3>
+            <details key={item.title} className="rounded-xl border border-[#E0E7EF] bg-[#FBFDFF] p-4">
+              <summary className="cursor-pointer text-sm font-bold text-[#10243A]">{item.title}</summary>
               <p className="mt-2 text-sm leading-relaxed text-[#4B6073]">{item.body}</p>
-            </article>
+            </details>
           ))}
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold">
@@ -389,63 +412,71 @@ export function GuidePage({
       {filteredArticles.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {filteredArticles.map((article, idx) => (
-            <article
+            <details
               key={article.id}
-              className="flex flex-col justify-between rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 space-y-5"
+              className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5"
             >
-              <div className="space-y-3">
+              <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                 <div className="flex items-center gap-2 text-xs font-medium text-[#5A6F82]">
-                  <span className="font-numeric text-[#176B87]">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
+                  <span className="font-numeric text-[#176B87]">{String(idx + 1).padStart(2, '0')}</span>
                   <span aria-hidden="true">·</span>
                   <span>{t.guide.categories[article.category]}</span>
                 </div>
-
-                <h2 className="text-lg font-bold text-[#10243A]">
-                  {article.title}
-                </h2>
-
-                <p className="text-sm leading-relaxed text-[#3B4F62]">
-                  {article.summary}
-                </p>
-
-                <ul className="space-y-2 border-t border-[#EEF2F6] pt-3 text-sm text-[#172B3A]">
+                <h2 className="mt-2 text-lg font-bold text-[#10243A]">{article.title}</h2>
+                <p className="mt-2 text-sm leading-relaxed text-[#3B4F62]">{article.summary}</p>
+              </summary>
+              <div className="mt-4 space-y-4 border-t border-[#EEF2F6] pt-4">
+                {article.id === 'early-retirement' && (
+                  <div className="overflow-x-auto">
+                    <h3 className="mb-2 text-sm font-bold text-[#10243A]">{language === 'ar' ? 'مسارات المادة 64 في القانون النافذ' : 'Article 64 routes under the current law'}</h3>
+                    <table className="w-full min-w-[620px] border-collapse text-xs leading-relaxed">
+                      <thead><tr className="bg-[#F1F6F9] text-start text-[#30485E]">
+                        <th className="border border-[#DCE4EC] p-2">{language === 'ar' ? 'المسار' : 'Route'}</th>
+                        <th className="border border-[#DCE4EC] p-2">{language === 'ar' ? 'شرط العمر' : 'Age condition'}</th>
+                        <th className="border border-[#DCE4EC] p-2">{language === 'ar' ? 'الاشتراكات الفعلية' : 'Actual contributions'}</th>
+                        <th className="border border-[#DCE4EC] p-2">{language === 'ar' ? 'شروط إضافية' : 'Additional conditions'}</th>
+                      </tr></thead>
+                      <tbody>
+                        <tr>
+                          <td className="border border-[#DCE4EC] p-2 font-semibold">{language === 'ar' ? '64/أ — المسار العام' : '64(a) — General route'}</td>
+                          <td className="border border-[#DCE4EC] p-2">{language === 'ar' ? '50 سنة فأكثر، أو 45 سنة فأكثر للبديل الثاني' : '50+, or 45+ for the second alternative'}</td>
+                          <td className="border border-[#DCE4EC] p-2">{language === 'ar' ? '252 للذكر أو 228 للأنثى عند سن 50؛ أو 300 اشتراك عند سن 45' : '252 men / 228 women at age 50; or 300 at age 45'}</td>
+                          <td className="border border-[#DCE4EC] p-2">{language === 'ar' ? 'انتهاء الخدمة، واستيفاء أحد بديلَي العمر والاشتراكات' : 'Service ended; meet either age/contribution alternative'}</td>
+                        </tr>
+                        <tr>
+                          <td className="border border-[#DCE4EC] p-2 font-semibold">{language === 'ar' ? '64/ج — المهن الخطرة' : '64(c) — Hazardous occupations'}</td>
+                          <td className="border border-[#DCE4EC] p-2">45 {language === 'ar' ? 'سنة فأكثر' : 'or older'}</td>
+                          <td className="border border-[#DCE4EC] p-2">{language === 'ar' ? '216 للذكر أو 180 للأنثى، منها 60 في مهنة خطرة خلال آخر 10 سنوات' : '216 men / 180 women, including 60 hazardous-work months in the last 10 years'}</td>
+                          <td className="border border-[#DCE4EC] p-2">{language === 'ar' ? 'انتهاء الخدمة، وتصنيف المهنة رسمياً ومطابقة العمل الفعلي' : 'Service ended; occupation officially classified and duties matched'}</td>
+                        </tr>
+                        <tr>
+                          <td className="border border-[#DCE4EC] p-2 font-semibold">{language === 'ar' ? '64/ح — الشمول بعد تعديل 2019' : '64(h) — First covered after 2019 amendment'}</td>
+                          <td className="border border-[#DCE4EC] p-2">{language === 'ar' ? '55 للذكر أو 52 للأنثى' : '55 men / 52 women'}</td>
+                          <td className="border border-[#DCE4EC] p-2">{language === 'ar' ? '252 للذكر أو 228 للأنثى' : '252 men / 228 women'}</td>
+                          <td className="border border-[#DCE4EC] p-2">{language === 'ar' ? 'أول شمول بعد 1/10/2019، وانتهاء الخدمة' : 'First coverage after 1 Oct 2019; service ended'}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <p className="mt-2 text-xs leading-relaxed text-[#607286]">{language === 'ar' ? 'هذه خلاصة إرشادية للمسارات المذكورة؛ يجب مطابقة تاريخ الشمول وسجل الاشتراكات وتصنيف المهنة مع المؤسسة.' : 'This is a guidance summary of the listed routes; first coverage date, contribution record and occupation classification must be verified with SSC.'}</p>
+                  </div>
+                )}
+                <ul className="space-y-2 text-sm text-[#172B3A]">
                   {article.keyPoints.map((pt, pIdx) => (
                     <li key={pIdx} className="flex items-start gap-2.5">
-                      <span
-                        aria-hidden="true"
-                        className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#20A58A]"
-                      />
+                      <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#20A58A]" />
                       <span className="leading-relaxed">{pt}</span>
                     </li>
                   ))}
                 </ul>
-              </div>
-
-              <div className="space-y-3 border-t border-[#EEF2F6] pt-4 text-xs">
-                <p className="leading-relaxed text-[#4B6073]">
-                  <span className="font-semibold text-[#10243A]">
-                    {t.guide.legalNotePrefix}{' '}
-                  </span>
-                  {article.legalNote}
+                <p className="text-xs leading-relaxed text-[#4B6073]">
+                  <span className="font-semibold text-[#10243A]">{t.guide.legalNotePrefix}{' '}</span>
+                  {article.id === 'early-retirement'
+                    ? (language === 'ar' ? 'تنطبق الشروط بحسب تاريخ الشمول والفئة، ولا يغطي هذا الملخص جميع الاستثناءات؛ يلزم التحقق من السجل الرسمي.' : 'Conditions depend on first coverage date and category; this summary does not cover every exception and must be checked against the official record.')
+                    : article.legalNote}
                 </p>
-                <div className="space-y-1">
-                  <p className="font-semibold text-[#10243A]">
-                    {article.sourceTitle}
-                  </p>
-                  <a
-                    href={article.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-medium text-[#176B87] underline-offset-4 hover:underline"
-                  >
-                    <span>{t.guide.generalPortalNote}</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                </div>
+                <p className="text-xs font-semibold text-[#10243A]">{article.sourceTitle}</p>
               </div>
-            </article>
+            </details>
           ))}
         </div>
       ) : (

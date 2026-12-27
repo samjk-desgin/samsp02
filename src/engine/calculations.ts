@@ -834,8 +834,8 @@ export function assessPreliminaryEligibility(
 
   const historyLabels: Record<InsuranceHistoryContext, BilingualText> = {
     [InsuranceHistoryContext.STANDARD_GENERAL]: {
-      ar: 'تاريخ اشتراك اعتيادي / قياسي',
-      en: 'Standard general contribution history',
+      ar: 'سجل شمول عام',
+      en: 'General coverage record',
     },
     [InsuranceHistoryContext.PRE_2009_TRANSITION]: {
       ar: 'شمول قبل 15 تشرين الأول 2009 (استثناء تاريخي لسقف الأجر، وليس مسار تقاعد مستقل)',

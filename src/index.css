@@ -432,3 +432,25 @@ html[data-theme="dark"] #root main .eligibility-result-status .eligibility-resul
   color: #FFFFFF !important;
   font-weight: 700 !important;
 }
+
+
+/* Missing requirements cards: the generic dark palette overrides the light amber text,
+   so explicitly restore readable foreground and icon colors in dark mode. */
+html[data-theme="dark"] #root main .eligibility-missing-list {
+  color: #FFF4D6 !important;
+}
+html[data-theme="dark"] #root main .eligibility-missing-list > li {
+  background-color: #4A402C !important;
+  border-color: #D6BD83 !important;
+  color: #FFF4D6 !important;
+}
+html[data-theme="dark"] #root main .eligibility-missing-list > li,
+html[data-theme="dark"] #root main .eligibility-missing-list > li span {
+  color: #FFF4D6 !important;
+  -webkit-text-fill-color: #FFF4D6 !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] #root main .eligibility-missing-list > li svg {
+  color: #F2D18A !important;
+  stroke: #F2D18A !important;
+}

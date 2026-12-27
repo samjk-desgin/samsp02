@@ -71,15 +71,15 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
       <div className="bg-gradient-to-br from-[#10243A] to-[#176B87] px-5 py-6 text-white sm:px-7">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#BDE7FF]">
           <Compass className="h-4 w-4" aria-hidden="true" />
-          {ar ? 'مستشار SOCIVA' : 'SOCIVA ADVISOR'}
+          {ar ? 'أدوات التخطيط' : 'PLANNING TOOLS'}
         </div>
         <h2 className="mt-2 text-2xl font-extrabold">
           {ar ? 'مخطط التقاعد' : 'Retirement Planner'}
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/80">
           {ar
-            ? 'خطّط لموعد التقاعد وقارن سيناريوهات الاستمرار والأجر والاشتراكات المستقبلية. يختلف عن فحص الأهلية الذي يتحقق من استيفاء الشروط الحالية.'
-            : 'Plan a possible retirement date and compare future coverage, wage, and contribution scenarios. Unlike the Eligibility Check, this tool focuses on future planning rather than current qualification.'}
+            ? 'استعرض مسارك الحالي، ثم انقل أشهر الاشتراك والأجر إلى مقارنة السيناريوهات المستقبلية أدناه. فحص الأهلية صفحة مستقلة للتحقق من شروط الاستحقاق الحالية.'
+            : 'Review your current path, then carry your contribution months and wage into the future-scenario comparison below. The Eligibility Check is a separate page for assessing current qualifying conditions.'}
         </p>
       </div>
 

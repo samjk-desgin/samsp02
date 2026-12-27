@@ -1291,3 +1291,70 @@ describe('projectRetirementScenario & compareRetirementScenarios', () => {
   });
 });
 
+
+
+describe('SOCIVA old-age eligibility regression cases', () => {
+  const referenceDate = new Date(2026, 11, 27, 12, 0, 0);
+  const assess = (dateOfBirth: string, gender: GenderOption, total: number, actual: number, firstCoverageDateInput = '') =>
+    assessPreliminaryEligibility({
+      dateOfBirth,
+      gender,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: String(total),
+      actualServiceMonthsInput: String(actual),
+      actualServiceMonthsBefore20140301Input: '0',
+      firstCoverageDateInput,
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      serviceEnded: false,
+      officiallyClassifiedHazardousOccupation: false,
+      hazardousOccupationMonthsLast10YearsInput: '0',
+      referenceDate,
+    });
+
+  it('marks male age 61 with 200 total and 200 actual as preliminarily meeting old-age thresholds', () => {
+    const result = assess('1965-01-01', GenderOption.MALE, 200, 200);
+    assert.equal(result.isInputValid, true);
+    assert.equal(result.computedAgeYears, 61);
+    assert.equal(result.preliminaryStatus, 'preliminary_records_complete_pending_legal');
+    assert.equal(result.subscribedMonths, 200);
+    assert.equal(result.actualServiceMonths, 200);
+  });
+
+  it('reports a shortfall of 10 total months for 170/170', () => {
+    const result = assess('1965-01-01', GenderOption.MALE, 170, 170);
+    assert.equal(result.isInputValid, true);
+    assert.ok(result.missingRequirements.some((item) => item.en.includes('170 months') && item.en.includes('180 months')));
+  });
+
+  it('marks female age 56 with 190 total and 100 actual as preliminarily meeting old-age thresholds', () => {
+    const result = assess('1970-01-01', GenderOption.FEMALE, 190, 100);
+    assert.equal(result.isInputValid, true);
+    assert.equal(result.computedAgeYears, 56);
+    assert.equal(result.preliminaryStatus, 'preliminary_records_complete_pending_legal');
+  });
+
+  it('reports a shortfall of 14 actual months for 190/70', () => {
+    const result = assess('1970-01-01', GenderOption.FEMALE, 190, 70);
+    assert.equal(result.isInputValid, true);
+    assert.ok(result.missingRequirements.some((item) => item.en.includes('70') && item.en.includes('84')));
+  });
+
+  it('does not meet the male old-age age threshold at age 59', () => {
+    const result = assess('1967-01-01', GenderOption.MALE, 240, 240);
+    assert.equal(result.isInputValid, true);
+    assert.equal(result.computedAgeYears, 59);
+    assert.ok(result.missingRequirements.some((item) => item.en.includes('reference age is 60')));
+  });
+
+  it('rejects implausible 300-month history at age 30', () => {
+    const result = assess('1996-01-01', GenderOption.MALE, 300, 300);
+    assert.equal(result.isInputValid, false);
+    assert.ok(result.validationErrors.includes('TOTAL_EXCEEDS_POSSIBLE_MONTHS'));
+  });
+
+  it('rejects pre-2014 contributions when first coverage began after February 2014', () => {
+    const result = assess('1965-01-01', GenderOption.MALE, 200, 200, '2015-01-01');
+    assert.equal(result.isInputValid, false);
+    assert.ok(result.validationErrors.includes('PRE2014_AFTER_FIRST_COVERAGE'));
+  });
+});

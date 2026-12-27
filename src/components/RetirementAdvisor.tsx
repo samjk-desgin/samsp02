@@ -209,7 +209,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
 
         {result && (
           <div className="space-y-4 border-t border-[#E5EDF3] pt-5" aria-live="polite">
-            <div className={`rounded-xl border p-4 ${result.isInputValid ? 'border-[#BFE3DA] bg-[#F2FBF8]' : 'border-[#E6C98B] bg-[#FFFBEB]'}`}>
+            <div className={`rounded-xl border p-4 ${result.isInputValid && wageIsValid ? 'border-[#BFE3DA] bg-[#F2FBF8]' : 'border-[#E6C98B] bg-[#FFFBEB]'}`}>
               <div className="flex items-center gap-2 font-bold text-[#10243A]">
                 {result.isInputValid && wageIsValid ? <CheckCircle2 className="h-5 w-5 text-[#167A66]" /> : <AlertCircle className="h-5 w-5 text-[#9A6700]" />}
                 {ar ? 'ملخص وضعك الحالي' : 'Your current position'}
@@ -228,7 +228,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
               <h3 className="font-bold text-[#10243A]">{ar ? 'فحص شروط تقاعد الشيخوخة' : 'Old-age retirement conditions'}</h3>
               <p className="mt-1 text-xs text-[#607286]">{ar ? 'المادة 62/أ من القانون النافذ. هذا المسار مستقل عن التقاعد المبكر والمهن الخطرة والمسارات الانتقالية.' : 'Article 62(a) under the currently effective law. This route is separate from early retirement, hazardous work and transitional paths.'}</p>
               {!result.isInputValid && <p className="mt-3 text-sm font-semibold text-[#9E2424]" role="alert">{ar ? 'لا تعرض نتيجة أهلية قبل تصحيح البيانات المطلوبة.' : 'No eligibility outcome is shown until the invalid or missing inputs are corrected.'}</p>}
-              <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+              {result.isInputValid && wageIsValid && <ul className="mt-3 grid gap-2 sm:grid-cols-3">
                 {[
                   { label: ar ? 'العمر القانوني' : 'Statutory age', met: oldAgeAgeMet, value: oldAgeThreshold === null ? (ar ? 'حدّد الجنس' : 'Select gender') : oldAgeThreshold + ' ' + (ar ? 'سنة' : 'years'), observed: result.computedAgeYears === null ? '—' : result.computedAgeYears + ' ' + (ar ? 'سنة' : 'years') },
                   { label: ar ? 'إجمالي الاشتراكات' : 'Total contributions', met: oldAgeTotalMet, value: '180 ' + (ar ? 'شهراً' : 'months'), observed: result.subscribedMonths === null ? '—' : result.subscribedMonths + ' ' + (ar ? 'شهراً' : 'months') },
@@ -239,7 +239,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
                     <div className="mt-1 flex items-center gap-2 font-bold text-[#10243A]"><span aria-hidden="true">{item.met ? '✅' : '❌'}</span>{item.observed} / {item.value}</div>
                   </li>
                 ))}
-              </ul>
+              </ul>}
               {result.isInputValid && wageIsValid && oldAgeReady ? (
                 <div className="mt-3 rounded-lg border border-[#BFE3DA] bg-[#F2FBF8] p-3 text-sm font-semibold text-[#126B59]">
                   {ar ? 'تبدو مستوفياً لشروط العمر والاشتراكات لتقاعد الشيخوخة' : 'You appear to meet the age and contribution conditions for old-age retirement.'}
@@ -248,12 +248,12 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
               ) : result.isInputValid && wageIsValid ? <p className="mt-3 text-sm text-[#805B16]">{ar ? 'توجد شروط لم تتحقق بعد أو تحتاج إلى استكمال. هذا لا ينفي احتمال انطباق مسار تقاعد آخر.' : 'One or more old-age conditions are not yet met or need completion. This does not rule out another retirement route.'}</p> : null}
             </section>
 
-            {result.preliminaryRouteMatches.length > 0 && <div className="rounded-xl border border-[#DCE4EC] p-4">
+            {result.isInputValid && wageIsValid && result.preliminaryRouteMatches.length > 0 && <div className="rounded-xl border border-[#DCE4EC] p-4">
               <h3 className="font-bold text-[#10243A]">{ar ? 'المسارات التي قد تنطبق مبدئياً' : 'Potential preliminary routes'}</h3>
               <ul className="mt-2 space-y-2 text-sm text-[#30485E]">{result.preliminaryRouteMatches.map((item, index) => <li key={index} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#167A66]" /><span>{ar ? item.ar : item.en}</span></li>)}</ul>
             </div>}
 
-            <section className="grid gap-3 lg:grid-cols-3" aria-label={ar ? 'المسارات الأخرى' : 'Other retirement routes'}>
+            {result.isInputValid && wageIsValid && <section className="grid gap-3 lg:grid-cols-3" aria-label={ar ? 'المسارات الأخرى' : 'Other retirement routes'}>
               {[
                 { title: ar ? 'التقاعد المبكر العام · المادة 64/أ' : 'General early retirement · Article 64(a)', checks: earlyPathChecks },
                 { title: ar ? 'المهن الخطرة · المادة 64/ج' : 'Hazardous occupations · Article 64(c)', checks: hazardousPathChecks },
@@ -266,14 +266,14 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
                   <p className={`mt-2 text-xs font-semibold ${allMet ? 'text-[#126B59]' : 'text-[#805B16]'}`}>{allMet ? (ar ? 'تطابق أولي للشروط المدخلة؛ يلزم تأكيد المؤسسة.' : 'Preliminary match on entered conditions; SSC confirmation is required.') : (ar ? 'توجد شروط ناقصة أو غير مثبتة لهذا المسار.' : 'Some conditions for this route are missing or unverified.')}</p>
                 </div>;
               })}
-            </section>
-            {input.insuranceHistory === InsuranceHistoryContext.PRE_2009_TRANSITION && <p className="rounded-lg border border-[#DCE4EC] bg-[#F5F8FA] p-3 text-xs text-[#40566B]">{ar ? 'تنبيه: الشمول قبل 15/10/2009 يرتبط باستثناء تاريخي لسقف الأجر، وليس مسار تقاعد مستقلاً.' : 'Note: coverage before 15 Oct 2009 relates to a historical wage-ceiling exception, not a separate retirement route.'}</p>}
-            {input.insuranceHistory === InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY && <p className="rounded-lg border border-[#E8D9B7] bg-[#FFFBF2] p-3 text-xs text-[#6D5832]">{ar ? 'حالات العجز وإصابة العمل خارج نطاق فحص التقاعد هذا؛ لا تُصنّف هنا بالقبول أو الرفض.' : 'Disability and work-injury claims are outside this retirement check and are not approved or denied here.'}</p>}
+            </section>}
+            {result.isInputValid && wageIsValid && input.insuranceHistory === InsuranceHistoryContext.PRE_2009_TRANSITION && <p className="rounded-lg border border-[#DCE4EC] bg-[#F5F8FA] p-3 text-xs text-[#40566B]">{ar ? 'تنبيه: الشمول قبل 15/10/2009 يرتبط باستثناء تاريخي لسقف الأجر، وليس مسار تقاعد مستقلاً.' : 'Note: coverage before 15 Oct 2009 relates to a historical wage-ceiling exception, not a separate retirement route.'}</p>}
+            {result.isInputValid && wageIsValid && input.insuranceHistory === InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY && <p className="rounded-lg border border-[#E8D9B7] bg-[#FFFBF2] p-3 text-xs text-[#6D5832]">{ar ? 'حالات العجز وإصابة العمل خارج نطاق فحص التقاعد هذا؛ لا تُصنّف هنا بالقبول أو الرفض.' : 'Disability and work-injury claims are outside this retirement check and are not approved or denied here.'}</p>}
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-[#DCE4EC] p-4">
                 <h3 className="font-bold text-[#10243A]">{ar ? 'ما يبدو مستوفى' : 'Conditions that appear met'}</h3>
-                {result.satisfiedConditions.length ? <ul className="mt-2 space-y-2 text-sm text-[#30485E]">{result.satisfiedConditions.map((item, index) => {
+                {result.isInputValid && wageIsValid && result.satisfiedConditions.length ? <ul className="mt-2 space-y-2 text-sm text-[#30485E]">{result.satisfiedConditions.map((item, index) => {
                   const isMislabelledBalance = item.ar.includes('تسجيل رصيد اشتراكات فعلي') || item.en.includes('Active contribution history recorded');
                   const corrected = isMislabelledBalance
                     ? { ar: 'تسجيل ' + (result.actualServiceMonths ?? 0) + ' شهراً من الاشتراكات الفعلية.', en: (result.actualServiceMonths ?? 0) + ' actual contribution months recorded.' }

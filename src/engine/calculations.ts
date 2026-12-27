@@ -537,7 +537,6 @@ export function assessPreliminaryEligibility(
   }
 
   if (input.gender === GenderOption.UNSPECIFIED) {
-    validationErrors.push('MISSING_GENDER');
     missingRequirements.push({
       ar: 'لم يتم تحديد الجنس (مطلوب للتحقق من الفوارق العمرية القانونية بين الذكور والإناث).',
       en: 'Gender not specified (required where statutory age thresholds differ between male and female insured persons).',
@@ -714,10 +713,10 @@ export function assessPreliminaryEligibility(
         (refDate.getDate() < firstCoverageDate.getDate() ? 1 : 0)
       );
     }
-  } else if (computedAgeYears !== null) {
-    // Technical plausibility guard only: do not assume a contribution history
-    // can exceed the elapsed time since age 16 when no first-coverage date is supplied.
-    firstCoverageMonths = Math.max(0, (computedAgeYears - 16) * 12 + (computedAgeMonthsRemainder ?? 0));
+  } else if (computedAgeYears !== null && computedAgeYears >= ELIGIBILITY_PLAUSIBILITY_BOUNDS.youngAgeAdvisoryThresholdYears) {
+    // Technical plausibility guard only, not a legal minimum age: for age 16+,
+    // do not allow more months than elapsed time since the advisory threshold.
+    firstCoverageMonths = Math.max(0, (computedAgeYears - ELIGIBILITY_PLAUSIBILITY_BOUNDS.youngAgeAdvisoryThresholdYears) * 12 + (computedAgeMonthsRemainder ?? 0));
   }
   if (firstCoverageMonths !== null && subscribedMonths !== null && subscribedMonths > firstCoverageMonths) {
     validationErrors.push('TOTAL_EXCEEDS_POSSIBLE_MONTHS');

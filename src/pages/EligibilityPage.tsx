@@ -586,19 +586,19 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
             <label htmlFor="historical-actual-months" className="block text-sm font-semibold text-[#10243A]">
               {dir === 'rtl' ? 'الاشتراكات الفعلية حتى 28 شباط 2014 (إن وجدت)' : 'Actual contributions up to 28 February 2014 (if any)'}
             </label>
-            <input id="historical-actual-months" type="text" inputMode="numeric" value={actualServiceMonthsBefore20140301Input} onChange={(e) => setActualServiceMonthsBefore20140301Input(e.target.value)} placeholder={dir === 'rtl' ? 'مثال: 180' : 'e.g., 180'} aria-invalid={draftValidation.validationErrors.includes('INVALID_HISTORICAL_ACTUAL_MONTHS') || draftValidation.validationErrors.includes('HISTORICAL_ACTUAL_EXCEEDS_TOTAL')} className="font-numeric w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A]" />
+            <input id="historical-actual-months" type="text" inputMode="numeric" value={actualServiceMonthsBefore20140301Input} onChange={(e) => setActualServiceMonthsBefore20140301Input(e.target.value)} placeholder={dir === 'rtl' ? 'مثال: 180' : 'e.g., 180'} aria-invalid={draftValidation.validationErrors.includes('INVALID_HISTORICAL_ACTUAL_MONTHS') || draftValidation.validationErrors.includes('HISTORICAL_ACTUAL_EXCEEDS_TOTAL') || draftValidation.validationErrors.includes('PRE2014_AFTER_FIRST_COVERAGE')} className="font-numeric w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A]" />
             <p className="text-xs leading-relaxed text-[#5A6F82]">
               {dir === 'rtl' ? 'هذا الرقم مطلوب لفحص بعض المسارات الانتقالية في المادة 64/ب/4 والمادة 64/ز. أدخل الاشتراكات الفعلية حتى 28 شباط 2014 كما تظهر في كشف الضمان؛ إذا لم تكن لديك اشتراكات قبل ذلك التاريخ فاتركه فارغاً.' : 'This value is needed for certain transitional routes under Article 64(b)(4) and Article 64(g). Enter actual contributions through 28 February 2014 as shown on your SSC statement; leave blank if you had no contributions before that date.'}
             </p>
             {draftValidation.validationErrors.includes('INVALID_HISTORICAL_ACTUAL_MONTHS') && <p className="text-xs text-[#B42318]">{dir === 'rtl' ? 'أدخل عدداً صحيحاً بين 0 و900، أو اترك الحقل فارغاً.' : 'Enter a whole number from 0 to 900, or leave this field blank.'}</p>}
-            {draftValidation.validationErrors.includes('HISTORICAL_ACTUAL_EXCEEDS_TOTAL') && <p className="text-xs text-[#B42318]">{dir === 'rtl' ? 'الاشتراكات الفعلية قبل 2014 لا يمكن أن تتجاوز إجمالي أشهر الخدمة الفعلية.' : 'Pre-2014 actual contributions cannot exceed total actual-service months.'}</p>}
+            {fieldErrors.filter((code) => ['INVALID_HISTORICAL_ACTUAL_MONTHS','HISTORICAL_ACTUAL_EXCEEDS_TOTAL','PRE2014_AFTER_FIRST_COVERAGE'].includes(code)).map((code) => <p key={code} className="text-xs font-semibold text-[#B42318]" role="alert">{errorText(code)}</p>)}
           </div>
 
           <div className="space-y-1.5">
             <label htmlFor="first-coverage-date" className="block text-sm font-semibold text-[#10243A]">
               {dir === 'rtl' ? 'تاريخ أول شمول بالضمان (للمادة 64/ح)' : 'First Social Security coverage date (Article 64(h))'}
             </label>
-            <input id="first-coverage-date" type="date" value={firstCoverageDateInput} onChange={(e) => setFirstCoverageDateInput(e.target.value)} className="font-numeric w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A]" />
+            <input id="first-coverage-date" type="date" value={firstCoverageDateInput} onChange={(e) => setFirstCoverageDateInput(e.target.value)} aria-invalid={fieldErrors.includes('INVALID_FIRST_COVERAGE_DATE')} className="font-numeric w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A]" />
             <p className="text-xs leading-relaxed text-[#5A6F82]">
               {dir === 'rtl' ? 'اختياري. أدخل تاريخ أول اشتراك لك إذا كان بعد 1 تشرين الأول 2019؛ يلزم للتحقق المبدئي من المسار الخاص في المادة 64/ح.' : 'Optional. Enter the date of your first contribution if it was after 1 October 2019; this is needed for a preliminary check of Article 64(h).'}
             </p>

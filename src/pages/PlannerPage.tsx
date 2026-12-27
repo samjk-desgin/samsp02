@@ -77,7 +77,7 @@ function createDefaultScenario(
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
       currentSubscribedMonthsInput: '120',
       targetRetirementDate: addYearsToYearMonth(5),
-      assumedMonthlyWageInput: '900',
+      assumedMonthlyWageInput: '1000',
       annualWageGrowthPercentInput: '2',
     };
   }
@@ -88,7 +88,7 @@ function createDefaultScenario(
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
       currentSubscribedMonthsInput: '120',
       targetRetirementDate: addYearsToYearMonth(9),
-      assumedMonthlyWageInput: '1150',
+      assumedMonthlyWageInput: '1000',
       annualWageGrowthPercentInput: '2',
     };
   }

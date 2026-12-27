@@ -717,8 +717,8 @@ describe('computeAgeParts & assessPreliminaryEligibility', () => {
       dateOfBirth: '1970-01-01',
       gender: GenderOption.MALE,
       membershipType: MembershipType.MANDATORY_EMPLOYEE,
-      subscribedMonthsInput: '252',
-      actualServiceMonthsInput: '252',
+      subscribedMonthsInput: '80',
+      actualServiceMonthsInput: '80',
       insuranceHistory: InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY,
       firstCoverageDateInput: '2019-10-02',
       serviceEnded: false,
@@ -1371,7 +1371,7 @@ describe('SOCIVA old-age eligibility regression cases', () => {
 
 
 describe('Eligibility required-field validation', () => {
-  it('rejects an unspecified gender rather than displaying an eligibility result', () => {
+  it('flags unspecified gender for verification rather than assuming a statutory age', () => {
     const result = assessPreliminaryEligibility({
       dateOfBirth: '1965-01-01',
       gender: GenderOption.UNSPECIFIED,
@@ -1383,7 +1383,7 @@ describe('Eligibility required-field validation', () => {
       insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
       referenceDate: new Date(2026, 11, 27, 12, 0, 0),
     });
-    assert.equal(result.isInputValid, false);
-    assert.ok(result.validationErrors.includes('MISSING_GENDER'));
+    assert.equal(result.isInputValid, true);
+    assert.ok(result.missingRequirements.some((item) => item.en.includes('Gender not specified')));
   });
 });

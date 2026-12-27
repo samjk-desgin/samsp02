@@ -11,15 +11,18 @@ import { enDictionary } from '../i18n/en';
 import {
   addYearsToYearMonth,
   compareRetirementScenarios,
+  computeAgeParts,
   formatSignedDisplayAmount,
   projectRetirementScenario,
   validateMonthlyWageInput,
 } from '../engine/calculations';
 import {
+  GenderOption,
   MembershipType,
   RetirementScenarioInput,
   ScenarioId,
   ScenarioValidationErrorCode,
+  RetirementScenarioProjection,
 } from '../types/socialSecurity';
 
 interface SavedPlannerComparison {
@@ -32,6 +35,15 @@ interface SavedPlannerComparison {
 
 const SAVED_PLANNER_COMPARISONS_KEY = 'sociva_saved_planner_comparisons';
 const MAX_SAVED_PLANNER_COMPARISONS = 5;
+
+interface AdvisorEligibilityContext {
+  dateOfBirth: string;
+  gender: GenderOption;
+  totalMonths: number;
+  actualMonths: number;
+  membershipType: MembershipType;
+  monthlyWage: string;
+}
 
 function isScenarioInput(value: unknown): value is RetirementScenarioInput {
   if (!value || typeof value !== 'object') return false;
@@ -77,7 +89,7 @@ function createDefaultScenario(
       currentSubscribedMonthsInput: '120',
       targetRetirementDate: addYearsToYearMonth(9),
       assumedMonthlyWageInput: '1150',
-      annualWageGrowthPercentInput: '3',
+      annualWageGrowthPercentInput: '2',
     };
   }
   return {
@@ -99,7 +111,7 @@ function createEmptyScenario(id: ScenarioId, name: string): RetirementScenarioIn
     currentSubscribedMonthsInput: '',
     targetRetirementDate: '',
     assumedMonthlyWageInput: '',
-    annualWageGrowthPercentInput: '0',
+    annualWageGrowthPercentInput: '2',
   };
 }
 
@@ -114,7 +126,16 @@ export function PlannerPage() {
     createDefaultScenario('B', t.planner.scenarioDefaults.nameB)
   );
   const [scenarioC, setScenarioC] = useState<RetirementScenarioInput | null>(null);
-  const applyAdvisorInputs = (months: string, membershipType: MembershipType, wage: string) => {
+  const [advisorEligibilityContext, setAdvisorEligibilityContext] = useState<AdvisorEligibilityContext | null>(null);
+  const applyAdvisorInputs = (months: string, membershipType: MembershipType, wage: string, actualMonths: string, dateOfBirth: string, gender: GenderOption) => {
+    setAdvisorEligibilityContext({
+      dateOfBirth,
+      gender,
+      totalMonths: Number(months),
+      actualMonths: Number(actualMonths),
+      membershipType,
+      monthlyWage: wage,
+    });
     setScenarioA((current) => ({ ...current, currentSubscribedMonthsInput: months, membershipType, assumedMonthlyWageInput: wage }));
     setScenarioB((current) => ({ ...current, currentSubscribedMonthsInput: months, membershipType, assumedMonthlyWageInput: wage }));
     setScenarioC((current) => current ? ({ ...current, currentSubscribedMonthsInput: months, membershipType, assumedMonthlyWageInput: wage }) : current);
@@ -165,7 +186,7 @@ export function PlannerPage() {
           setSavedComparisons((current) => [...cloudItems, ...current.filter((local) => !cloudItems.some((cloud) => cloud.id === local.id))].slice(0, MAX_SAVED_PLANNER_COMPARISONS));
           setSavedNotice(language === 'ar' ? 'تُحفظ المقارنات الجديدة في حسابك؛ وأي مقارنات قديمة محلية تبقى على هذا الجهاز.' : 'New comparisons save to your account; older local comparisons remain on this device.');
         } else {
-          setSavedNotice(language === 'ar' ? 'لا توجد مقارنات في الحساب بعد؛ لم نحذف أي مقارنات محلية.' : 'No account comparisons yet; existing local comparisons were kept.');
+          setSavedNotice(language === 'ar' ? 'لا توجد مقارنات محفوظة في الحساب بعد؛ تُعرض المقارنات المحلية الموجودة على هذا الجهاز.' : 'No account comparisons are saved yet; existing comparisons on this device are still shown.');
         }
       })
       .catch(() => {
@@ -300,11 +321,50 @@ export function PlannerPage() {
     persistSavedComparisons(savedComparisons.filter((item) => item.id !== id));
   };
 
+  const getScenarioOldAgeStatus = (scenario: RetirementScenarioInput, projection: RetirementScenarioProjection | null) => {
+    if (!advisorEligibilityContext || !projection?.isValid) return null;
+    const [year, month] = scenario.targetRetirementDate.split('-').map(Number);
+    const targetDate = new Date(year, month, 0);
+    const ageAtTarget = computeAgeParts(advisorEligibilityContext.dateOfBirth, targetDate);
+    const requiredAge = advisorEligibilityContext.gender === GenderOption.MALE ? 60 : advisorEligibilityContext.gender === GenderOption.FEMALE ? 55 : null;
+    const ageMet = requiredAge !== null && ageAtTarget !== null && ageAtTarget.years >= requiredAge;
+    const totalMet = projection.totalProjectedMonths >= 180;
+    const projectedActualMonths = advisorEligibilityContext.actualMonths + projection.additionalMonthsUntilRetirement;
+    const actualMet = projectedActualMonths >= 84;
+    return { ageAtTarget, requiredAge, ageMet, totalMet, actualMet, projectedActualMonths, allMet: ageMet && totalMet && actualMet };
+  };
+
+  const renderScenarioEligibility = (scenario: RetirementScenarioInput, projection: RetirementScenarioProjection | null) => {
+    const status = getScenarioOldAgeStatus(scenario, projection);
+    return (
+      <section className="rounded-xl border border-[#DCE4EC] bg-[#F8FBFD] p-3" aria-label={language === 'ar' ? 'حالة أهلية السيناريو' : 'Scenario eligibility status'}>
+        <h3 className="text-sm font-bold text-[#10243A]">{language === 'ar' ? 'حالة الأهلية المتوقعة' : 'Projected eligibility status'}</h3>
+        {!status ? (
+          <p className="mt-1 text-xs leading-relaxed text-[#5A6F82]">{language === 'ar' ? 'أدخلي بيانات العمر والجنس والاشتراكات في المستشار التقاعدي أعلاه، ثم اختاري «استخدم بياناتي» لعرض فحص الأهلية لهذا السيناريو.' : 'Enter age, gender and contribution details in the advisor above, then choose “Use my details” to assess this scenario.'}</p>
+        ) : (
+          <>
+            <ul className="mt-2 grid gap-1 text-xs text-[#30485E]">
+              <li>{status.ageMet ? '✅' : '❌'} {language === 'ar' ? 'العمر عند التاريخ المستهدف' : 'Age at target date'}: {status.ageAtTarget?.years ?? '—'} / {status.requiredAge ?? (language === 'ar' ? 'حدّد الجنس' : 'Select gender')}</li>
+              <li>{status.totalMet ? '✅' : '❌'} {language === 'ar' ? 'إجمالي الاشتراكات المتوقع' : 'Projected total contributions'}: {projection?.totalProjectedMonths ?? '—'} / 180</li>
+              <li>{status.actualMet ? '✅' : '❌'} {language === 'ar' ? 'الفعلية المتوقعة، بافتراض استمرار الشمول' : 'Projected actual months, assuming continuous coverage'}: {status.projectedActualMonths} / 84</li>
+            </ul>
+            <p className={`mt-2 text-xs font-semibold ${status.allMet ? 'text-[#126B59]' : 'text-[#805B16]'}`}>
+              {status.allMet
+                ? (language === 'ar' ? 'تبدو شروط العمر والاشتراكات لتقاعد الشيخوخة متحققة عند هذا التاريخ.' : 'Old-age age and contribution conditions appear met by this date.')
+                : (language === 'ar' ? 'لا تكتمل شروط تقاعد الشيخوخة في هذا السيناريو. هذا لا يعني عدم انطباق التقاعد المبكر أو المهن الخطرة أو المسارات الانتقالية.' : 'Old-age conditions are not all met in this scenario. This does not rule out early, hazardous-occupation or transitional routes.')}
+            </p>
+          </>
+        )}
+      </section>
+    );
+  };
+
   const renderScenarioCard = (
     label: string,
     scenario: RetirementScenarioInput,
     onChange: (next: RetirementScenarioInput) => void,
     errorCodes: ScenarioValidationErrorCode[],
+    projection: RetirementScenarioProjection | null,
     onRemove?: () => void
   ) => {
     const hasMonthsErr =
@@ -534,6 +594,7 @@ export function PlannerPage() {
             ))}
           </div>
         )}
+        {renderScenarioEligibility(scenario, projection)}
       </div>
     );
   };
@@ -550,6 +611,27 @@ export function PlannerPage() {
   return (
     <div className="space-y-8">
       <RetirementAdvisor onUsePlannerInputs={applyAdvisorInputs} />
+      <DisclaimerBanner
+        title={language === 'ar' ? 'تنبيه بشأن مشروع تعديل قانون الضمان لعام 2026' : '2026 Social Security amendment notice'}
+        body={language === 'ar' ? 'مشروع التعديل غير نافذ حتى الآن، وقد تتغير أحكامه بعد استكمال الإجراءات الدستورية والنشر الرسمي. لا تطبّق SOCIVA أي بند من المشروع في فحص الأهلية أو السيناريوهات؛ الحسابات مبنية على القانون النافذ فقط.' : 'The 2026 amendment bill is not yet in force and its provisions may change before constitutional completion and official publication. SOCIVA does not apply any draft provisions to eligibility checks or scenarios; calculations use the currently effective law only.'}
+        tone="warning"
+      />
+            {advisorEligibilityContext && (() => {
+        const age = computeAgeParts(advisorEligibilityContext.dateOfBirth);
+        const requiredAge = advisorEligibilityContext.gender === GenderOption.MALE ? 60 : advisorEligibilityContext.gender === GenderOption.FEMALE ? 55 : null;
+        const ageMet = requiredAge !== null && age !== null && age.years >= requiredAge;
+        const totalMet = advisorEligibilityContext.totalMonths >= 180;
+        const actualMet = advisorEligibilityContext.actualMonths >= 84;
+        if (!(ageMet && totalMet && actualMet)) return null;
+        return (
+          <section className="rounded-2xl border border-[#BFE3DA] bg-[#F2FBF8] p-5 shadow-sm">
+            <h2 className="text-lg font-bold text-[#126B59]">{language === 'ar' ? 'سيناريو التقاعد الآن' : 'Retirement now scenario'}</h2>
+            <p className="mt-2 text-sm font-semibold text-[#126B59]">{language === 'ar' ? 'تبدو مستوفياً لشروط العمر والاشتراكات لتقاعد الشيخوخة.' : 'You appear to meet the age and contribution conditions for old-age retirement.'}</p>
+            <p className="mt-1 text-sm text-[#40596D]">{language === 'ar' ? 'يبقى شرط انتهاء الخدمة، ويجب تأكيد سجل الاشتراكات والاستحقاق لدى المؤسسة العامة للضمان الاجتماعي. هذا مؤشر أولي وليس قراراً رسمياً.' : 'Service must also have ended, and SSC must verify the contribution record and entitlement. This is a preliminary indication, not an official decision.'}</p>
+            <p className="mt-2 text-xs text-[#5A6F82]">{language === 'ar' ? 'إجمالي الاشتراكات المسجل ليس رصيد مدخرات شخصياً ولا مبلغاً قابلاً للسحب.' : 'Total contributions are not personal savings or a withdrawable account balance.'}</p>
+          </section>
+        );
+      })()}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
           <p className="text-xs font-bold tracking-[0.08em] text-[#176B87]">
@@ -649,13 +731,15 @@ export function PlannerPage() {
           t.planner.scenarioALabel,
           scenarioA,
           setScenarioA,
-          comparison.scenarioA.errors
+          comparison.scenarioA.errors,
+          comparison.scenarioA
         )}
         {renderScenarioCard(
           t.planner.scenarioBLabel,
           scenarioB,
           setScenarioB,
-          comparison.scenarioB.errors
+          comparison.scenarioB.errors,
+          comparison.scenarioB
         )}
         {scenarioC && projectionC &&
           renderScenarioCard(
@@ -663,6 +747,7 @@ export function PlannerPage() {
             scenarioC,
             setScenarioC,
             projectionC.errors,
+            projectionC,
             () => setScenarioC(null)
           )}
       </section>
@@ -677,6 +762,7 @@ export function PlannerPage() {
       )}
 
       {/* Comparison Matrix */}
+      <p className="rounded-xl border border-[#E8D9B7] bg-[#FFFBF2] p-3 text-xs leading-relaxed text-[#6D5832]">{language === 'ar' ? 'تنبيه: مجموع الاشتراكات المعروض هو مجموع مبالغ الاشتراكات المقدّرة للفروع المشمولة، وليس مدخرات شخصية أو رصيداً نقدياً باسم المشترك.' : 'Note: the displayed contribution total is an estimate of contributions paid to the covered branches, not personal savings or a cash balance owned by the insured person.'}</p>
       <section className="overflow-hidden rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)]">
         <div className="border-b border-[#DCE4EC] px-6 py-4">
           <h2 className="text-base font-bold text-[#10243A]">

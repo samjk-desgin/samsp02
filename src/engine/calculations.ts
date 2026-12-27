@@ -683,21 +683,63 @@ export function assessPreliminaryEligibility(
   const ageBeforeLaw = input.dateOfBirth
     ? computeAgeParts(input.dateOfBirth.trim(), new Date(Date.UTC(2014, 1, 28)))
     : null;
-  const historicalMonthsValidation = validateSubscribedMonthsInput(
-    input.actualServiceMonthsBefore20140301Input ?? '',
-    ELIGIBILITY_PLAUSIBILITY_BOUNDS.maxCareerMonths
-  );
+  const historicalRaw = (input.actualServiceMonthsBefore20140301Input ?? '').trim();
+  const historicalMonthsValidation = historicalRaw === ''
+    ? { isValid: true, errorCode: null, parsedMonths: 0 }
+    : validateSubscribedMonthsInput(historicalRaw, ELIGIBILITY_PLAUSIBILITY_BOUNDS.maxCareerMonths);
   const historicalActualMonths = historicalMonthsValidation.isValid
     ? historicalMonthsValidation.parsedMonths
     : null;
+  const firstCoverageRaw = (input.firstCoverageDateInput ?? '').trim();
+  let firstCoverageMonths: number | null = null;
+  if (firstCoverageRaw) {
+    const firstCoverageDate = new Date(`${firstCoverageRaw}T00:00:00`);
+    const validDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(firstCoverageRaw) &&
+      Number.isFinite(firstCoverageDate.getTime()) &&
+      firstCoverageDate.toISOString().slice(0, 10) === firstCoverageRaw &&
+      firstCoverageDate <= refDate;
+    if (!validDate) {
+      validationErrors.push('INVALID_FIRST_COVERAGE_DATE');
+    } else {
+      firstCoverageMonths = Math.max(0,
+        (refDate.getFullYear() - firstCoverageDate.getFullYear()) * 12 +
+        (refDate.getMonth() - firstCoverageDate.getMonth()) -
+        (refDate.getDate() < firstCoverageDate.getDate() ? 1 : 0)
+      );
+    }
+  } else if (computedAgeYears !== null) {
+    // Technical plausibility guard only: do not assume a contribution history
+    // can exceed the elapsed time since age 16 when no first-coverage date is supplied.
+    firstCoverageMonths = Math.max(0, (computedAgeYears - 16) * 12 + (computedAgeMonthsRemainder ?? 0));
+  }
+  if (firstCoverageMonths !== null && subscribedMonths !== null && subscribedMonths > firstCoverageMonths) {
+    validationErrors.push('TOTAL_EXCEEDS_POSSIBLE_MONTHS');
+    unsatisfiedConditions.push({
+      ar: `إجمالي الاشتراكات (${subscribedMonths}) يتجاوز المدة الممكنة منذ أول شمول (${firstCoverageMonths} شهراً).`,
+      en: `Total contributions (${subscribedMonths}) exceed the possible elapsed coverage period (${firstCoverageMonths} months).`,
+    });
+  }
+  if (firstCoverageMonths !== null && actualServiceMonths !== null && actualServiceMonths > firstCoverageMonths) {
+    validationErrors.push('ACTUAL_EXCEEDS_POSSIBLE_MONTHS');
+    unsatisfiedConditions.push({
+      ar: `الاشتراكات الفعلية (${actualServiceMonths}) تتجاوز المدة الممكنة منذ أول شمول (${firstCoverageMonths} شهراً).`,
+      en: `Actual contributions (${actualServiceMonths}) exceed the possible elapsed coverage period (${firstCoverageMonths} months).`,
+    });
+  }
+  const firstCoverageAfter2014 = firstCoverageRaw > '2014-02-28';
+  if (firstCoverageAfter2014 && historicalActualMonths !== null && historicalActualMonths > 0) {
+    validationErrors.push('PRE2014_AFTER_FIRST_COVERAGE');
+    unsatisfiedConditions.push({
+      ar: 'لا يمكن تسجيل اشتراكات قبل 1 آذار 2014 إذا كان تاريخ أول شمول بعد 28 شباط 2014؛ يجب أن تكون القيمة صفراً.',
+      en: 'Pre-March 2014 contributions must be zero when first coverage began after 28 February 2014.',
+    });
+  }
   const historicalMonthsConsistent = historicalActualMonths !== null &&
     actualServiceMonths !== null && historicalActualMonths <= actualServiceMonths;
-  if ((input.actualServiceMonthsBefore20140301Input ?? '').trim() !== '') {
-    if (!historicalMonthsValidation.isValid) {
-      validationErrors.push('INVALID_HISTORICAL_ACTUAL_MONTHS');
-    } else if (actualServiceMonths !== null && historicalActualMonths! > actualServiceMonths) {
-      validationErrors.push('HISTORICAL_ACTUAL_EXCEEDS_TOTAL');
-    }
+  if (historicalRaw !== '' && !historicalMonthsValidation.isValid) {
+    validationErrors.push('INVALID_HISTORICAL_ACTUAL_MONTHS');
+  } else if (historicalActualMonths !== null && actualServiceMonths !== null && historicalActualMonths > actualServiceMonths) {
+    validationErrors.push('HISTORICAL_ACTUAL_EXCEEDS_TOTAL');
   }
 
   if (

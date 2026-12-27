@@ -1353,7 +1353,17 @@ describe('SOCIVA old-age eligibility regression cases', () => {
   });
 
   it('rejects pre-2014 contributions when first coverage began after February 2014', () => {
-    const result = assess('1965-01-01', GenderOption.MALE, 200, 200, '2015-01-01');
+    const result = assessPreliminaryEligibility({
+      dateOfBirth: '1965-01-01',
+      gender: GenderOption.MALE,
+      membershipType: MembershipType.MANDATORY_EMPLOYEE,
+      subscribedMonthsInput: '200',
+      actualServiceMonthsInput: '200',
+      actualServiceMonthsBefore20140301Input: '1',
+      firstCoverageDateInput: '2015-01-01',
+      insuranceHistory: InsuranceHistoryContext.STANDARD_GENERAL,
+      referenceDate,
+    });
     assert.equal(result.isInputValid, false);
     assert.ok(result.validationErrors.includes('PRE2014_AFTER_FIRST_COVERAGE'));
   });

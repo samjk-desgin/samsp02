@@ -86,9 +86,6 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
   const earlyRouteFirstMet = earlyFirstAgeMet && earlyFirstActualMet;
   const earlyRouteSecondMet = earlySecondAgeMet && earlySecondActualMet;
   const earlyAgeAndMonthsMet = earlyRouteFirstMet || earlyRouteSecondMet;
-  const earlyPathChecks = [
-    { label: ar ? 'انتهاء الخدمة' : 'Service has ended', met: input.serviceEnded === true },
-  ];
   const hazardousMonths = Number(input.hazardousOccupationMonthsLast10YearsInput || 0);
   const hazardousPathChecks = [
     { label: ar ? 'انتهاء الخدمة' : 'Service has ended', met: input.serviceEnded === true },

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+
 
 type Language = 'ar' | 'en';
 type Topic = 'oldAge' | 'early' | 'hazardous' | 'solidarity' | 'coverage' | 'governance';
@@ -112,44 +112,43 @@ const COPY: Record<Language, {
 };
 
 export function Law2026Comparison({ language }: { language: Language }) {
-  const [selected, setSelected] = useState<Topic>('oldAge');
   const copy = COPY[language];
-  const topic = copy.topics[selected];
   return (
     <section className="space-y-4 rounded-2xl border border-[#DCE4EC] bg-white p-5 shadow-[0_5px_22px_rgba(16,36,58,0.045)]" aria-labelledby="law-2026-comparison-title">
       <div className="space-y-2">
-        <p className="text-xs font-bold tracking-wide text-[#176B87]">{language === 'ar' ? 'مقارنة تفاعلية' : 'INTERACTIVE COMPARISON'}</p>
+        <p className="text-xs font-bold tracking-wide text-[#176B87]">{language === 'ar' ? 'مقارنة تشريعية' : 'LEGISLATIVE COMPARISON'}</p>
         <h2 id="law-2026-comparison-title" className="text-xl font-extrabold text-[#10243A]">{copy.title}</h2>
         <p className="text-sm leading-relaxed text-[#52677B]">{copy.intro}</p>
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold leading-relaxed text-amber-950">{copy.status}</div>
       </div>
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label={copy.title}>
-        {TOPICS.map((id) => (
-          <button key={id} type="button" role="tab" aria-selected={selected === id} onClick={() => setSelected(id)}
-            className={`min-h-10 rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${selected === id ? 'bg-[#10243A] text-white' : 'border border-[#DCE4EC] bg-[#F5F8FB] text-[#40566B] hover:bg-[#EAF2F7]'}`}>
-            {copy.topics[id].label}
-          </button>
-        ))}
+      <div className="space-y-3">
+        {TOPICS.map((id) => {
+          const topic = copy.topics[id];
+          return (
+            <details key={id} className="rounded-xl border border-[#DCE4EC] bg-white p-4">
+              <summary className="cursor-pointer text-sm font-bold text-[#10243A]">{topic.label}</summary>
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <article className="rounded-xl border border-[#DCE4EC] bg-[#F8FAFC] p-4">
+                  <h3 className="text-sm font-bold text-[#10243A]">{copy.current}</h3>
+                  <p className="mt-2 text-sm leading-7 text-[#40566B]">{topic.current}</p>
+                </article>
+                <article className="rounded-xl border border-[#B9D7E5] bg-[#F2F9FC] p-4">
+                  <h3 className="text-sm font-bold text-[#125D78]">{copy.proposed}</h3>
+                  <p className="mt-2 text-sm leading-7 text-[#334F63]">{topic.proposed}</p>
+                </article>
+              </div>
+              {topic.caution && <p className="mt-3 rounded-lg bg-[#F5F6F8] p-3 text-xs leading-6 text-[#52677B]">{topic.caution}</p>}
+            </details>
+          );
+        })}
       </div>
-      <div className="grid gap-3 md:grid-cols-2" role="tabpanel">
-        <article className="rounded-xl border border-[#DCE4EC] bg-[#F8FAFC] p-4">
-          <h3 className="text-sm font-bold text-[#10243A]">{copy.current}</h3>
-          <p className="mt-2 text-sm leading-7 text-[#40566B]">{topic.current}</p>
-        </article>
-        <article className="rounded-xl border border-[#B9D7E5] bg-[#F2F9FC] p-4">
-          <h3 className="text-sm font-bold text-[#125D78]">{copy.proposed}</h3>
-          <p className="mt-2 text-sm leading-7 text-[#334F63]">{topic.proposed}</p>
-        </article>
-      </div>
-      {topic.caution && <p className="rounded-lg bg-[#F5F6F8] p-3 text-xs leading-6 text-[#52677B]">{topic.caution}</p>}
       <p className="text-xs leading-6 text-[#687B8D]">{copy.note}</p>
       <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-[#E3E9EF] pt-3 text-xs font-semibold">
-        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill" target="_blank" rel="noreferrer">{language === 'ar' ? 'إقرار المشروع وتعديلات التقاعد الوجوبي' : 'Bill passage and mandatory-retirement amendments'}</a>
-        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/fileserver/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill-2nd-add" target="_blank" rel="noreferrer">{language === 'ar' ? 'تفاصيل التقاعد المبكر العام' : 'General early-retirement details'}</a>
-        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/quixplorer/src/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill-4th-final-add" target="_blank" rel="noreferrer">{language === 'ar' ? 'الصيغة النهائية لمسار المهن الخطرة' : 'Final hazardous-occupation provisions'}</a>
-        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/field/index.php/en/news/lower-house-passes-32-articles-of-overhauled-social-security-law" target="_blank" rel="noreferrer">{language === 'ar' ? 'صندوق التكافل وتوسيع الشمول' : 'Solidarity account and expanded coverage'}</a>
-        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/cb/index.php/en/news/social-security-law-sets-retirement-age-at-62-for-men-57-for-women-ssc" target="_blank" rel="noreferrer">{language === 'ar' ? 'توضيح المؤسسة بشأن سن التقاعد' : 'SSC clarification on retirement ages'}</a>
-        <a className="text-[#176B87] underline underline-offset-4" href="https://www.petra.gov.jo/en/news/social-security-corporation-retains-jd40-increase-for-pensions-below-jd1000" target="_blank" rel="noreferrer">{language === 'ar' ? 'الإبقاء على زيادة 40 ديناراً للرواتب دون 1,000 دينار' : 'JOD 40 increase retained for pensions below JOD 1,000'}</a>
+        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill" target="_blank" rel="noreferrer">{language === 'ar' ? 'بترا: إقرار مجلس النواب لمشروع التعديل' : 'Petra: Lower House approval of the amendment bill'}</a>
+        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/fileserver/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill-2nd-add" target="_blank" rel="noreferrer">{language === 'ar' ? 'بترا: تفاصيل مسار التقاعد المبكر العام' : 'Petra: General early-retirement details'}</a>
+        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/quixplorer/src/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill-4th-final-add" target="_blank" rel="noreferrer">{language === 'ar' ? 'بترا: تفاصيل مسار المهن الخطرة' : 'Petra: Hazardous-occupation details'}</a>
+        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/field/index.php/en/news/lower-house-passes-32-articles-of-overhauled-social-security-law" target="_blank" rel="noreferrer">{language === 'ar' ? 'بترا: صندوق التكافل وتوسيع الشمول' : 'Petra: Solidarity account and expanded coverage'}</a>
+        <a className="text-[#176B87] underline underline-offset-4" href="https://petra.gov.jo/cb/index.php/en/news/social-security-law-sets-retirement-age-at-62-for-men-57-for-women-ssc" target="_blank" rel="noreferrer">{language === 'ar' ? 'بترا: توضيح المؤسسة بشأن سن التقاعد' : 'Petra: SSC clarification on retirement ages'}</a>
       </div>
     </section>
   );

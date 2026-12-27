@@ -907,12 +907,12 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                       </div>
             
                       {/* Missing Information */}
-                      <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6">
+                      <div className="eligibility-missing-requirements rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6">
                         <h2 className="text-base font-bold text-[#10243A]">
                           {t.eligibility.missingRequirementsTitle}
                         </h2>
                         {assessment.missingRequirements.length > 0 ? (
-                          <ul className="mt-3 space-y-2 text-sm text-[#4A3610]">
+                          <ul className="eligibility-missing-list mt-3 space-y-2 text-sm text-[#4A3610]">
                             {assessment.missingRequirements.map((req, idx) => (
                               <li
                                 key={idx}

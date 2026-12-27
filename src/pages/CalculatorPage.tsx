@@ -572,6 +572,11 @@ export function CalculatorPage({
                         <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F6F9FB] px-3 py-2.5">
                           <div className="min-w-0">
                             <p className="text-xs font-bold text-[#10243A]">{savedMembershipLabel} · {formatAmount(item.wageJOD)}</p>
+                            {item.wageJOD > ACTIVE_CONTRIBUTION_RULES.generalWageCeilingJOD && item.wageCeilingApplied !== true && (
+                              <p className="mt-1 text-[11px] font-semibold text-[#9A6415]">
+                                {language === 'ar' ? 'حساب قديم قبل تطبيق السقف' : 'Legacy calculation before the ceiling was applied'}
+                              </p>
+                            )}
                             <p className="mt-1 text-[11px] text-[#607286]">
                               {item.membershipType === MembershipType.MANDATORY_EMPLOYEE && typeof item.fullBranchTotalMonthlyJOD === 'number'
                                 ? (language === 'ar' ? 'الإجمالي الشهري لجميع الفروع' : 'All-branch monthly total')

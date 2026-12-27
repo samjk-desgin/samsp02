@@ -333,6 +333,49 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
           : (dir === 'rtl' ? `ينقصك ${84 - assessment.actualServiceMonths} شهراً فعلياً` : `${84 - assessment.actualServiceMonths} actual months short`),
     },
   ];
+  const fieldErrors = draftValidation.validationErrors;
+  const errorText = (code: string) => {
+    const ar: Record<string, string> = {
+      MISSING_DOB: 'أدخل تاريخ الميلاد.',
+      INVALID_DOB: 'تاريخ الميلاد غير صالح.',
+      FUTURE_DOB: 'تاريخ الميلاد لا يمكن أن يكون في المستقبل.',
+      UNREALISTIC_DOB: 'العمر الناتج غير منطقي.',
+      MISSING_MONTHS: 'أدخل إجمالي أشهر الاشتراك.',
+      INVALID_MONTHS: 'أدخل عدداً صحيحاً من الأشهر.',
+      NEGATIVE_MONTHS: 'لا تقبل الأشهر السالبة.',
+      EXCESSIVE_MONTHS: 'عدد الأشهر يتجاوز الحد الفني المسموح.',
+      MISSING_ACTUAL_MONTHS: 'أدخل عدد الاشتراكات الفعلية.',
+      INVALID_ACTUAL_MONTHS: 'عدد الاشتراكات الفعلية غير صالح.',
+      ACTUAL_EXCEEDS_TOTAL: 'الاشتراكات الفعلية لا تتجاوز الإجمالي.',
+      INVALID_HISTORICAL_ACTUAL_MONTHS: 'أدخل عدداً صحيحاً أو صفراً.',
+      HISTORICAL_ACTUAL_EXCEEDS_TOTAL: 'اشتراكات ما قبل 2014 لا تتجاوز إجمالي الاشتراكات الفعلية.',
+      INVALID_FIRST_COVERAGE_DATE: 'تاريخ أول شمول غير صالح أو يقع في المستقبل.',
+      TOTAL_EXCEEDS_POSSIBLE_MONTHS: 'إجمالي الأشهر يتجاوز المدة الممكنة منذ أول شمول.',
+      ACTUAL_EXCEEDS_POSSIBLE_MONTHS: 'الأشهر الفعلية تتجاوز المدة الممكنة منذ أول شمول.',
+      PRE2014_AFTER_FIRST_COVERAGE: 'يجب أن تكون اشتراكات ما قبل 2014 صفراً لأن أول شمول بعد 28/2/2014.',
+    };
+    const en: Record<string, string> = {
+      MISSING_DOB: 'Enter your date of birth.',
+      INVALID_DOB: 'Date of birth is invalid.',
+      FUTURE_DOB: 'Date of birth cannot be in the future.',
+      UNREALISTIC_DOB: 'The resulting age is implausible.',
+      MISSING_MONTHS: 'Enter total subscribed months.',
+      INVALID_MONTHS: 'Enter a whole number of months.',
+      NEGATIVE_MONTHS: 'Negative months are not accepted.',
+      EXCESSIVE_MONTHS: 'Month count exceeds the technical limit.',
+      MISSING_ACTUAL_MONTHS: 'Enter actual contribution months.',
+      INVALID_ACTUAL_MONTHS: 'Actual contribution months are invalid.',
+      ACTUAL_EXCEEDS_TOTAL: 'Actual contributions cannot exceed the total.',
+      INVALID_HISTORICAL_ACTUAL_MONTHS: 'Enter a whole number or zero.',
+      HISTORICAL_ACTUAL_EXCEEDS_TOTAL: 'Pre-2014 contributions cannot exceed total actual contributions.',
+      INVALID_FIRST_COVERAGE_DATE: 'First coverage date is invalid or in the future.',
+      TOTAL_EXCEEDS_POSSIBLE_MONTHS: 'Total months exceed the possible period since first coverage.',
+      ACTUAL_EXCEEDS_POSSIBLE_MONTHS: 'Actual months exceed the possible period since first coverage.',
+      PRE2014_AFTER_FIRST_COVERAGE: 'Pre-2014 contributions must be zero when first coverage began after 28 February 2014.',
+    };
+    return (dir === 'rtl' ? ar : en)[code] || code;
+  };
+
   const statusTone =
     assessment.preliminaryStatus === 'preliminary_records_complete_pending_legal'
       ? 'border-[#BFE3DA] bg-[#F2FBF8] text-[#10382F]'
@@ -366,6 +409,9 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
         tone="warning"
       />
 
+      <p className="text-xs leading-relaxed text-[#52677B]">
+        {dir === 'rtl' ? 'المصدر: قانون الضمان الاجتماعي رقم (1) لسنة 2014 وتعديلاته، المادة 62/أ. آخر مراجعة مرجعية: 27/12/2026.' : 'Source: Social Security Law No. 1 of 2014 and amendments, Article 62(a). Last reference review: 27 Dec 2026.'}
+      </p>
       <div className="rounded-xl border border-[#DCE4EC] bg-[#F7FAFC] px-4 py-3 text-xs leading-relaxed text-[#40566B]">
         {dir === 'rtl'
           ? 'يفحص النموذج شروط الشيخوخة الاعتيادية، ويعرض تطابقاً أولياً لمسارات التقاعد المبكر العام والمهن الخطرة، والمادة 64/ح عند إدخال تاريخ أول شمول بعد 1 تشرين الأول 2019. الأحكام الانتقالية والقرار النهائي يتطلبان مطابقة كشف الضمان.'
@@ -422,9 +468,8 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                   : 'border-[#CBD6E2] bg-white focus:border-[#176B87]'
               }`}
             />
-            <p className="text-xs leading-relaxed text-[#5A6F82]">
-              {t.eligibility.dobHelp}
-            </p>
+            <p className="text-xs leading-relaxed text-[#5A6F82]">{t.eligibility.dobHelp}</p>
+            {fieldErrors.filter((code) => ['MISSING_DOB','INVALID_DOB','FUTURE_DOB','UNREALISTIC_DOB'].includes(code)).map((code) => <p key={code} className="text-xs font-semibold text-[#B42318]" role="alert">{errorText(code)}</p>)}
           </div>
 
           {/* Gender */}
@@ -503,9 +548,8 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                   : 'border-[#CBD6E2] bg-white focus:border-[#176B87]'
               }`}
             />
-            <p className="text-xs leading-relaxed text-[#5A6F82]">
-              {t.eligibility.subscribedMonthsHelp}
-            </p>
+            <p className="text-xs leading-relaxed text-[#5A6F82]">{t.eligibility.subscribedMonthsHelp}</p>
+            {fieldErrors.filter((code) => ['MISSING_MONTHS','INVALID_MONTHS','NEGATIVE_MONTHS','EXCESSIVE_MONTHS','TOTAL_EXCEEDS_POSSIBLE_MONTHS'].includes(code)).map((code) => <p key={code} className="text-xs font-semibold text-[#B42318]" role="alert">{errorText(code)}</p>)}
           </div>
 
           {/* Actual Service Months */}
@@ -535,6 +579,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                 ? 'أدخل أشهر الاشتراك الفعلية كما تظهر في كشف الضمان؛ وتشمل الاشتراكات الاختيارية المدفوعة والفترات التي يعاملها القانون كخدمة فعلية. لا تخلط بينها وبين مدة شراء استكمال تقاعد الشيخوخة. يجب ألا تتجاوز إجمالي أشهر الاشتراك.'
                 : 'Enter actual contribution months as recorded by SSC, including paid voluntary contributions and periods the law treats as actual service. Do not confuse these with purchased periods used to complete old-age pension eligibility. This value cannot exceed total subscribed months.'}
             </p>
+            {fieldErrors.filter((code) => ['MISSING_ACTUAL_MONTHS','INVALID_ACTUAL_MONTHS','ACTUAL_EXCEEDS_TOTAL','ACTUAL_EXCEEDS_POSSIBLE_MONTHS'].includes(code)).map((code) => <p key={code} className="text-xs font-semibold text-[#B42318]" role="alert">{errorText(code)}</p>)}
           </div>
 
           <div className="space-y-1.5">
@@ -557,6 +602,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
             <p className="text-xs leading-relaxed text-[#5A6F82]">
               {dir === 'rtl' ? 'اختياري. أدخل تاريخ أول اشتراك لك إذا كان بعد 1 تشرين الأول 2019؛ يلزم للتحقق المبدئي من المسار الخاص في المادة 64/ح.' : 'Optional. Enter the date of your first contribution if it was after 1 October 2019; this is needed for a preliminary check of Article 64(h).'}
             </p>
+            {fieldErrors.filter((code) => ['INVALID_FIRST_COVERAGE_DATE'].includes(code)).map((code) => <p key={code} className="text-xs font-semibold text-[#B42318]" role="alert">{errorText(code)}</p>)}
           </div>
 
           <div className="rounded-lg border border-[#DCE4EC] bg-[#F7FAFC] p-3 space-y-3">

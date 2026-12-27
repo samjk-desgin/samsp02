@@ -21,7 +21,7 @@ export const enDictionary: TranslationDictionary = {
     home: 'Home',
     calculator: 'Calculator',
     eligibility: 'Eligibility',
-    planner: 'Retirement Advisor',
+    planner: 'Retirement Planner',
     guide: 'Guide',
     about: 'About Us',
     account: 'My Account',
@@ -98,10 +98,10 @@ export const enDictionary: TranslationDictionary = {
       {
         page: 'planner',
         index: '03',
-        title: 'Personal Retirement Advisor',
+        title: 'Retirement Planner',
         description:
-          'Review potential retirement routes based on your age and contribution history, then compare future coverage scenarios without presenting them as official decisions or pension amounts.',
-        actionLabel: 'Open Retirement Advisor',
+          'Plan a possible retirement date and compare future coverage, wage, and contribution scenarios; the Eligibility Check instead evaluates current qualifying conditions.',
+        actionLabel: 'Open Retirement Planner',
       },
       {
         page: 'guide',

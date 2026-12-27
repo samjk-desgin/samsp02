@@ -127,7 +127,7 @@ export function CalculatorPage({
   const saveCurrentCalculation = async () => {
     if (!calculationResult) return;
     if (!session) {
-      setSavedNotice(language === 'ar' ? 'سجّلي الدخول لحفظ النتيجة في حسابك. ستبقى هذه الصفحة مفتوحة؛ وبعد الدخول اضغطي حفظ مرة أخرى.' : 'Sign in to save this result to your account. This page will stay open; after signing in, press Save again.');
+      setSavedNotice(language === 'ar' ? 'يرجى تسجيل الدخول لحفظ النتيجة في الحساب. ستبقى هذه الصفحة مفتوحة، وبعد تسجيل الدخول يمكن اختيار «حفظ» مرة أخرى.' : 'Sign in to save this result to your account. This page will stay open; after signing in, press Save again.');
       requestAuthentication();
       return;
     }
@@ -441,7 +441,7 @@ export function CalculatorPage({
             {membershipType === MembershipType.MANDATORY_EMPLOYEE && (
               <label className="historical-exception-option flex cursor-pointer items-start gap-2 rounded-md border border-[#E8D9B7] bg-[#FFFBF2] p-3 text-xs leading-relaxed text-[#6D5832]">
                 <input type="checkbox" checked={useVerifiedHistoricalException} onChange={(event) => setUseVerifiedHistoricalException(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#176B87]" />
-                <span className="historical-exception-option__text">{language === 'ar' ? 'لدي استثناء تاريخي موثّق من سقف الأجر العام، وأدخلت الأجر الخاضع للاقتطاع كما هو مثبت في كشف الضمان. لا تفعّلي هذا الخيار لمجرد أن الراتب الإجمالي أعلى من السقف.' : 'I have a documented historical exception to the general wage ceiling and entered the insurable wage exactly as shown on my SSC statement. Do not select this merely because gross salary exceeds the ceiling.'}</span>
+                <span className="historical-exception-option__text">{language === 'ar' ? 'يوجد استثناء تاريخي موثّق من سقف الأجر العام، والأجر المدخل مطابق لما هو مثبت في كشف الضمان. لا يُستخدم هذا الخيار لمجرد أن الراتب الإجمالي أعلى من السقف.' : 'I have a documented historical exception to the general wage ceiling and entered the insurable wage exactly as shown on my SSC statement. Do not select this merely because gross salary exceeds the ceiling.'}</span>
               </label>
             )}
             <div
@@ -453,7 +453,7 @@ export function CalculatorPage({
                   ? 'يُطبّق سقف 3,733 د.أ تلقائياً على الاشتراك الإلزامي العادي. لا يُفعّل الاستثناء إلا عند وجود توثيق رسمي له في كشف الضمان.'
                   : 'The JOD 3,733 ceiling applies automatically to ordinary mandatory coverage. Enable the exception only when it is documented in the SSC statement.')
                 : (language === 'ar'
-                  ? 'في الاشتراك الاختياري، أدخلي الأجر الذي وافقت المؤسسة على اعتماده، وليس الراتب أو الدخل التقديري. الحد الأعلى للمنتسب لأول مرة يرتبط بعمره ومتوسط الأجر لدى المؤسسة، ولمن سبق شموله قواعد مختلفة مرتبطة بأجره السابق والزيادات المسموحة. لا تتحقق هذه الحاسبة من الحد الأعلى الفردي أو شرائح الشمول الجزئي للمهن الحرة.'
+                  ? 'في الاشتراك الاختياري، يُرجى إدخال الأجر الذي وافقت المؤسسة على اعتماده، وليس الراتب أو الدخل التقديري. الحد الأعلى للمنتسب لأول مرة يرتبط بعمره ومتوسط الأجر لدى المؤسسة، ولمن سبق شموله قواعد مختلفة مرتبطة بأجره السابق والزيادات المسموحة. لا تتحقق هذه الحاسبة من الحد الأعلى الفردي أو شرائح الشمول الجزئي للمهن الحرة.'
                   : 'For voluntary coverage, enter the wage SSC has approved, not an estimated salary or income. The first-time applicant’s maximum depends on age and SSC average wage; previously covered applicants follow different rules tied to their prior insured wage and permitted increases. This calculator does not validate individual voluntary wage limits or partial-coverage tiers for self-employed professions.')}
             </div>
 

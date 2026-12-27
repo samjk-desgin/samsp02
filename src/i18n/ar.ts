@@ -300,6 +300,10 @@ export const arDictionary: TranslationDictionary = {
       ACTUAL_EXCEEDS_TOTAL: 'أشهر الاشتراكات الفعلية لا يمكن أن تتجاوز إجمالي أشهر الاشتراك.',
       INVALID_HISTORICAL_ACTUAL_MONTHS: 'اشتراكات الخدمة الفعلية السابقة يجب أن تكون رقماً صحيحاً بين 0 و900.',
       HISTORICAL_ACTUAL_EXCEEDS_TOTAL: 'اشتراكات الخدمة الفعلية السابقة لا يمكن أن تتجاوز إجمالي أشهر الخدمة الفعلية.',
+      TOTAL_EXCEEDS_POSSIBLE_MONTHS: 'إجمالي أشهر الاشتراك يتجاوز المدة الممكنة منذ أول شمول.',
+      ACTUAL_EXCEEDS_POSSIBLE_MONTHS: 'الاشتراكات الفعلية تتجاوز المدة الممكنة منذ أول شمول.',
+      INVALID_FIRST_COVERAGE_DATE: 'تاريخ أول شمول غير صالح أو يسبق تاريخ الميلاد أو يقع في المستقبل.',
+      PRE2014_AFTER_FIRST_COVERAGE: 'يجب أن تكون اشتراكات ما قبل 1 آذار 2014 صفراً إذا كان أول شمول بعد 28 شباط 2014.',
     },
     statusLabels: {
       incomplete_input: 'مدخلات غير مكتملة أو غير صالحة',

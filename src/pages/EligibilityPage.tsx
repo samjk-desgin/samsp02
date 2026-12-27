@@ -295,11 +295,11 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
 
   const standardOldAgeRoute = submittedInput.insuranceHistory === InsuranceHistoryContext.STANDARD_GENERAL ||
     submittedInput.insuranceHistory === InsuranceHistoryContext.PRE_2009_TRANSITION;
-  const requiredOldAgeAge = submittedInput.gender === GenderOption.MALE ? 60 : 55;
-  const oldAgeAgeMet = assessment.computedAgeYears !== null && assessment.computedAgeYears >= requiredOldAgeAge;
+  const requiredOldAgeAge = submittedInput.gender === GenderOption.MALE ? 60 : submittedInput.gender === GenderOption.FEMALE ? 55 : null;
+  const oldAgeAgeMet = requiredOldAgeAge !== null && assessment.computedAgeYears !== null && assessment.computedAgeYears >= requiredOldAgeAge;
   const oldAgeTotalMet = assessment.subscribedMonths !== null && assessment.subscribedMonths >= 180;
   const oldAgeActualMet = assessment.actualServiceMonths !== null && assessment.actualServiceMonths >= 84;
-  const oldAgeSummary = !standardOldAgeRoute
+  const oldAgeSummary = !standardOldAgeRoute || requiredOldAgeAge === null
     ? (dir === 'rtl' ? 'يحتاج تحققاً' : 'Needs verification')
     : oldAgeAgeMet && oldAgeTotalMet && oldAgeActualMet
       ? (dir === 'rtl' ? 'مستوفٍ مبدئياً' : 'Preliminarily met')
@@ -308,9 +308,11 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     {
       label: dir === 'rtl' ? 'العمر' : 'Age',
       met: oldAgeAgeMet,
-      detail: assessment.computedAgeYears === null
-        ? (dir === 'rtl' ? 'العمر غير متاح' : 'Age unavailable')
-        : oldAgeAgeMet
+      detail: requiredOldAgeAge === null
+        ? (dir === 'rtl' ? 'حدّد الجنس لتحديد السن القانوني' : 'Select gender to determine the statutory age')
+        : assessment.computedAgeYears === null
+          ? (dir === 'rtl' ? 'العمر غير متاح' : 'Age unavailable')
+          : oldAgeAgeMet
           ? (dir === 'rtl' ? `المطلوب ${requiredOldAgeAge} سنة — متحقق` : `Required: ${requiredOldAgeAge} years — met`)
           : (dir === 'rtl' ? `ينقصك ${requiredOldAgeAge - assessment.computedAgeYears} سنة` : `${requiredOldAgeAge - assessment.computedAgeYears} years short`),
     },
@@ -337,7 +339,6 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
   const errorText = (code: string) => {
     const ar: Record<string, string> = {
       MISSING_DOB: 'أدخل تاريخ الميلاد.',
-      MISSING_GENDER: 'حدد الجنس لإجراء فحص العمر القانوني.',
       INVALID_DOB: 'تاريخ الميلاد غير صالح.',
       FUTURE_DOB: 'تاريخ الميلاد لا يمكن أن يكون في المستقبل.',
       UNREALISTIC_DOB: 'العمر الناتج غير منطقي.',
@@ -357,7 +358,6 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     };
     const en: Record<string, string> = {
       MISSING_DOB: 'Enter your date of birth.',
-      MISSING_GENDER: 'Select gender to evaluate the statutory age threshold.',
       INVALID_DOB: 'Date of birth is invalid.',
       FUTURE_DOB: 'Date of birth cannot be in the future.',
       UNREALISTIC_DOB: 'The resulting age is implausible.',
@@ -486,8 +486,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
               id="eligibility-gender"
               value={gender}
               onChange={(e) => setGender(e.target.value as GenderOption)}
-              aria-invalid={fieldErrors.includes('MISSING_GENDER')}
-              className={`w-full min-h-[44px] rounded-md border bg-white px-3.5 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${fieldErrors.includes('MISSING_GENDER') ? 'border-[#C93B3B]' : 'border-[#CBD6E2]'}`}
+              className="w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
             >
               <option value={GenderOption.UNSPECIFIED}>
                 {t.eligibility.genderOptions.unspecified}
@@ -500,7 +499,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
               </option>
             </select>
             <p className="text-xs leading-relaxed text-[#5A6F82]">{t.eligibility.genderHelp}</p>
-            {fieldErrors.includes('MISSING_GENDER') && <p className="text-xs font-semibold text-[#B42318]" role="alert">{errorText('MISSING_GENDER')}</p>}
+            {gender === GenderOption.UNSPECIFIED && <p className="text-xs text-[#9A6700]">{dir === 'rtl' ? 'حدّد الجنس لتحديد سن تقاعد الشيخوخة؛ وإلا ستظهر النتيجة «يحتاج تحققاً».' : 'Select gender to determine the old-age threshold; otherwise the result will require verification.'}</p>}
           </div>
 
           {/* Membership Type */}

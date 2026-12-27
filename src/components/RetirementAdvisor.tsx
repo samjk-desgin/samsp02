@@ -74,12 +74,12 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
           {ar ? 'مستشار SOCIVA' : 'SOCIVA ADVISOR'}
         </div>
         <h2 className="mt-2 text-2xl font-extrabold">
-          {ar ? 'المستشار التقاعدي الشخصي' : 'Personal Retirement Advisor'}
+          {ar ? 'مخطط التقاعد' : 'Retirement Planner'}
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/80">
           {ar
-            ? 'أدخل بيانات اشتراكك لتحصل على قراءة أولية لمسارات التقاعد، والشروط التي تبدو مستوفاة، وما يزال بحاجة إلى استكمال أو تحقق.'
-            : 'Enter your coverage details to review preliminary retirement routes, conditions that appear met, and what still needs completion or verification.'}
+            ? 'خطّط لموعد التقاعد وقارن سيناريوهات الاستمرار والأجر والاشتراكات المستقبلية. يختلف عن فحص الأهلية الذي يتحقق من استيفاء الشروط الحالية.'
+            : 'Plan a possible retirement date and compare future coverage, wage, and contribution scenarios. Unlike the Eligibility Check, this tool focuses on future planning rather than current qualification.'}
         </p>
       </div>
 

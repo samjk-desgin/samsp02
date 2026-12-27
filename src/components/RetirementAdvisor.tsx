@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { AlertCircle, CheckCircle2, Clock, Compass, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { assessPreliminaryEligibility, computeAgeParts } from '../engine/calculations';
+import { assessPreliminaryEligibility } from '../engine/calculations';
 import {
   GenderOption,
   InsuranceHistoryContext,
@@ -64,7 +64,6 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
   const oldAgeTotalMet = result?.subscribedMonths !== null && result?.subscribedMonths !== undefined && result.subscribedMonths >= 180;
   const oldAgeActualMet = result?.actualServiceMonths !== null && result?.actualServiceMonths !== undefined && result.actualServiceMonths >= 84;
   const oldAgeReady = Boolean(result?.isInputValid && oldAgeAgeMet && oldAgeTotalMet && oldAgeActualMet);
-  const currentAgeParts = parsedDob ? computeAgeParts(parsedDob) : null;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -191,6 +190,30 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
               </div>
               <p className="mt-3 text-sm leading-relaxed text-[#30485E]">{ar ? result.resultExplanation.ar : result.resultExplanation.en}</p>
             </div>
+
+            <section className="rounded-xl border border-[#DCE4EC] p-4" aria-label={ar ? 'شروط تقاعد الشيخوخة' : 'Old-age retirement conditions'}>
+              <h3 className="font-bold text-[#10243A]">{ar ? 'فحص شروط تقاعد الشيخوخة' : 'Old-age retirement conditions'}</h3>
+              <p className="mt-1 text-xs text-[#607286]">{ar ? 'المادة 62/أ من القانون النافذ. هذا المسار مستقل عن التقاعد المبكر والمهن الخطرة والمسارات الانتقالية.' : 'Article 62(a) under the currently effective law. This route is separate from early retirement, hazardous work and transitional paths.'}</p>
+              {!result.isInputValid && <p className="mt-3 text-sm font-semibold text-[#9E2424]" role="alert">{ar ? 'لا تعرض نتيجة أهلية قبل تصحيح البيانات المطلوبة.' : 'No eligibility outcome is shown until the invalid or missing inputs are corrected.'}</p>}
+              <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+                {[
+                  { label: ar ? 'العمر القانوني' : 'Statutory age', met: oldAgeAgeMet, value: oldAgeThreshold === null ? (ar ? 'حدّد الجنس' : 'Select gender') : oldAgeThreshold + ' ' + (ar ? 'سنة' : 'years'), observed: result.computedAgeYears === null ? '—' : result.computedAgeYears + ' ' + (ar ? 'سنة' : 'years') },
+                  { label: ar ? 'إجمالي الاشتراكات' : 'Total contributions', met: oldAgeTotalMet, value: '180 ' + (ar ? 'شهراً' : 'months'), observed: result.subscribedMonths === null ? '—' : result.subscribedMonths + ' ' + (ar ? 'شهراً' : 'months') },
+                  { label: ar ? 'الاشتراكات الفعلية' : 'Actual contributions', met: oldAgeActualMet, value: '84 ' + (ar ? 'شهراً' : 'months'), observed: result.actualServiceMonths === null ? '—' : result.actualServiceMonths + ' ' + (ar ? 'شهراً' : 'months') },
+                ].map((item) => (
+                  <li key={item.label} className="rounded-lg bg-[#F5F8FA] p-3 text-sm">
+                    <div className="font-semibold text-[#30485E]">{item.label}</div>
+                    <div className="mt-1 flex items-center gap-2 font-bold text-[#10243A]"><span aria-hidden="true">{item.met ? '✅' : '❌'}</span>{item.observed} / {item.value}</div>
+                  </li>
+                ))}
+              </ul>
+              {result.isInputValid && oldAgeReady ? (
+                <div className="mt-3 rounded-lg border border-[#BFE3DA] bg-[#F2FBF8] p-3 text-sm font-semibold text-[#126B59]">
+                  {ar ? 'تبدو مستوفياً لشروط العمر والاشتراكات لتقاعد الشيخوخة' : 'You appear to meet the age and contribution conditions for old-age retirement.'}
+                  <p className="mt-1 font-normal">{ar ? 'يبقى شرط انتهاء الخدمة، مع ضرورة مطابقة السجل وتأكيد الاستحقاق لدى المؤسسة العامة للضمان الاجتماعي.' : 'Service must also have ended, and the Social Security Corporation must verify the record and confirm entitlement.'}</p>
+                </div>
+              ) : result.isInputValid ? <p className="mt-3 text-sm text-[#805B16]">{ar ? 'توجد شروط لم تتحقق بعد أو تحتاج إلى استكمال. هذا لا ينفي احتمال انطباق مسار تقاعد آخر.' : 'One or more old-age conditions are not yet met or need completion. This does not rule out another retirement route.'}</p> : null}
+            </section>
 
             {result.preliminaryRouteMatches.length > 0 && <div className="rounded-xl border border-[#DCE4EC] p-4">
               <h3 className="font-bold text-[#10243A]">{ar ? 'المسارات التي قد تنطبق مبدئياً' : 'Potential preliminary routes'}</h3>

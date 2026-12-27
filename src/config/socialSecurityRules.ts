@@ -16,7 +16,7 @@ export const OFFICIAL_LEGAL_SOURCES: Record<string, LegalSourceReference> = {
       en: 'The Lower House passed the bill in full on 23 December 2026. Article 1, as approved by the Lower House, provides for commencement 90 days after publication in the Official Gazette. As of the latest review, the bill still requires completion of the constitutional process, enactment, and publication; it is not treated as law in force. SOCIVA does not apply its provisions to calculations or eligibility checks before the final text and effective date are verified.',
     },
     effectiveDate: null,
-    url: 'https://www.petra.gov.jo/GetSimple/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill',
+    url: 'https://petra.gov.jo/ar/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill',
     verificationStatus: 'pending_legal_verification',
   },
   sscPortal: {

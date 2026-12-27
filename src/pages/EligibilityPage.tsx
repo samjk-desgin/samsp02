@@ -195,6 +195,11 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (!draftValidation.isInputValid) {
+      setHasSubmittedAssessment(false);
+      setSavedNotice('');
+      return;
+    }
     setSubmittedInput(draftInput);
     setHasSubmittedAssessment(true);
     resultsRef.current?.focus({ preventScroll: true });
@@ -288,6 +293,46 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     err === 'EXCESSIVE_MONTHS'
   );
 
+  const standardOldAgeRoute = submittedInput.insuranceHistory === InsuranceHistoryContext.STANDARD_GENERAL ||
+    submittedInput.insuranceHistory === InsuranceHistoryContext.PRE_2009_TRANSITION;
+  const requiredOldAgeAge = submittedInput.gender === GenderOption.MALE ? 60 : 55;
+  const oldAgeAgeMet = assessment.computedAgeYears !== null && assessment.computedAgeYears >= requiredOldAgeAge;
+  const oldAgeTotalMet = assessment.subscribedMonths !== null && assessment.subscribedMonths >= 180;
+  const oldAgeActualMet = assessment.actualServiceMonths !== null && assessment.actualServiceMonths >= 84;
+  const oldAgeSummary = !standardOldAgeRoute
+    ? (dir === 'rtl' ? 'يحتاج تحققاً' : 'Needs verification')
+    : oldAgeAgeMet && oldAgeTotalMet && oldAgeActualMet
+      ? (dir === 'rtl' ? 'مستوفٍ مبدئياً' : 'Preliminarily met')
+      : (dir === 'rtl' ? 'غير مستوفٍ' : 'Not met');
+  const oldAgeConditionRows = [
+    {
+      label: dir === 'rtl' ? 'العمر' : 'Age',
+      met: oldAgeAgeMet,
+      detail: assessment.computedAgeYears === null
+        ? (dir === 'rtl' ? 'العمر غير متاح' : 'Age unavailable')
+        : oldAgeAgeMet
+          ? (dir === 'rtl' ? `المطلوب ${requiredOldAgeAge} سنة — متحقق` : `Required: ${requiredOldAgeAge} years — met`)
+          : (dir === 'rtl' ? `ينقصك ${requiredOldAgeAge - assessment.computedAgeYears} سنة` : `${requiredOldAgeAge - assessment.computedAgeYears} years short`),
+    },
+    {
+      label: dir === 'rtl' ? 'إجمالي الاشتراكات' : 'Total contributions',
+      met: oldAgeTotalMet,
+      detail: assessment.subscribedMonths === null
+        ? (dir === 'rtl' ? 'الإجمالي غير متاح' : 'Total unavailable')
+        : oldAgeTotalMet
+          ? (dir === 'rtl' ? `${assessment.subscribedMonths} من 180 شهراً — متحقق` : `${assessment.subscribedMonths} of 180 months — met`)
+          : (dir === 'rtl' ? `ينقصك ${180 - assessment.subscribedMonths} شهراً` : `${180 - assessment.subscribedMonths} months short`),
+    },
+    {
+      label: dir === 'rtl' ? 'الاشتراكات الفعلية' : 'Actual contributions',
+      met: oldAgeActualMet,
+      detail: assessment.actualServiceMonths === null
+        ? (dir === 'rtl' ? 'الاشتراكات الفعلية غير متاحة' : 'Actual contributions unavailable')
+        : oldAgeActualMet
+          ? (dir === 'rtl' ? `${assessment.actualServiceMonths} من 84 شهراً — متحقق` : `${assessment.actualServiceMonths} of 84 months — met`)
+          : (dir === 'rtl' ? `ينقصك ${84 - assessment.actualServiceMonths} شهراً فعلياً` : `${84 - assessment.actualServiceMonths} actual months short`),
+    },
+  ];
   const statusTone =
     assessment.preliminaryStatus === 'preliminary_records_complete_pending_legal'
       ? 'border-[#BFE3DA] bg-[#F2FBF8] text-[#10382F]'
@@ -658,10 +703,18 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                             {t.eligibility.resultsTitle}
                           </p>
                           <p className="mt-1.5 text-base font-bold">
-                            {t.eligibility.statusLabels[assessment.preliminaryStatus]}
+                            {oldAgeSummary}
                           </p>
                         </div>
             
+                        <div className="grid grid-cols-1 gap-2 border-t border-black/10 pt-3 sm:grid-cols-3">
+                          {oldAgeConditionRows.map((item) => (
+                            <div key={item.label} className="rounded-lg border border-black/10 bg-white/60 p-3">
+                              <p className="text-xs font-bold">{item.met ? '✅' : '❌'} {item.label}</p>
+                              <p className="mt-1 text-xs leading-relaxed">{item.detail}</p>
+                            </div>
+                          ))}
+                        </div>
                         <div className="grid grid-cols-1 gap-4 border-t border-black/10 pt-4 sm:grid-cols-3">
                           <div>
                             <span className="block text-xs opacity-80">
@@ -816,8 +869,14 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                         )}
                       </div>
             
+                      {/* Legal references are collapsed by default to keep the result readable. */}
+                      <details className="overflow-hidden rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)]">
+                        <summary className="cursor-pointer px-5 py-4 text-sm font-bold text-[#10243A]">
+                          {dir === 'rtl' ? 'المواد القانونية والمصادر (عرض عند الحاجة)' : 'Legal articles and sources (expand when needed)'}
+                        </summary>
+                        <div className="border-t border-[#DCE4EC]">
                       {/* Legal Conditions Checklist */}
-                      <div className="overflow-hidden rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)]">
+                      <div className="overflow-hidden">
                         <div className="border-b border-[#DCE4EC] px-6 py-4">
                           <h2 className="text-base font-bold text-[#10243A]">
                             {t.eligibility.conditionsTableTitle}
@@ -867,7 +926,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                       </div>
             
                       {/* Sources & Cross-Navigation */}
-                      <div className="rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-6 space-y-4">
+                      <div className="p-5 space-y-4">
                         <h2 className="text-sm font-bold text-[#10243A]">
                           {t.eligibility.sourcesTitle}
                         </h2>
@@ -926,6 +985,8 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                           </div>
                         )}
                       </div>
+                        </div>
+                      </details>
             </>
           )}
 

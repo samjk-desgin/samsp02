@@ -744,7 +744,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
           ) : (
             <>
               {/* Status & Explanation Card */}
-                      <div className={`rounded-lg border p-5 space-y-4 ${statusTone}`}>
+                      <div className={`eligibility-result-status rounded-lg border p-5 space-y-4 ${statusTone}`}>
                         <div>
                           <p className="text-xs font-medium opacity-80">
                             {t.eligibility.resultsTitle}
@@ -756,7 +756,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
             
                         <div className="grid grid-cols-1 gap-2 border-t border-black/10 pt-3 sm:grid-cols-3">
                           {oldAgeConditionRows.map((item) => (
-                            <div key={item.label} className="rounded-lg border border-black/10 bg-white/60 p-3">
+                            <div key={item.label} className="eligibility-result-metric rounded-lg border border-black/10 bg-white/60 p-3">
                               <p className="text-xs font-bold">{item.met ? '✅' : '❌'} {item.label}</p>
                               <p className="mt-1 text-xs leading-relaxed">{item.detail}</p>
                             </div>

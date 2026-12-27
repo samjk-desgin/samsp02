@@ -685,12 +685,17 @@ export function assessPreliminaryEligibility(
     ? computeAgeParts(input.dateOfBirth.trim(), new Date(Date.UTC(2014, 1, 28)))
     : null;
   const historicalRaw = (input.actualServiceMonthsBefore20140301Input ?? '').trim();
-  const historicalMonthsValidation = historicalRaw === ''
-    ? { isValid: true, errorCode: null, parsedMonths: 0 }
-    : validateSubscribedMonthsInput(historicalRaw, ELIGIBILITY_PLAUSIBILITY_BOUNDS.maxCareerMonths);
-  const historicalActualMonths = historicalMonthsValidation.isValid
-    ? historicalMonthsValidation.parsedMonths
-    : null;
+  const historicalMonthsValidation = validateSubscribedMonthsInput(
+    historicalRaw,
+    ELIGIBILITY_PLAUSIBILITY_BOUNDS.maxCareerMonths
+  );
+  // Blank means "unknown" for transitional-route assessment, not zero.
+  // When first coverage is after 28 February 2014, blank is accepted as no pre-2014 service.
+  const historicalActualMonths = historicalRaw === ''
+    ? null
+    : historicalMonthsValidation.isValid
+      ? historicalMonthsValidation.parsedMonths
+      : null;
   const firstCoverageRaw = (input.firstCoverageDateInput ?? '').trim();
   let firstCoverageMonths: number | null = null;
   if (firstCoverageRaw) {

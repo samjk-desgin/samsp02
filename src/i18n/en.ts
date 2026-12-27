@@ -279,7 +279,7 @@ export const enDictionary: TranslationDictionary = {
     insuranceHistoryLabel: 'Relevant Insurance History',
     insuranceHistoryHelp: 'This checker covers old-age and early-retirement routes. Coverage before 15 October 2009 relates to a historical wage-ceiling exception, not a separate retirement route; disability and work-injury claims are outside this check.',
     insuranceHistoryOptions: {
-      [InsuranceHistoryContext.STANDARD_GENERAL]: 'Standard general contribution history',
+      [InsuranceHistoryContext.STANDARD_GENERAL]: 'General coverage record',
       [InsuranceHistoryContext.PRE_2009_TRANSITION]: 'Coverage before 15 October 2009 (historical wage-ceiling exception only)',
       [InsuranceHistoryContext.HAZARDOUS_OCCUPATION]: 'Hazardous occupation service history',
       [InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY]: 'Disability or work-injury case (outside retirement checker)',
@@ -630,7 +630,7 @@ export const enDictionary: TranslationDictionary = {
   },
   footer: {
     description:
-      'Independent individual helper providing simplified Jordan Social Security contribution tools, preliminary checks, and guidance for employees and voluntary subscribers.',
+      'Simplified Jordan Social Security contribution tools, preliminary checks, and guidance for employees and voluntary subscribers.',
     navigationTitle: 'Services & Pages',
     referencesTitle: 'Official Sources',
     officialPortalLink: 'Social Security Corporation Official Portal (ssc.gov.jo)',

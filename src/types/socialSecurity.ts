@@ -145,6 +145,7 @@ export interface EligibilityAssessmentInput {
 }
 
 export type EligibilityValidationErrorCode =
+  | 'MISSING_GENDER'
   | 'MISSING_DOB'
   | 'INVALID_DOB'
   | 'FUTURE_DOB'

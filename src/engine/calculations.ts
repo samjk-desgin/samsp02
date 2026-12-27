@@ -537,6 +537,7 @@ export function assessPreliminaryEligibility(
   }
 
   if (input.gender === GenderOption.UNSPECIFIED) {
+    validationErrors.push('MISSING_GENDER');
     missingRequirements.push({
       ar: 'لم يتم تحديد الجنس (مطلوب للتحقق من الفوارق العمرية القانونية بين الذكور والإناث).',
       en: 'Gender not specified (required where statutory age thresholds differ between male and female insured persons).',

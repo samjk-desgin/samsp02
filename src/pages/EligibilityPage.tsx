@@ -422,24 +422,28 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
       </div>
 
       <DisclaimerBanner
-        title={t.common.fictionalDataNotice}
+        title={dir === 'rtl' ? 'أداة إرشادية' : 'Guidance tool'}
         body={t.eligibility.privacyBanner}
         tone="privacy"
       />
 
       <DisclaimerBanner
-        title={t.eligibility.proposedLawNoticeTitle}
-        body={t.eligibility.proposedLawNoticeBody}
+        title={dir === 'rtl' ? 'مشروع تعديل قانون الضمان لسنة 2026 — غير نافذ بعد' : '2026 Social Security amendment bill — not yet in force'}
+        body={dir === 'rtl'
+          ? 'أقرت لجنة العمل والتنمية الاجتماعية في مجلس الأعيان مشروع القانون المعدل لقانون الضمان الاجتماعي لسنة 2026 كما ورد من مجلس النواب بتاريخ 27/12/2026. هذا إقرار من اللجنة وليس نفاذاً للقانون؛ ولا تزال الإجراءات الدستورية والنشر في الجريدة الرسمية مطلوبة. وحتى دخوله حيز النفاذ، يعتمد هذا الفحص أحكام قانون الضمان الاجتماعي النافذ.'
+          : 'On 27 Dec 2026, the Senate Labour and Social Development Committee approved the 2026 Social Security amendment bill as received from the House of Representatives. Committee approval does not bring the bill into force; the remaining constitutional steps and publication in the Official Gazette are still required. Until it takes effect, this check uses the currently effective Social Security Law.'}
         tone="warning"
       />
 
       <p className="text-xs leading-relaxed text-[#52677B]">
-        {dir === 'rtl' ? 'المصدر: قانون الضمان الاجتماعي رقم (1) لسنة 2014 وتعديلاته، المادة 62/أ. آخر مراجعة مرجعية: 27/12/2026.' : 'Source: Social Security Law No. 1 of 2014 and amendments, Article 62(a). Last reference review: 27 Dec 2026.'}
+        {dir === 'rtl'
+          ? 'المرجع القانوني للفحص: قانون الضمان الاجتماعي رقم (1) لسنة 2014 وتعديلاته النافذة، ومنه المادة 62/أ والمادة 64. آخر مراجعة مرجعية: 27/12/2026.'
+          : 'Legal basis: Social Security Law No. 1 of 2014 and amendments in force, including Articles 62(a) and 64. Last reference review: 27 Dec 2026.'}
       </p>
       <div className="rounded-xl border border-[#DCE4EC] bg-[#F7FAFC] px-4 py-3 text-xs leading-relaxed text-[#40566B]">
         {dir === 'rtl'
-          ? 'يفحص النموذج شروط الشيخوخة الاعتيادية، ويعرض تطابقاً أولياً لمسارات التقاعد المبكر العام والمهن الخطرة، والمادة 64/ح عند إدخال تاريخ أول شمول بعد 1 تشرين الأول 2019. الأحكام الانتقالية والقرار النهائي يتطلبان مطابقة كشف الضمان.'
-          : 'The form checks standard old-age thresholds and preliminary matches for general early retirement, hazardous-occupation routes, and Article 64(h) when a first-coverage date after 1 October 2019 is entered. Transitional clauses and final entitlement require official SSC record verification.'}
+          ? 'تعتمد أداة فحص الأهلية على أحكام القانون النافذ، وتفحص شروط الشيخوخة الاعتيادية ومسارات التقاعد المبكر العام والمهن الخطرة والأحكام الانتقالية ذات الصلة بالمادة 64. النتائج إرشادية وأولية، ويستلزم القرار النهائي مطابقة كشف الضمان والجهة المختصة.'
+          : 'This guidance tool applies the currently effective law and checks standard old-age eligibility, general early-retirement and hazardous-occupation routes, and relevant transitional provisions under Article 64. Results are preliminary; final entitlement requires verification against the official SSC record and competent authority.'}
       </div>
       <p className="text-xs">
         <a href="https://petra.gov.jo/ar/index.php/en/news/lower-house-passes-2026-social-security-amendment-bill" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#176B87] underline underline-offset-2">

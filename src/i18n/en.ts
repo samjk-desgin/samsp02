@@ -256,7 +256,7 @@ export const enDictionary: TranslationDictionary = {
     privacyBanner:
       'Privacy Notice: This check never asks for National ID numbers, employer IDs, or personal login credentials.',
     proposedLawNoticeTitle: 'Notice about the 2026 Social Security Law amendment draft',
-    proposedLawNoticeBody: 'As of December 27, 2026, the parliamentary Labour Committee has agreed on amendments to the draft bill and stated that it will undergo broader discussion in the House. SOCIVA does not treat these proposals as enacted law. This check therefore uses the currently published Article 62 rules (age 60 for men and 55 for women, with 180 contributions including 84 actual contributions) until an amending law is passed and officially published.',
+    proposedLawNoticeBody: 'The House of Representatives passed the 2026 Social Security amendment bill on 23 December 2026, but it is not yet in force and still requires completion of the constitutional process and publication in the Official Gazette. Conditions may change in the final enacted text. SOCIVA does not apply any draft provisions to calculations or eligibility checks; it continues to use the currently effective Article 62(a) rules: age 60 for men and 55 for women, with 180 contributions including 84 actual contributions.',
     proposedLawNoticeLink: 'Follow the draft bill updates from Jordan News Agency (Petra)',
     formTitle: 'Preliminary Check Inputs',
     sampleDataNotice:

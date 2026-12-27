@@ -174,7 +174,7 @@ export function CalculatorPage({
       )].slice(0, MAX_SAVED_CALCULATIONS);
       setSavedCalculations(next);
       try { window.localStorage.setItem(SAVED_CALCULATIONS_KEY, JSON.stringify(next)); } catch { /* Keep the current session usable. */ }
-      setSavedNotice(language === 'ar' ? 'حُفظت النتيجة على هذا الجهاز فقط. سجّلي الدخول للحفظ في حسابك.' : 'Saved on this device only. Sign in to save to your account.');
+      setSavedNotice(language === 'ar' ? 'حُفظت النتيجة على هذا الجهاز فقط. يتطلب الحفظ في الحساب تسجيل الدخول.' : 'Saved on this device only. Sign in to save to your account.');
     } catch {
       const next = [saved, ...savedCalculations.filter((item) =>
         !(item.membershipType === saved.membershipType && item.wageJOD === saved.wageJOD)

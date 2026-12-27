@@ -300,6 +300,10 @@ export const enDictionary: TranslationDictionary = {
       ACTUAL_EXCEEDS_TOTAL: 'Actual contribution months cannot exceed total subscribed months.',
       INVALID_HISTORICAL_ACTUAL_MONTHS: 'Pre-2014 actual-service months must be a whole number from 0 to 900.',
       HISTORICAL_ACTUAL_EXCEEDS_TOTAL: 'Pre-2014 actual-service months cannot exceed total actual-service months.'
+      TOTAL_EXCEEDS_POSSIBLE_MONTHS: 'Total contribution months exceed the possible period since first coverage.',
+      ACTUAL_EXCEEDS_POSSIBLE_MONTHS: 'Actual contribution months exceed the possible period since first coverage.',
+      INVALID_FIRST_COVERAGE_DATE: 'First coverage date is invalid, before date of birth, or in the future.',
+      PRE2014_AFTER_FIRST_COVERAGE: 'Pre-1 March 2014 contributions must be zero if first coverage began after 28 February 2014.',
     },
     statusLabels: {
       incomplete_input: 'Incomplete or invalid test inputs',

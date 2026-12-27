@@ -436,7 +436,7 @@ export function CalculatorPage({
               id="wage-input-help"
               className="text-xs leading-relaxed text-[#5A6F82]"
             >
-              {t.calculator.wageInputHelp}
+              {language === 'ar' ? 'يرجى إدخال الأجر الشهري المعتمد للاقتطاع لدى الضمان، وقد يختلف عن الراتب الإجمالي.' : t.calculator.wageInputHelp}
             </p>
             {membershipType === MembershipType.MANDATORY_EMPLOYEE && (
               <label className="historical-exception-option flex cursor-pointer items-start gap-2 rounded-md border border-[#E8D9B7] bg-[#FFFBF2] p-3 text-xs leading-relaxed text-[#6D5832]">
@@ -450,8 +450,8 @@ export function CalculatorPage({
             >
               {membershipType === MembershipType.MANDATORY_EMPLOYEE
                 ? (language === 'ar'
-                  ? 'أدخلي الأجر الخاضع للاقتطاع لدى الضمان، وليس بالضرورة كامل الراتب الإجمالي. تطبق الحاسبة سقف الأجر العام لعام 2026 (3,733 د.أ) تلقائياً على الاشتراك الإلزامي العادي. إذا كان لديك استثناء تاريخي موثّق، فعّلي الخيار أعلاه وأدخلي الأجر المعتمد كما يظهر في كشف الضمان.'
-                  : 'Enter the wage subject to SSC deductions, which may differ from gross pay. The calculator automatically applies the 2026 general ceiling (JOD 3,733) to ordinary mandatory coverage. If you have a documented historical exception, select the option above and enter the approved wage shown on your SSC statement.')
+                  ? 'يُطبّق سقف 3,733 د.أ تلقائياً على الاشتراك الإلزامي العادي. لا يُفعّل الاستثناء إلا عند وجود توثيق رسمي له في كشف الضمان.'
+                  : 'The JOD 3,733 ceiling applies automatically to ordinary mandatory coverage. Enable the exception only when it is documented in the SSC statement.')
                 : (language === 'ar'
                   ? 'في الاشتراك الاختياري، أدخلي الأجر الذي وافقت المؤسسة على اعتماده، وليس الراتب أو الدخل التقديري. الحد الأعلى للمنتسب لأول مرة يرتبط بعمره ومتوسط الأجر لدى المؤسسة، ولمن سبق شموله قواعد مختلفة مرتبطة بأجره السابق والزيادات المسموحة. لا تتحقق هذه الحاسبة من الحد الأعلى الفردي أو شرائح الشمول الجزئي للمهن الحرة.'
                   : 'For voluntary coverage, enter the wage SSC has approved, not an estimated salary or income. The first-time applicant’s maximum depends on age and SSC average wage; previously covered applicants follow different rules tied to their prior insured wage and permitted increases. This calculator does not validate individual voluntary wage limits or partial-coverage tiers for self-employed professions.')}
@@ -542,14 +542,6 @@ export function CalculatorPage({
                 </div>
               )}
 
-              {calculationResult.largeWageAdvisory && (
-                <DisclaimerBanner
-                  title={t.calculator.largeWageAdvisoryTitle}
-                  body={t.calculator.largeWageAdvisoryBody}
-                  tone="warning"
-                />
-              )}
-
               <div className="space-y-3 rounded-2xl border border-[#DCE4EC] bg-white p-4 shadow-[0_3px_14px_rgba(16,36,58,0.03)]">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -594,7 +586,8 @@ export function CalculatorPage({
                                   : t.calculator.annualSummaryTitle}: <span className="font-numeric font-semibold">{formatAmount(item.fullBranchTotalAnnualJOD ?? item.annualTotalJOD)}</span>
                             </p>
                             <p className="mt-1 text-[10px] text-[#8493A2]">{new Date(item.savedAt).toLocaleString(language === 'ar' ? 'ar-JO' : 'en-US')}</p>
-                            <p className="mt-1 text-[10px] leading-relaxed text-[#8A5A16]">{language === 'ar' ? 'الأرقام أعلاه لقطة وقت الحفظ وقد لا تعكس القواعد الحالية. اضغطي «استخدام» لإعادة الحساب وفق القواعد الحالية.' : 'These figures are a snapshot from the save date and may not reflect current rules. Select “Use” to recalculate under current rules.'}</p>
+                            <p className="mt-1 text-[10px] leading-relaxed text-[#8A5A16]">{language === 'ar' ? 'حالة السقف عند الحفظ: ' + (item.wageCeilingApplied ? 'تم تطبيق السقف' : item.wageCeilingTreatment === 'verified_historical_exception' ? 'استثناء تاريخي مفعّل' : 'لم يُطبّق السقف') : 'Saved ceiling status: ' + (item.wageCeilingApplied ? 'Ceiling applied' : item.wageCeilingTreatment === 'verified_historical_exception' ? 'Historical exception enabled' : 'Ceiling not applied')}</p>
+                            <p className="mt-1 text-[10px] leading-relaxed text-[#8493A2]">{language === 'ar' ? 'هذه لقطة وقت الحفظ؛ يمكن اختيار «استخدام» لإعادة الاحتساب وفق القواعد الحالية.' : 'This is a saved snapshot; select “Use” to recalculate under current rules.'}</p>
                           </div>
                           <div className="flex shrink-0 items-center gap-1">
                             <button type="button" onClick={() => { setMembershipType(item.membershipType); setUseVerifiedHistoricalException(item.wageCeilingTreatment === 'verified_historical_exception'); setWageInput(String(item.wageJOD)); setIsDefaultWageUntouched(false); setSavedNotice(language === 'ar' ? 'تمت استعادة المدخلات؛ ستُعاد الآن إعادة احتساب النتيجة وفق القواعد الحالية.' : 'Inputs restored; the result will be recalculated under current rules.'); }} className="min-h-[36px] rounded-lg px-3 text-xs font-semibold text-[#176B87] hover:bg-[#EAF3F8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BC5]">{language === 'ar' ? 'استخدام' : 'Use'}</button>
@@ -657,7 +650,11 @@ export function CalculatorPage({
                   <p className="font-numeric mt-1.5 text-lg font-bold text-[#10243A]">
                     {formatAmount(calculationResult.enteredMonthlyWageJOD)}
                   </p>
-                  {calculationResult.wageCeilingApplied && <p className="mt-1 text-[11px] leading-relaxed text-[#9A6700]">{language === 'ar' ? `أساس الاقتطاع بعد تطبيق السقف: ${formatAmount(calculationResult.monthlyInsuredWageJOD)}` : `Insurable wage after ceiling: ${formatAmount(calculationResult.monthlyInsuredWageJOD)}`}</p>}
+                  {isMandatory && (calculationResult.wageCeilingApplied
+                    ? <p role="status" className="mt-1 text-[11px] font-bold leading-relaxed text-[#9A6700]">{language === 'ar' ? 'تم تطبيق السقف · أساس الاقتطاع: ' + formatAmount(calculationResult.monthlyInsuredWageJOD) : 'Ceiling applied · Insurable wage: ' + formatAmount(calculationResult.monthlyInsuredWageJOD)}</p>
+                    : useVerifiedHistoricalException
+                      ? <p role="status" className="mt-1 text-[11px] font-semibold leading-relaxed text-[#176B87]">{language === 'ar' ? 'الاستثناء التاريخي مفعّل؛ لم يُطبّق السقف العام.' : 'Historical exception enabled; the general ceiling was not applied.'}</p>
+                      : null)}
                   <p className="font-numeric mt-1 text-xs text-[#5A6F82]">
                     {formatAmount(roundToCurrency(calculationResult.enteredMonthlyWageJOD * 12))} · {t.common.perYear}
                   </p>
@@ -1064,21 +1061,17 @@ export function CalculatorPage({
           )}
 
           {/* Sources & Calculation Methodology */}
-          <div className="space-y-5 rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5 sm:p-6">
-            <div className="space-y-2 border-b border-[#EEF2F6] pb-4">
-              <div className="flex items-center gap-2">
-                <BookOpenCheck
-                  className="h-4 w-4 shrink-0 text-[#176B87]"
-                  aria-hidden="true"
-                />
-                <h2 className="text-base font-bold text-[#10243A]">
-                  {t.calculator.ruleInspectorTitle}
-                </h2>
-              </div>
-              <p className="text-xs leading-relaxed text-[#4B6073]">
-                {t.calculator.methodologyNonOfficialNotice}
-              </p>
-            </div>
+          <details className="group space-y-5 rounded-2xl border border-[#DCE4EC] bg-white shadow-[0_5px_22px_rgba(16,36,58,0.045)] p-5 sm:p-6">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 border-b border-[#EEF2F6] pb-4 [&::-webkit-details-marker]:hidden">
+              <span className="flex items-center gap-2">
+                <BookOpenCheck className="h-4 w-4 shrink-0 text-[#176B87]" aria-hidden="true" />
+                <span className="text-base font-bold text-[#10243A]">{t.calculator.ruleInspectorTitle}</span>
+              </span>
+              <span className="text-xs font-semibold text-[#176B87]">{language === 'ar' ? 'عرض الشرح القانوني والمنهجية' : 'Show legal notes & methodology'}</span>
+            </summary>
+            <p className="text-xs leading-relaxed text-[#4B6073]">
+              {t.calculator.methodologyNonOfficialNotice}
+            </p>
 
             {/* Group 1: Active Isolated Parameters */}
             <div className="space-y-2">
@@ -1091,7 +1084,13 @@ export function CalculatorPage({
                     {t.calculator.ruleInspectorFields.scope}
                   </dt>
                   <dd className="text-[#10243A] sm:col-span-2">
-                    {pickText(ACTIVE_CONTRIBUTION_RULES.branchScope)}
+                    {isMandatory
+                      ? (language === 'ar'
+                        ? 'تشمل الحاسبة الاشتراكات الاعتيادية للفروع الأربعة للموظف الإلزامي: الشيخوخة والعجز والوفاة، وإصابات العمل، والأمومة، والتعطل عن العمل. يظهر تفصيل فرع الشيخوخة والعجز والوفاة منفصلاً، ثم إجمالي الفروع.'
+                        : 'For mandatory employees, the calculator covers the four standard branches: old-age, disability & death; work injury; maternity; and unemployment. OADD is itemized separately, followed by the all-branch total.')
+                      : (language === 'ar'
+                        ? 'للاشتراك الاختياري المعتاد، تُحسب حصة فرع الشيخوخة والعجز والوفاة بنسبة 17.5% فقط؛ ولا تشمل هذه الحاسبة الفروع المرتبطة بالمنشأة أو شرائح الشمول الجزئي للمهن الحرة.'
+                        : 'For standard voluntary coverage, only the 17.5% OADD contribution is calculated; employer-linked branches and partial self-employed coverage tiers are not included.')}
                   </dd>
                 </div>
                 <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
@@ -1117,25 +1116,6 @@ export function CalculatorPage({
                   </dt>
                   <dd className="text-[#172B3A] sm:col-span-2">
                     {t.calculator.ruleInspectorFields.roundingMethodValue}
-                  </dd>
-                </div>
-                <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
-                  <dt className="font-medium text-[#5A6F82]">
-                    {t.calculator.ruleInspectorFields.internalAdvisoryThreshold}
-                  </dt>
-                  <dd className="text-[#172B3A] sm:col-span-2">
-                    {
-                      t.calculator.ruleInspectorFields
-                        .internalAdvisoryThresholdValue
-                    }
-                  </dd>
-                </div>
-                <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
-                  <dt className="font-medium text-[#5A6F82]">
-                    {t.calculator.ruleInspectorFields.ruleId}
-                  </dt>
-                  <dd className="font-numeric font-medium text-[#10243A] sm:col-span-2">
-                    {ACTIVE_CONTRIBUTION_RULES.ruleId}
                   </dd>
                 </div>
                 <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
@@ -1226,7 +1206,7 @@ export function CalculatorPage({
                 </div>
               </dl>
             </div>
-          </div>
+          </details>
         </section>
       </div>
 

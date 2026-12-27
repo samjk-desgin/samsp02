@@ -330,8 +330,8 @@ export function CalculatorPage({
       <DisclaimerBanner
         title={language === 'ar' ? 'نطاق المعاينة' : 'Preview scope'}
         body={language === 'ar'
-          ? 'المعاينة الأساسية أدناه تخص تأمين الشيخوخة والعجز والوفاة فقط: 6.5% على الموظف و11% على صاحب العمل (17.5% إجمالاً لهذا الفرع). للموظف الإلزامي اعرض أيضاً مجموع الفروع الاعتيادية بصورة منفصلة أدناه؛ وقد تختلف النسب حسب فئة الشمول والمنشأة.'
-          : 'The base preview below covers Old-Age, Disability & Death only: 6.5% employee and 11% employer (17.5% for this branch). Mandatory employees also see the standard all-branch total separately below; rates may vary by coverage category and establishment.'}
+          ? 'المعاينة الأساسية أدناه تخص تأمين الشيخوخة والعجز والوفاة فقط: 6.5% على الموظف و11% على صاحب العمل (17.5% إجمالاً لهذا الفرع). للموظف الإلزامي في منشأة قطاع خاص، مجموع الفروع الاعتيادية 21.75% (7.5% على الموظف + 14.25% على صاحب العمل)، ويظهر مفصلاً أدناه. قد تختلف النسب حسب فئة الشمول والمنشأة. المصدر: المؤسسة العامة للضمان الاجتماعي؛ آخر مراجعة 27/12/2026.'
+          : 'The base preview below covers Old-Age, Disability & Death only: 6.5% employee and 11% employer (17.5% for this branch). For a standard mandatory private-sector employee, the all-branch total is 21.75% (7.5% employee + 14.25% employer), itemized below. Rates may vary by coverage category and establishment. Source: Jordan SSC; last reviewed 27 Dec 2026.'}
         tone="warning"
       />
 

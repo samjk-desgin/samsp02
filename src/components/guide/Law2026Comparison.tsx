@@ -26,8 +26,8 @@ const COPY: Record<Language, {
     topics: {
       oldAge: {
         label: 'تقاعد الشيخوخة / التقاعد الوجوبي',
-        current: 'سن تقاعد الشيخوخة الحالي 60 سنة للذكر و55 للأنثى، مع 180 اشتراكاً مدفوعاً منها 84 اشتراكاً فعلياً. ويُحسب الراتب لكل سنة اشتراك بنسبة 2.5% من متوسط الأجر لآخر 36 اشتراكاً عن أول 1,500 دينار، و2% عن الجزء الزائد، ويضاف 40 ديناراً عند تخصيص راتب الشيخوخة وفق القانون النافذ، مع القيود والاستثناءات القانونية.',
-        proposed: 'أقرّ المجلس رفع سن التقاعد الوجوبي تدريجياً بحسب سنة الميلاد، وأعلنت المؤسسة أن السن المستهدف 62 للذكر و57 للأنثى، مع بقاء السن 60 و55 لمن وُلدوا قبل 1970 للذكور و1975 للإناث. كما أشارت المؤسسة إلى مسار عند 58 للذكر و55 للأنثى لمن يستكمل 420 و360 اشتراكاً على التوالي. واعتمد المشروع متوسط آخر 60 اشتراكاً، مع أحكام انتقالية واستثناءات لفئات محددة، وأعلنت المؤسسة الإبقاء على زيادة الـ40 ديناراً للرواتب التي تقل عن 1,000 دينار.',
+        current: 'سن تقاعد الشيخوخة الحالي 60 سنة للذكر و55 للأنثى، مع 180 اشتراكاً مدفوعاً منها 84 اشتراكاً فعلياً. ويُحسب الراتب لكل سنة اشتراك بنسبة 2.5% من متوسط الأجر لآخر 36 اشتراكاً عن أول 1,500 دينار، و2% عن الجزء الزائد. وتوجد زيادة انتقالية بنسبة 10% وبحد أدنى 30 ديناراً وحد أعلى 50 ديناراً لفئة محددة استوفت شروط المادة 62/هـ؛ وليست زيادة عامة قدرها 40 ديناراً لجميع المتقاعدين.',
+        proposed: 'أقرّ المجلس تعديلات على سن التقاعد الوجوبي وآلية احتساب الراتب، مع أحكام انتقالية وتدرج مرتبط بتاريخ الميلاد والاشتراكات. واعتمد النص الذي أقرّه المجلس متوسط آخر 60 اشتراكاً، مع استثناءات لفئات محددة. ويتضمن النص حكماً انتقالياً بزيادة نسبتها 10% من الراتب المحسوب لفئة محددة، بحد أدنى 30 ديناراً وحد أعلى 50 ديناراً؛ ولا يصح وصفها بأنها زيادة عامة قدرها 40 ديناراً أو بأنها تطبق تلقائياً على كل راتب يقل عن 1,000 دينار.',
         caution: 'توجد تفاصيل انتقالية واستثناءات مرتبطة بسنة الميلاد وعدد الاشتراكات. لا تختزل القاعدة في رقم واحد لجميع المشتركين.'
       },
       early: {
@@ -73,8 +73,8 @@ const COPY: Record<Language, {
     topics: {
       oldAge: {
         label: 'Old-age / mandatory retirement',
-        current: 'Current old-age eligibility is age 60 for men and 55 for women, with 180 paid contributions including 84 actual contributions. The pension is calculated per contribution year at 2.5% of the average wage over the last 36 contributions up to JOD 1,500, and 2% of the excess. A JOD 40 increase is added when the old-age pension is allocated under the current law, subject to statutory exceptions.',
-        proposed: 'The House approved a phased increase in mandatory-retirement ages. SSC reported target ages of 62 for men and 57 for women, while those born before 1970 (men) and 1975 (women) retain ages 60 and 55. SSC also described a route at 58 for men and 55 for women with 420 and 360 contributions respectively. The bill uses the last 60 contributions in the pension formula, subject to transitional provisions. SSC also announced that the general JOD 40 increase would be retained for pensions below JOD 1,000.',
+        current: 'Current old-age eligibility is age 60 for men and 55 for women, with 180 paid contributions including 84 actual contributions. The pension is calculated per contribution year at 2.5% of the average wage over the last 36 contributions up to JOD 1,500, and 2% of the excess. A transitional 10% increase, subject to a JOD 30 minimum and JOD 50 maximum, applies only to the specific insured group meeting Article 62(e) conditions; it is not a general JOD 40 increase for all pensioners.',
+        proposed: 'The House approved amendments to mandatory-retirement ages and pension calculation, with transitional provisions and phase-ins linked to birth date and contribution history. The House-passed text uses the last 60 contributions in the pension formula, subject to specific exceptions. It also contains a transitional 10% increase for a defined insured group, subject to a JOD 30 minimum and JOD 50 maximum; this should not be described as a general JOD 40 increase or as automatically applying to every pension below JOD 1,000.',
         caution: 'Transitional provisions and exceptions depend on birth year and contribution history. Do not reduce the rule to one age for every insured person.'
       },
       early: {

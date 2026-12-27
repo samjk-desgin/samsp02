@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { AlertCircle, CheckCircle2, Clock, Compass, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { assessPreliminaryEligibility } from '../engine/calculations';
+import { assessPreliminaryEligibility, computeAgeParts } from '../engine/calculations';
 import {
   GenderOption,
   InsuranceHistoryContext,
@@ -41,7 +41,7 @@ const EMPTY_INPUT: EligibilityAssessmentInput = {
 };
 
 interface RetirementAdvisorProps {
-  onUsePlannerInputs?: (months: string, membershipType: MembershipType, wage: string) => void;
+  onUsePlannerInputs?: (months: string, membershipType: MembershipType, wage: string, actualMonths: string, dateOfBirth: string, gender: GenderOption) => void;
 }
 
 export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps) {
@@ -57,6 +57,14 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
     () => assessPreliminaryEligibility({ ...input, dateOfBirth: parseJordanianDate(dateOfBirthDisplay) ?? '' }),
     [input, dateOfBirthDisplay]
   );
+
+  const parsedDob = parseJordanianDate(dateOfBirthDisplay) ?? '';
+  const oldAgeThreshold = input.gender === GenderOption.MALE ? 60 : input.gender === GenderOption.FEMALE ? 55 : null;
+  const oldAgeAgeMet = oldAgeThreshold !== null && result?.computedAgeYears !== null && result?.computedAgeYears !== undefined && result.computedAgeYears >= oldAgeThreshold;
+  const oldAgeTotalMet = result?.subscribedMonths !== null && result?.subscribedMonths !== undefined && result.subscribedMonths >= 180;
+  const oldAgeActualMet = result?.actualServiceMonths !== null && result?.actualServiceMonths !== undefined && result.actualServiceMonths >= 84;
+  const oldAgeReady = Boolean(result?.isInputValid && oldAgeAgeMet && oldAgeTotalMet && oldAgeActualMet);
+  const currentAgeParts = parsedDob ? computeAgeParts(parsedDob) : null;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -105,6 +113,15 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
             </select>
           </label>
           <label className={labelClass}>
+            {ar ? 'مسار السجل التأميني' : 'Insurance history path'}
+            <select className={fieldClass} value={input.insuranceHistory} onChange={(e) => update('insuranceHistory', e.target.value as InsuranceHistoryContext)}>
+              <option value={InsuranceHistoryContext.STANDARD_GENERAL}>{ar ? 'شمول عام' : 'General coverage'}</option>
+              <option value={InsuranceHistoryContext.PRE_2009_TRANSITION}>{ar ? 'شمول قبل 15/10/2009 (استثناء تاريخي للأجر)' : 'Coverage before 15/10/2009 (historical wage exception)'}</option>
+              <option value={InsuranceHistoryContext.HAZARDOUS_OCCUPATION}>{ar ? 'مسار المهن الخطرة' : 'Hazardous-occupation path'}</option>
+              <option value={InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY}>{ar ? 'عجز أو إصابة عمل (خارج فحص التقاعد)' : 'Disability/work injury (outside retirement check)'}</option>
+            </select>
+          </label>
+          <label className={labelClass}>
             {ar ? 'نوع الاشتراك' : 'Membership type'}
             <select className={fieldClass} value={input.membershipType} onChange={(e) => update('membershipType', e.target.value as MembershipType)}>
               <option value={MembershipType.MANDATORY_EMPLOYEE}>{ar ? 'موظف مشمول إلزامياً' : 'Mandatory employee'}</option>
@@ -127,6 +144,22 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
             {ar ? 'تاريخ أول شمول بالضمان (إن عُرف)' : 'First coverage date (if known)'}
             <input className={fieldClass} type="date" value={input.firstCoverageDateInput || ''} onChange={(e) => update('firstCoverageDateInput', e.target.value)} />
           </label>
+          <label className={labelClass}>
+            {ar ? 'الاشتراكات الفعلية قبل 1/3/2014' : 'Actual contributions before 1 Mar 2014'}
+            <input className={fieldClass} type="number" min="0" max="900" step="1" value={input.actualServiceMonthsBefore20140301Input || ''} onChange={(e) => update('actualServiceMonthsBefore20140301Input', e.target.value)} placeholder="0" />
+          </label>
+          {input.insuranceHistory === InsuranceHistoryContext.HAZARDOUS_OCCUPATION && (
+            <>
+              <label className={labelClass}>
+                {ar ? 'أشهر العمل في المهنة الخطرة خلال آخر 10 سنوات' : 'Hazardous-occupation months in the last 10 years'}
+                <input className={fieldClass} type="number" min="0" max="120" step="1" value={input.hazardousOccupationMonthsLast10YearsInput || ''} onChange={(e) => update('hazardousOccupationMonthsLast10YearsInput', e.target.value)} />
+              </label>
+              <label className="flex items-center gap-2 self-end text-xs font-semibold text-[#30485E]">
+                <input type="checkbox" checked={Boolean(input.officiallyClassifiedHazardousOccupation)} onChange={(e) => update('officiallyClassifiedHazardousOccupation', e.target.checked)} className="h-4 w-4 accent-[#176B87]" />
+                {ar ? 'المهنة مصنفة رسمياً لدى الضمان' : 'Occupation officially classified by SSC'}
+              </label>
+            </>
+          )}
         </div>
 
         <label className="flex cursor-pointer items-center gap-2 text-sm text-[#30485E]">
@@ -167,7 +200,13 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-[#DCE4EC] p-4">
                 <h3 className="font-bold text-[#10243A]">{ar ? 'ما يبدو مستوفى' : 'Conditions that appear met'}</h3>
-                {result.satisfiedConditions.length ? <ul className="mt-2 space-y-2 text-sm text-[#30485E]">{result.satisfiedConditions.map((item, index) => <li key={index} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#167A66]" /><span>{ar ? item.ar : item.en}</span></li>)}</ul> : <p className="mt-2 text-sm text-[#607286]">{ar ? 'لا توجد شروط مؤكدة من البيانات المدخلة بعد.' : 'No conditions can be confirmed from the current inputs yet.'}</p>}
+                {result.satisfiedConditions.length ? <ul className="mt-2 space-y-2 text-sm text-[#30485E]">{result.satisfiedConditions.map((item, index) => {
+                  const isMislabelledBalance = item.ar.includes('تسجيل رصيد اشتراكات فعلي') || item.en.includes('Active contribution history recorded');
+                  const corrected = isMislabelledBalance
+                    ? { ar: 'تسجيل ' + (result.actualServiceMonths ?? 0) + ' شهراً من الاشتراكات الفعلية.', en: (result.actualServiceMonths ?? 0) + ' actual contribution months recorded.' }
+                    : item;
+                  return <li key={index} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#167A66]" /><span>{ar ? corrected.ar : corrected.en}</span></li>;
+                })}</ul> : <p className="mt-2 text-sm text-[#607286]">{ar ? 'لا توجد شروط مؤكدة من البيانات المدخلة بعد.' : 'No conditions can be confirmed from the current inputs yet.'}</p>}
               </div>
               <div className="rounded-xl border border-[#DCE4EC] p-4">
                 <h3 className="font-bold text-[#10243A]">{ar ? 'ما يحتاج استكمالاً أو تحققاً' : 'What needs completion or verification'}</h3>
@@ -181,7 +220,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
             </div>}
 
             {onUsePlannerInputs && result.isInputValid && Number(monthlyWage) > 0 && (
-              <button type="button" onClick={() => onUsePlannerInputs(input.subscribedMonthsInput, input.membershipType, monthlyWage)} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#176B87] px-4 py-2 text-sm font-bold text-[#176B87] hover:bg-[#F2FAFD]">
+              <button type="button" onClick={() => onUsePlannerInputs(input.subscribedMonthsInput, input.membershipType, monthlyWage, input.actualServiceMonthsInput, parsedDob, input.gender)} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#176B87] px-4 py-2 text-sm font-bold text-[#176B87] hover:bg-[#F2FAFD]">
                 {ar ? 'استخدم بياناتي في مقارنة السيناريوهات أدناه' : 'Use my details in the scenario comparison below'}
               </button>
             )}

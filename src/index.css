@@ -409,3 +409,26 @@ html[data-theme="dark"] #root main [class*="bg-[#FEF3C7]"] p {
   button, a, input, select, textarea { max-width: 100%; }
   table { font-variant-numeric: tabular-nums; }
 }
+
+
+/* Eligibility result panel: restore strong contrast for amber status and metric tiles in dark mode. */
+html[data-theme="dark"] #root main .eligibility-result-status {
+  background-color: #4A402C !important;
+  border-color: #D6BD83 !important;
+  color: #FFF4D6 !important;
+}
+html[data-theme="dark"] #root main .eligibility-result-status > div:first-child p,
+html[data-theme="dark"] #root main .eligibility-result-status .eligibility-result-metric,
+html[data-theme="dark"] #root main .eligibility-result-status .eligibility-result-metric p {
+  color: #FFF4D6 !important;
+  -webkit-text-fill-color: #FFF4D6 !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] #root main .eligibility-result-status .eligibility-result-metric {
+  background-color: #5A4C33 !important;
+  border-color: #8A7650 !important;
+}
+html[data-theme="dark"] #root main .eligibility-result-status .eligibility-result-metric p:last-child {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}

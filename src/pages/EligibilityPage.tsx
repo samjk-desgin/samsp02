@@ -906,8 +906,12 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                                   />
                                   <span>{pickText(cond).includes('رصيد اشتراكات فعلي') || pickText(cond).includes('Active contribution history recorded')
                                     ? (dir === 'rtl'
-                                      ? `تسجيل رصيد اشتراكات فعلي (${assessment.actualServiceMonths ?? 0} ${formatArabicMonthCount(assessment.actualServiceMonths ?? 0)}).`
-                                      : `Actual contribution balance recorded (${assessment.actualServiceMonths ?? 0} months).`)
+                                      ? (assessment.actualServiceMonths === null
+                                      ? 'رصيد الاشتراكات الفعلية غير متاح.'
+                                      : `تسجيل رصيد اشتراكات فعلي (${assessment.actualServiceMonths} ${formatArabicMonthCount(assessment.actualServiceMonths)}).`)
+                                      : (assessment.actualServiceMonths === null
+                                        ? 'Actual contribution balance unavailable.'
+                                        : `Actual contribution balance recorded (${assessment.actualServiceMonths} months).`))
                                     : pickText(cond)}</span>
                                 </li>
                               ))}

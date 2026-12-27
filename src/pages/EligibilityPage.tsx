@@ -51,6 +51,12 @@ function isSavedEligibilityPayload(value: unknown): value is SavedEligibilityPay
     (typeof item.actualServiceMonths === 'number' || item.actualServiceMonths === null);
 }
 
+function formatArabicMonthCount(value: number): string {
+  if (value === 1) return 'شهر';
+  if (value === 2) return 'شهران';
+  return `${value} أشهر`;
+}
+
 function getAgeRequirementDetail(dateOfBirth: string, requiredAge: number, isMet: boolean, language: 'ar' | 'en') {
   const [year, month, day] = dateOfBirth.split('-').map(Number);
   if (!year || !month || !day) return language === 'ar' ? 'تاريخ الميلاد غير متاح' : 'Date of birth unavailable';
@@ -345,7 +351,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
         ? (dir === 'rtl' ? 'الإجمالي غير متاح' : 'Total unavailable')
         : oldAgeTotalMet
           ? (dir === 'rtl' ? `${assessment.subscribedMonths} من 180 شهراً — متحقق` : `${assessment.subscribedMonths} of 180 months — met`)
-          : (dir === 'rtl' ? `ينقصك ${180 - assessment.subscribedMonths} شهراً` : `${180 - assessment.subscribedMonths} months short`),
+          : (dir === 'rtl' ? `ينقصك ${formatArabicMonthCount(180 - assessment.subscribedMonths)}` : `${180 - assessment.subscribedMonths} months short`),
     },
     {
       label: dir === 'rtl' ? 'الاشتراكات الفعلية' : 'Actual contributions',
@@ -354,8 +360,27 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
         ? (dir === 'rtl' ? 'الاشتراكات الفعلية غير متاحة' : 'Actual contributions unavailable')
         : oldAgeActualMet
           ? (dir === 'rtl' ? `${assessment.actualServiceMonths} من 84 شهراً — متحقق` : `${assessment.actualServiceMonths} of 84 months — met`)
-          : (dir === 'rtl' ? `ينقصك ${84 - assessment.actualServiceMonths} شهراً فعلياً` : `${84 - assessment.actualServiceMonths} actual months short`),
+          : (dir === 'rtl' ? `ينقصك ${formatArabicMonthCount(84 - assessment.actualServiceMonths)} فعلية` : `${84 - assessment.actualServiceMonths} actual months short`),
     },
+  ];
+  const oldAgeMissingSummary = [
+    ...(requiredOldAgeAge === null
+      ? [dir === 'rtl' ? 'تحديد الجنس لتحديد السن القانوني' : 'Select gender to determine the statutory age']
+      : assessment.computedAgeYears === null
+      ? [dir === 'rtl' ? 'إدخال تاريخ ميلاد صالح' : 'Enter a valid date of birth']
+      : !oldAgeAgeMet
+      ? [dir === 'rtl' ? `بلوغ سن ${requiredOldAgeAge}` : `Reach age ${requiredOldAgeAge}`]
+      : []),
+    ...(assessment.subscribedMonths === null
+      ? [dir === 'rtl' ? 'إدخال إجمالي أشهر الاشتراك' : 'Enter total contribution months']
+      : assessment.subscribedMonths < 180
+      ? [dir === 'rtl' ? 'استكمال 180 اشتراكاً' : 'Complete 180 contribution months']
+      : []),
+    ...(assessment.actualServiceMonths === null
+      ? [dir === 'rtl' ? 'إدخال أشهر الخدمة الفعلية' : 'Enter actual-service months']
+      : assessment.actualServiceMonths < 84
+      ? [dir === 'rtl' ? 'استكمال 84 اشتراكاً فعلياً' : 'Complete 84 actual-service months']
+      : []),
   ];
   const fieldErrors = draftValidation.validationErrors;
   const errorText = (code: string) => {
@@ -835,7 +860,11 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                             {t.eligibility.resultExplanationTitle}
                           </p>
                           <p className="mt-1 text-sm leading-relaxed opacity-95">
-                            {pickText(assessment.resultExplanation)}
+                            {assessment.preliminaryStatus === 'missing_basic_prerequisites' && oldAgeMissingSummary.length > 0
+                              ? (dir === 'rtl'
+                                ? `الناقص: ${oldAgeMissingSummary.join('، ')}.`
+                                : `Missing: ${oldAgeMissingSummary.join(', ')}.`)
+                              : pickText(assessment.resultExplanation)}
                           </p>
                           <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-black/10 pt-3">
                             <button
@@ -875,7 +904,11 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                                     className="mt-0.5 h-4 w-4 shrink-0 text-[#167A66]"
                                     aria-hidden="true"
                                   />
-                                  <span>{pickText(cond)}</span>
+                                  <span>{pickText(cond).includes('رصيد اشتراكات فعلي') || pickText(cond).includes('Active contribution history recorded')
+                                    ? (dir === 'rtl'
+                                      ? `تسجيل رصيد اشتراكات فعلي (${assessment.actualServiceMonths ?? 0} ${formatArabicMonthCount(assessment.actualServiceMonths ?? 0)}).`
+                                      : `Actual contribution balance recorded (${assessment.actualServiceMonths ?? 0} months).`)
+                                    : pickText(cond)}</span>
                                 </li>
                               ))}
                             </ul>

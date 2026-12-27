@@ -51,6 +51,28 @@ function isSavedEligibilityPayload(value: unknown): value is SavedEligibilityPay
     (typeof item.actualServiceMonths === 'number' || item.actualServiceMonths === null);
 }
 
+function getAgeRequirementDetail(dateOfBirth: string, requiredAge: number, isMet: boolean, language: 'ar' | 'en') {
+  const [year, month, day] = dateOfBirth.split('-').map(Number);
+  if (!year || !month || !day) return language === 'ar' ? 'تاريخ الميلاد غير متاح' : 'Date of birth unavailable';
+  const target = new Date(year + requiredAge, month - 1, day);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const formatDate = (value: Date) => new Intl.DateTimeFormat(language === 'ar' ? 'ar-JO' : 'en-GB', {
+    day: '2-digit', month: '2-digit', year: 'numeric'
+  }).format(value);
+  if (isMet) return language === 'ar'
+    ? `تم بلوغ السن المطلوب في ${formatDate(target)}.`
+    : `Required age reached on ${formatDate(target)}.`;
+  let months = (target.getFullYear() - today.getFullYear()) * 12 + target.getMonth() - today.getMonth();
+  const anchor = new Date(today.getFullYear(), today.getMonth() + months, today.getDate());
+  if (anchor > target) months--;
+  const monthAnchor = new Date(today.getFullYear(), today.getMonth() + months, today.getDate());
+  const days = Math.max(0, Math.round((target.getTime() - monthAnchor.getTime()) / 86400000));
+  return language === 'ar'
+    ? `تبلغ السن في ${formatDate(target)}؛ المتبقي ${months} شهراً و${days} يوماً.`
+    : `You reach the required age on ${formatDate(target)}; ${months} months and ${days} days remaining.`;
+}
+
 const SAMPLE_ELIGIBILITY_INPUT: EligibilityAssessmentInput = {
   dateOfBirth: '1960-04-12',
   gender: GenderOption.MALE,
@@ -314,7 +336,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
           ? (dir === 'rtl' ? 'العمر غير متاح' : 'Age unavailable')
           : oldAgeAgeMet
           ? (dir === 'rtl' ? `المطلوب ${requiredOldAgeAge} سنة — متحقق` : `Required: ${requiredOldAgeAge} years — met`)
-          : (dir === 'rtl' ? `ينقصك ${requiredOldAgeAge - assessment.computedAgeYears} سنة` : `${requiredOldAgeAge - assessment.computedAgeYears} years short`),
+          : getAgeRequirementDetail(submittedInput.dateOfBirth, requiredOldAgeAge, oldAgeAgeMet, dir === 'rtl' ? 'ar' : 'en'),
     },
     {
       label: dir === 'rtl' ? 'إجمالي الاشتراكات' : 'Total contributions',
@@ -597,11 +619,11 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
 
           <div className="space-y-1.5">
             <label htmlFor="first-coverage-date" className="block text-sm font-semibold text-[#10243A]">
-              {dir === 'rtl' ? 'تاريخ أول شمول بالضمان (للمادة 64/ح)' : 'First Social Security coverage date (Article 64(h))'}
+              {dir === 'rtl' ? 'تاريخ أول شمول بالضمان' : 'First Social Security coverage date'}
             </label>
             <input id="first-coverage-date" type="date" value={firstCoverageDateInput} onChange={(e) => setFirstCoverageDateInput(e.target.value)} aria-invalid={fieldErrors.includes('INVALID_FIRST_COVERAGE_DATE')} className="font-numeric w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A]" />
             <p className="text-xs leading-relaxed text-[#5A6F82]">
-              {dir === 'rtl' ? 'اختياري. أدخل تاريخ أول اشتراك لك إذا كان بعد 1 تشرين الأول 2019. إذا لم تدخله، يُستخدم حد فني تحفظي للمدة الممكنة منذ سن 16، وليس شرطاً قانونياً.' : 'Optional. Enter your first coverage date if it was after 1 October 2019. If omitted, a conservative technical plausibility cap from age 16 is used; this is not a statutory condition.'}
+              {dir === 'rtl' ? 'أدخله لأي سنة، ويُستخدم للتحقق من صحة البيانات.' : 'Enter a date from any year; it is used to validate the entered data.'}
             </p>
             {fieldErrors.filter((code) => ['INVALID_FIRST_COVERAGE_DATE'].includes(code)).map((code) => <p key={code} className="text-xs font-semibold text-[#B42318]" role="alert">{errorText(code)}</p>)}
           </div>
@@ -661,17 +683,9 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
           </div>
 
           {draftValidation.validationErrors.length > 0 && (
-            <div
-              role="alert"
-              className="space-y-1 rounded-md border border-[#F1C5C5] bg-[#FFF5F5] p-3 text-xs text-[#9E2424]"
-            >
-              {draftValidation.validationErrors.map((errCode) => (
-                <div key={errCode} className="flex items-start gap-2">
-                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{t.eligibility.validationErrors[errCode]}</span>
-                </div>
-              ))}
-            </div>
+            <p className="text-xs font-semibold text-[#B42318]" role="status">
+              {dir === 'rtl' ? 'صحّح الحقول المحددة.' : 'Correct the highlighted fields.'}
+            </p>
           )}
 
           {hasPendingChanges && (

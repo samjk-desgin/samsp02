@@ -17,8 +17,8 @@ const COPY: Record<Language, {
 }> = {
   ar: {
     title: 'قارن بين القانون الحالي وتعديلات 2026',
-    intro: 'اختر موضوعاً لعرض الفرق بصورة مبسطة. المقارنة تصف ما أقرّه مجلس النواب في 23 كانون الأول 2026، ولا تعني أن التعديلات أصبحت نافذة.',
-    status: 'مشروع أُقرّ نيابياً — ليس قانوناً نافذاً حتى استكمال الإجراءات الدستورية والنشر في الجريدة الرسمية.',
+    intro: 'تعرض المقارنة النص الذي أقرّه مجلس النواب في 23 كانون الأول 2026، ثم أقرّته لجنة العمل والتنمية الاجتماعية في مجلس الأعيان كما ورد من النواب في 27 كانون الأول 2026. ولا يعني ذلك أن التعديلات أصبحت نافذة.',
+    status: 'أقرت لجنة العمل في الأعيان المشروع، وما زال بانتظار استكمال مناقشته والتصويت عليه في المجلس والإجراءات الدستورية والنشر في الجريدة الرسمية؛ لذلك لا يُعد قانوناً نافذاً.',
     current: 'القانون النافذ حالياً',
     proposed: 'ما أقرّه مجلس النواب في مشروع 2026',
     note: 'تنبيه: هذه مقارنة توعوية وليست رأياً قانونياً أو قرار استحقاق. بعض التفاصيل الانتقالية والجداول تحتاج مطابقة النص النهائي والأنظمة التنفيذية. لا تستخدم هذه الأرقام لتغيير حاسبة SOCIVA حالياً.',
@@ -64,8 +64,8 @@ const COPY: Record<Language, {
   },
   en: {
     title: 'Compare the current law with the 2026 amendments',
-    intro: 'Choose a topic to see a plain-language comparison. This describes the bill passed by the Lower House on 23 December 2026; it does not mean the amendments are in force.',
-    status: 'Passed by the Lower House as a bill — not in force until constitutional steps are completed and it is published in the Official Gazette.',
+    intro: 'This comparison describes the bill passed by the Lower House on 23 December 2026 and approved by the Senate Labour and Social Development Committee as received from the Lower House on 27 December 2026. The amendments are not yet in force.',
+    status: 'The Senate committee approved the bill, but it still awaits Senate consideration and vote, the remaining constitutional steps, and publication in the Official Gazette; it is not yet in force.',
     current: 'Current law',
     proposed: 'What the House passed in the 2026 bill',
     note: 'Educational comparison only, not legal advice or an entitlement decision. Transitional details and schedules require confirmation against the final enacted text and implementing regulations. SOCIVA does not use these proposed figures in its calculator.',

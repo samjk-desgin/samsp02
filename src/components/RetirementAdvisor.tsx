@@ -66,8 +66,34 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
   const oldAgeTotalMet = result?.subscribedMonths !== null && result?.subscribedMonths !== undefined && result.subscribedMonths >= 180;
   const oldAgeActualMet = result?.actualServiceMonths !== null && result?.actualServiceMonths !== undefined && result.actualServiceMonths >= 84;
   const wageTrimmed = monthlyWage.trim();
-  const wageIsValid = /^\\d+(\\.\\d{1,3})?$/.test(wageTrimmed) && Number.isFinite(Number(wageTrimmed)) && Number(wageTrimmed) > 0;
+  const wageIsValid = /^\d+(\.\d{1,3})?$/.test(wageTrimmed) && Number.isFinite(Number(wageTrimmed)) && Number(wageTrimmed) > 0;
   const oldAgeReady = Boolean(result?.isInputValid && wageIsValid && oldAgeAgeMet && oldAgeTotalMet && oldAgeActualMet);
+  const ageNow = result?.computedAgeYears ?? null;
+  const actualNow = result?.actualServiceMonths ?? null;
+  const genderKnown = input.gender !== GenderOption.UNSPECIFIED;
+  const earlyAgeAndMonthsMet = genderKnown && ageNow !== null && actualNow !== null &&
+    ((ageNow >= 50 && actualNow >= (input.gender === GenderOption.MALE ? 252 : 228)) ||
+      (ageNow >= 45 && actualNow >= 300));
+  const earlyPathChecks = [
+    { label: ar ? 'انتهاء الخدمة' : 'Service has ended', met: input.serviceEnded === true },
+    { label: ar ? 'أحد شرطي العمر والخدمة الفعلية لمسار المادة 64/أ' : 'One age/actual-service threshold under Article 64(a)', met: earlyAgeAndMonthsMet },
+  ];
+  const hazardousMonths = Number(input.hazardousOccupationMonthsLast10YearsInput || 0);
+  const hazardousPathChecks = [
+    { label: ar ? 'انتهاء الخدمة' : 'Service has ended', met: input.serviceEnded === true },
+    { label: ar ? 'العمر 45 سنة فأكثر' : 'Age 45 or older', met: ageNow !== null && ageNow >= 45 },
+    { label: ar ? 'الاشتراكات الفعلية المطلوبة حسب الجنس' : 'Required actual contributions by gender', met: genderKnown && actualNow !== null && actualNow >= (input.gender === GenderOption.MALE ? 216 : 180) },
+    { label: ar ? 'تصنيف المهنة رسمياً لدى الضمان' : 'Occupation officially classified by SSC', met: input.officiallyClassifiedHazardousOccupation === true },
+    { label: ar ? '60 اشتراكاً خطراً خلال آخر 10 سنوات' : '60 hazardous contributions in the last 10 years', met: Number.isInteger(hazardousMonths) && hazardousMonths >= 60 && hazardousMonths <= 120 },
+  ];
+  const firstCoverageDate = input.firstCoverageDateInput || '';
+  const transitionalAge = input.gender === GenderOption.MALE ? 55 : input.gender === GenderOption.FEMALE ? 52 : null;
+  const transitionalActual = input.gender === GenderOption.MALE ? 252 : input.gender === GenderOption.FEMALE ? 228 : null;
+  const transitionalPathChecks = [
+    { label: ar ? 'أول شمول بعد 1/10/2019' : 'First coverage after 1 Oct 2019', met: Boolean(firstCoverageDate && firstCoverageDate > '2019-10-01') },
+    { label: ar ? 'العمر المطلوب للمسار الانتقالي' : 'Age threshold for transitional route', met: transitionalAge !== null && ageNow !== null && ageNow >= transitionalAge },
+    { label: ar ? 'الاشتراكات الفعلية المطلوبة للمسار' : 'Actual contributions for transitional route', met: transitionalActual !== null && actualNow !== null && actualNow >= transitionalActual },
+  ];
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -105,7 +131,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <label className={labelClass}>
             {ar ? 'تاريخ الميلاد' : 'Date of birth'}
-            <input className={fieldClass} type="text" inputMode="numeric" placeholder="DD/MM/YYYY" pattern="\d{1,2}/\d{1,2}/\d{4}" value={dateOfBirthDisplay} onChange={(e) => setDateOfBirthDisplay(e.target.value)} aria-label={ar ? 'تاريخ الميلاد باليوم ثم الشهر ثم السنة' : 'Date of birth in day, month, year order'} />
+            <input className={fieldClass} type="text" inputMode="numeric" placeholder="DD/MM/YYYY" pattern="\d{1,2}/\d{1,2}/\d{4}" value={dateOfBirthDisplay} onChange={(e) => { setDateOfBirthDisplay(e.target.value); setResult(null); }} aria-label={ar ? 'تاريخ الميلاد باليوم ثم الشهر ثم السنة' : 'Date of birth in day, month, year order'} />
           </label>
           <label className={labelClass}>
             {ar ? 'الجنس لأغراض تطبيق شروط القانون' : 'Gender for statutory thresholds'}
@@ -226,6 +252,23 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
               <h3 className="font-bold text-[#10243A]">{ar ? 'المسارات التي قد تنطبق مبدئياً' : 'Potential preliminary routes'}</h3>
               <ul className="mt-2 space-y-2 text-sm text-[#30485E]">{result.preliminaryRouteMatches.map((item, index) => <li key={index} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#167A66]" /><span>{ar ? item.ar : item.en}</span></li>)}</ul>
             </div>}
+
+            <section className="grid gap-3 lg:grid-cols-3" aria-label={ar ? 'المسارات الأخرى' : 'Other retirement routes'}>
+              {[
+                { title: ar ? 'التقاعد المبكر العام · المادة 64/أ' : 'General early retirement · Article 64(a)', checks: earlyPathChecks },
+                { title: ar ? 'المهن الخطرة · المادة 64/ج' : 'Hazardous occupations · Article 64(c)', checks: hazardousPathChecks },
+                { title: ar ? 'المسار الانتقالي · المادة 64/ح' : 'Transitional route · Article 64(h)', checks: transitionalPathChecks },
+              ].map((path) => {
+                const allMet = path.checks.every((check) => check.met);
+                return <div key={path.title} className="rounded-xl border border-[#DCE4EC] p-3">
+                  <h3 className="text-sm font-bold text-[#10243A]">{path.title}</h3>
+                  <ul className="mt-2 space-y-1.5 text-xs text-[#40566B]">{path.checks.map((check) => <li key={check.label}>{check.met ? '✅' : '❌'} {check.label}</li>)}</ul>
+                  <p className={`mt-2 text-xs font-semibold ${allMet ? 'text-[#126B59]' : 'text-[#805B16]'}`}>{allMet ? (ar ? 'تطابق أولي للشروط المدخلة؛ يلزم تأكيد المؤسسة.' : 'Preliminary match on entered conditions; SSC confirmation is required.') : (ar ? 'توجد شروط ناقصة أو غير مثبتة لهذا المسار.' : 'Some conditions for this route are missing or unverified.')}</p>
+                </div>;
+              })}
+            </section>
+            {input.insuranceHistory === InsuranceHistoryContext.PRE_2009_TRANSITION && <p className="rounded-lg border border-[#DCE4EC] bg-[#F5F8FA] p-3 text-xs text-[#40566B]">{ar ? 'تنبيه: الشمول قبل 15/10/2009 يرتبط باستثناء تاريخي لسقف الأجر، وليس مسار تقاعد مستقلاً.' : 'Note: coverage before 15 Oct 2009 relates to a historical wage-ceiling exception, not a separate retirement route.'}</p>}
+            {input.insuranceHistory === InsuranceHistoryContext.DISABILITY_OR_WORK_INJURY && <p className="rounded-lg border border-[#E8D9B7] bg-[#FFFBF2] p-3 text-xs text-[#6D5832]">{ar ? 'حالات العجز وإصابة العمل خارج نطاق فحص التقاعد هذا؛ لا تُصنّف هنا بالقبول أو الرفض.' : 'Disability and work-injury claims are outside this retirement check and are not approved or denied here.'}</p>}
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-[#DCE4EC] p-4">

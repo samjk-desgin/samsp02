@@ -337,6 +337,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
   const errorText = (code: string) => {
     const ar: Record<string, string> = {
       MISSING_DOB: 'أدخل تاريخ الميلاد.',
+      MISSING_GENDER: 'حدد الجنس لإجراء فحص العمر القانوني.',
       INVALID_DOB: 'تاريخ الميلاد غير صالح.',
       FUTURE_DOB: 'تاريخ الميلاد لا يمكن أن يكون في المستقبل.',
       UNREALISTIC_DOB: 'العمر الناتج غير منطقي.',
@@ -356,6 +357,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
     };
     const en: Record<string, string> = {
       MISSING_DOB: 'Enter your date of birth.',
+      MISSING_GENDER: 'Select gender to evaluate the statutory age threshold.',
       INVALID_DOB: 'Date of birth is invalid.',
       FUTURE_DOB: 'Date of birth cannot be in the future.',
       UNREALISTIC_DOB: 'The resulting age is implausible.',
@@ -484,7 +486,8 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
               id="eligibility-gender"
               value={gender}
               onChange={(e) => setGender(e.target.value as GenderOption)}
-              className="w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+              aria-invalid={fieldErrors.includes('MISSING_GENDER')}
+              className={`w-full min-h-[44px] rounded-md border bg-white px-3.5 py-2 text-sm text-[#10243A] focus:border-[#176B87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] ${fieldErrors.includes('MISSING_GENDER') ? 'border-[#C93B3B]' : 'border-[#CBD6E2]'}`}
             >
               <option value={GenderOption.UNSPECIFIED}>
                 {t.eligibility.genderOptions.unspecified}
@@ -496,9 +499,8 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                 {t.eligibility.genderOptions.female}
               </option>
             </select>
-            <p className="text-xs leading-relaxed text-[#5A6F82]">
-              {t.eligibility.genderHelp}
-            </p>
+            <p className="text-xs leading-relaxed text-[#5A6F82]">{t.eligibility.genderHelp}</p>
+            {fieldErrors.includes('MISSING_GENDER') && <p className="text-xs font-semibold text-[#B42318]" role="alert">{errorText('MISSING_GENDER')}</p>}
           </div>
 
           {/* Membership Type */}
@@ -600,7 +602,7 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
             </label>
             <input id="first-coverage-date" type="date" value={firstCoverageDateInput} onChange={(e) => setFirstCoverageDateInput(e.target.value)} aria-invalid={fieldErrors.includes('INVALID_FIRST_COVERAGE_DATE')} className="font-numeric w-full min-h-[44px] rounded-md border border-[#CBD6E2] bg-white px-3.5 py-2 text-sm text-[#10243A]" />
             <p className="text-xs leading-relaxed text-[#5A6F82]">
-              {dir === 'rtl' ? 'اختياري. أدخل تاريخ أول اشتراك لك إذا كان بعد 1 تشرين الأول 2019؛ يلزم للتحقق المبدئي من المسار الخاص في المادة 64/ح.' : 'Optional. Enter the date of your first contribution if it was after 1 October 2019; this is needed for a preliminary check of Article 64(h).'}
+              {dir === 'rtl' ? 'اختياري. أدخل تاريخ أول اشتراك لك إذا كان بعد 1 تشرين الأول 2019. إذا لم تدخله، يُستخدم حد فني تحفظي للمدة الممكنة منذ سن 16، وليس شرطاً قانونياً.' : 'Optional. Enter your first coverage date if it was after 1 October 2019. If omitted, a conservative technical plausibility cap from age 16 is used; this is not a statutory condition.'}
             </p>
             {fieldErrors.filter((code) => ['INVALID_FIRST_COVERAGE_DATE'].includes(code)).map((code) => <p key={code} className="text-xs font-semibold text-[#B42318]" role="alert">{errorText(code)}</p>)}
           </div>

@@ -829,6 +829,9 @@ export function EligibilityPage({ onNavigate }: EligibilityPageProps) {
                                 ? (dir === 'rtl' ? 'جارٍ الحفظ...' : 'Saving...')
                                 : (dir === 'rtl' ? 'حفظ نتيجة الفحص في حسابي' : 'Save eligibility check')}
                             </button>
+                            <p className="w-full text-xs leading-relaxed opacity-80">
+                              {dir === 'rtl' ? 'عند تسجيل الدخول، تُرسل نتيجة الفحص إلى خادم SOCIVA (Supabase) وتُحفظ في حسابك؛ لا تُحفظ هذه النتيجة على الجهاز فقط.' : 'When signed in, this check is sent to SOCIVA’s server (Supabase) and saved to your account; it is not device-only storage.'}
+                            </p>
                             {savedNotice && <p role="status" className="text-xs font-medium">{savedNotice}</p>}
                           </div>
                         </div>

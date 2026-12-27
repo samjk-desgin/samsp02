@@ -327,14 +327,13 @@ export function CalculatorPage({
         </p>
       </div>
 
-      {/* The isolated-branch notice is relevant to voluntary coverage only. */}
-      {membershipType === MembershipType.VOLUNTARY_SUBSCRIBER && (
-        <DisclaimerBanner
-          title={t.calculator.isolatedScopeWarningTitle}
-          body={t.calculator.isolatedScopeWarningBody}
-          tone="warning"
-        />
-      )}
+      <DisclaimerBanner
+        title={language === 'ar' ? 'نطاق المعاينة' : 'Preview scope'}
+        body={language === 'ar'
+          ? 'المعاينة الأساسية أدناه تخص تأمين الشيخوخة والعجز والوفاة فقط: 6.5% على الموظف و11% على صاحب العمل (17.5% إجمالاً لهذا الفرع). للموظف الإلزامي اعرض أيضاً مجموع الفروع الاعتيادية بصورة منفصلة أدناه؛ وقد تختلف النسب حسب فئة الشمول والمنشأة.'
+          : 'The base preview below covers Old-Age, Disability & Death only: 6.5% employee and 11% employer (17.5% for this branch). Mandatory employees also see the standard all-branch total separately below; rates may vary by coverage category and establishment.'}
+        tone="warning"
+      />
 
       {/* Main Two-Column Calculator Workspace */}
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">

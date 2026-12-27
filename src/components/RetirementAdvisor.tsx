@@ -241,7 +241,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
               {!result.isInputValid && <p className="mt-3 text-sm font-semibold text-[#9E2424]" role="alert">{ar ? 'لا تعرض نتيجة أهلية قبل تصحيح البيانات المطلوبة.' : 'No eligibility outcome is shown until the invalid or missing inputs are corrected.'}</p>}
               {result.isInputValid && wageIsValid && <ul className="mt-3 grid gap-2 sm:grid-cols-3">
                 {[
-                  { label: ar ? 'العمر القانوني' : 'Statutory age', met: oldAgeAgeMet, value: oldAgeThreshold === null ? (ar ? 'حدّد الجنس' : 'Select gender') : oldAgeThreshold + ' ' + (ar ? 'سنة' : 'years'), observed: result.computedAgeYears === null ? '—' : result.computedAgeYears + ' ' + (ar ? 'سنة' : 'years') },
+                  { label: ar ? 'العمر القانوني' : 'Statutory age', met: oldAgeAgeMet, value: oldAgeThreshold === null ? (ar ? 'يلزم تحديد الجنس' : 'Select gender') : oldAgeThreshold + ' ' + (ar ? 'سنة' : 'years'), observed: result.computedAgeYears === null ? '—' : result.computedAgeYears + ' ' + (ar ? 'سنة' : 'years') },
                   { label: ar ? 'إجمالي الاشتراكات' : 'Total contributions', met: oldAgeTotalMet, value: '180 ' + (ar ? 'شهراً' : 'months'), observed: result.subscribedMonths === null ? '—' : result.subscribedMonths + ' ' + (ar ? 'شهراً' : 'months') },
                   { label: ar ? 'الاشتراكات الفعلية' : 'Actual contributions', met: oldAgeActualMet, value: '84 ' + (ar ? 'شهراً' : 'months'), observed: result.actualServiceMonths === null ? '—' : result.actualServiceMonths + ' ' + (ar ? 'شهراً' : 'months') },
                 ].map((item) => (

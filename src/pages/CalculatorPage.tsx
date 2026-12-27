@@ -565,6 +565,9 @@ export function CalculatorPage({
                       {t.calculator.saveResultLabel}
                     </button>
                   </div>
+                  <p className="text-xs leading-relaxed text-[#718294]">
+                    {language === 'ar' ? 'عند تسجيل الدخول، تُرسل النتيجة إلى خادم SOCIVA (Supabase) لحفظها في حسابك. إذا تعذّر الحفظ السحابي، قد تُحفظ نسخة محلية على هذا الجهاز.' : 'When signed in, the result is sent to SOCIVA’s server (Supabase) and stored in your account. If cloud saving fails, a local copy may be kept on this device.'}
+                  </p>
                 </div>
                 {copyStatus && <p role="status" className="text-xs text-[#176B87]">{copyStatus}</p>}
                 {savedCalculations.length === 0 ? (

@@ -87,8 +87,8 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
         <div className="flex items-start gap-2 rounded-xl border border-[#DCE8F0] bg-[#F5FAFD] p-3 text-xs leading-relaxed text-[#40566B]">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#176B87]" aria-hidden="true" />
           <span>{ar
-            ? 'للخصوصية: لا تدخل الرقم الوطني أو بيانات الدخول الحكومية. تُستخدم البيانات هنا لإجراء تقييم إرشادي داخل المتصفح، ولا يوجد اتصال بسجل المؤسسة.'
-            : 'Privacy: do not enter a National ID or government login details. These inputs are used for an in-browser guidance assessment; no SSC record is accessed.'}</span>
+            ? 'للخصوصية: لا تدخل الرقم الوطني أو بيانات الدخول الحكومية. تُستخدم المدخلات هنا داخل المتصفح للتخطيط الإرشادي، ولا يوجد اتصال بسجل المؤسسة.'
+            : 'Privacy: do not enter a National ID or government login details. Inputs are used in this browser for planning guidance; no SSC record is accessed.'}</span>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

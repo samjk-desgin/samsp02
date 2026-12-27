@@ -67,7 +67,7 @@ export function HomePage({ onNavigate, onOpenCalculatorWith }: HomePageProps) {
               {t.home.heroTitle}
             </h1>
             <p className="max-w-xl text-base leading-8 text-slate-200 sm:text-lg">
-              {t.home.heroSubtitle}
+              {language === 'ar' ? 'افهم اشتراكاتك وشروط التقاعد، وقارن خياراتك المستقبلية، وارجع إلى المصادر الرسمية.' : 'Understand your contributions and retirement conditions, compare future options, and consult official sources.'}
             </p>
             <div className="max-w-xl rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm leading-6 text-slate-100 backdrop-blur">
               <span className="font-bold">{t.home.independentNoticeTitle}</span>

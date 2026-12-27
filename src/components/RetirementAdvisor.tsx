@@ -51,8 +51,10 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
   const [result, setResult] = useState<ReturnType<typeof assessPreliminaryEligibility> | null>(null);
   const [monthlyWage, setMonthlyWage] = useState('');
   const [dateOfBirthDisplay, setDateOfBirthDisplay] = useState('');
-  const update = <K extends keyof EligibilityAssessmentInput,>(key: K, value: EligibilityAssessmentInput[K]) =>
+  const update = <K extends keyof EligibilityAssessmentInput,>(key: K, value: EligibilityAssessmentInput[K]) => {
     setInput((current) => ({ ...current, [key]: value }));
+    setResult(null);
+  };
   const draft = useMemo(
     () => assessPreliminaryEligibility({ ...input, dateOfBirth: parseJordanianDate(dateOfBirthDisplay) ?? '' }),
     [input, dateOfBirthDisplay]
@@ -63,7 +65,9 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
   const oldAgeAgeMet = oldAgeThreshold !== null && result?.computedAgeYears !== null && result?.computedAgeYears !== undefined && result.computedAgeYears >= oldAgeThreshold;
   const oldAgeTotalMet = result?.subscribedMonths !== null && result?.subscribedMonths !== undefined && result.subscribedMonths >= 180;
   const oldAgeActualMet = result?.actualServiceMonths !== null && result?.actualServiceMonths !== undefined && result.actualServiceMonths >= 84;
-  const oldAgeReady = Boolean(result?.isInputValid && oldAgeAgeMet && oldAgeTotalMet && oldAgeActualMet);
+  const wageTrimmed = monthlyWage.trim();
+  const wageIsValid = /^\\d+(\\.\\d{1,3})?$/.test(wageTrimmed) && Number.isFinite(Number(wageTrimmed)) && Number(wageTrimmed) > 0;
+  const oldAgeReady = Boolean(result?.isInputValid && wageIsValid && oldAgeAgeMet && oldAgeTotalMet && oldAgeActualMet);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -90,7 +94,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
         </p>
       </div>
 
-      <form onSubmit={submit} className="space-y-5 p-5 sm:p-7">
+      <form noValidate onSubmit={submit} className="space-y-5 p-5 sm:p-7">
         <div className="flex items-start gap-2 rounded-xl border border-[#DCE8F0] bg-[#F5FAFD] p-3 text-xs leading-relaxed text-[#40566B]">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#176B87]" aria-hidden="true" />
           <span>{ar
@@ -101,7 +105,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <label className={labelClass}>
             {ar ? 'تاريخ الميلاد' : 'Date of birth'}
-            <input className={fieldClass} type="text" required inputMode="numeric" placeholder="DD/MM/YYYY" pattern="\d{1,2}/\d{1,2}/\d{4}" value={dateOfBirthDisplay} onChange={(e) => setDateOfBirthDisplay(e.target.value)} aria-label={ar ? 'تاريخ الميلاد باليوم ثم الشهر ثم السنة' : 'Date of birth in day, month, year order'} />
+            <input className={fieldClass} type="text" inputMode="numeric" placeholder="DD/MM/YYYY" pattern="\d{1,2}/\d{1,2}/\d{4}" value={dateOfBirthDisplay} onChange={(e) => setDateOfBirthDisplay(e.target.value)} aria-label={ar ? 'تاريخ الميلاد باليوم ثم الشهر ثم السنة' : 'Date of birth in day, month, year order'} />
           </label>
           <label className={labelClass}>
             {ar ? 'الجنس لأغراض تطبيق شروط القانون' : 'Gender for statutory thresholds'}
@@ -129,7 +133,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
           </label>
           <label className={labelClass}>
             {ar ? 'إجمالي أشهر الاشتراك المسجلة' : 'Total recorded contribution months'}
-            <input className={fieldClass} type="number" min="0" max="900" step="1" required inputMode="numeric" placeholder={ar ? 'مثال: 180' : 'e.g. 180'} value={input.subscribedMonthsInput} onChange={(e) => update('subscribedMonthsInput', e.target.value)} />
+            <input className={fieldClass} type="number" min="0" max="900" step="1" inputMode="numeric" placeholder={ar ? 'مثال: 180' : 'e.g. 180'} value={input.subscribedMonthsInput} onChange={(e) => update('subscribedMonthsInput', e.target.value)} />
           </label>
           <label className={labelClass}>
             {ar ? 'أشهر الاشتراكات الفعلية' : 'Actual contribution months'}
@@ -137,7 +141,8 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
           </label>
           <label className={labelClass}>
             {ar ? 'الأجر الشهري الحالي (د.أ)' : 'Current monthly wage (JOD)'}
-            <input className={fieldClass} type="number" min="0.01" step="0.01" required value={monthlyWage} onChange={(e) => setMonthlyWage(e.target.value)} placeholder={ar ? 'مثال: 750' : 'e.g. 750'} />
+            <input className={fieldClass} type="number" min="0.01" step="0.001" value={monthlyWage} onChange={(e) => { setMonthlyWage(e.target.value); setResult(null); }} placeholder={ar ? 'مثال: 750' : 'e.g. 750'} aria-invalid={Boolean(result && !wageIsValid)} />
+            {result && !wageIsValid && <p className="mt-1 text-xs font-semibold text-[#B42318]" role="alert">{ar ? 'أدخل أجراً شهرياً موجباً وصالحاً؛ لا تترك الحقل فارغاً أو تدخل قيمة سالبة.' : 'Enter a valid positive monthly wage; the field cannot be blank or negative.'}</p>}
           </label>
           <label className={labelClass}>
             {ar ? 'تاريخ أول شمول بالضمان (إن عُرف)' : 'First coverage date (if known)'}
@@ -180,7 +185,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
           <div className="space-y-4 border-t border-[#E5EDF3] pt-5" aria-live="polite">
             <div className={`rounded-xl border p-4 ${result.isInputValid ? 'border-[#BFE3DA] bg-[#F2FBF8]' : 'border-[#E6C98B] bg-[#FFFBEB]'}`}>
               <div className="flex items-center gap-2 font-bold text-[#10243A]">
-                {result.isInputValid ? <CheckCircle2 className="h-5 w-5 text-[#167A66]" /> : <AlertCircle className="h-5 w-5 text-[#9A6700]" />}
+                {result.isInputValid && wageIsValid ? <CheckCircle2 className="h-5 w-5 text-[#167A66]" /> : <AlertCircle className="h-5 w-5 text-[#9A6700]" />}
                 {ar ? 'ملخص وضعك الحالي' : 'Your current position'}
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -188,7 +193,9 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
                 <div><p className="text-xs text-[#607286]">{ar ? 'مدة الاشتراك' : 'Contribution period'}</p><p className="mt-1 font-numeric text-lg font-bold text-[#10243A]">{result.subscribedMonths === null ? '—' : `${result.subscribedMonths} ${ar ? 'شهر' : 'months'}`}</p></div>
                 <div><p className="text-xs text-[#607286]">{ar ? 'الاشتراكات الفعلية' : 'Actual contributions'}</p><p className="mt-1 font-numeric text-lg font-bold text-[#10243A]">{result.actualServiceMonths === null ? '—' : `${result.actualServiceMonths} ${ar ? 'شهر' : 'months'}`}</p></div>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-[#30485E]">{ar ? result.resultExplanation.ar : result.resultExplanation.en}</p>
+              <p className="mt-3 text-sm leading-relaxed text-[#30485E]">{result.isInputValid && wageIsValid
+                ? (ar ? 'هذا تقييم أولي لمسارات التقاعد المدخلة. شروط تقاعد الشيخوخة معروضة بصورة مستقلة أدناه؛ وعدم بلوغ سن الشيخوخة لا يعني عدم انطباق التقاعد المبكر أو المهن الخطرة أو المسارات الانتقالية. يجب تأكيد السجل والشروط لدى المؤسسة.' : 'This is a preliminary review of the selected retirement paths. Old-age conditions are shown separately below; being below old-age age does not rule out early, hazardous-occupation or transitional routes. Confirm the record and conditions with SSC.')
+                : (ar ? 'لا يمكن إكمال الفحص قبل تصحيح الحقول الناقصة أو غير الصالحة، بما فيها الأجر الشهري.' : 'The check cannot be completed until missing or invalid fields, including monthly wage, are corrected.')}</p>
             </div>
 
             <section className="rounded-xl border border-[#DCE4EC] p-4" aria-label={ar ? 'شروط تقاعد الشيخوخة' : 'Old-age retirement conditions'}>
@@ -207,12 +214,12 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
                   </li>
                 ))}
               </ul>
-              {result.isInputValid && oldAgeReady ? (
+              {result.isInputValid && wageIsValid && oldAgeReady ? (
                 <div className="mt-3 rounded-lg border border-[#BFE3DA] bg-[#F2FBF8] p-3 text-sm font-semibold text-[#126B59]">
                   {ar ? 'تبدو مستوفياً لشروط العمر والاشتراكات لتقاعد الشيخوخة' : 'You appear to meet the age and contribution conditions for old-age retirement.'}
                   <p className="mt-1 font-normal">{ar ? 'يبقى شرط انتهاء الخدمة، مع ضرورة مطابقة السجل وتأكيد الاستحقاق لدى المؤسسة العامة للضمان الاجتماعي.' : 'Service must also have ended, and the Social Security Corporation must verify the record and confirm entitlement.'}</p>
                 </div>
-              ) : result.isInputValid ? <p className="mt-3 text-sm text-[#805B16]">{ar ? 'توجد شروط لم تتحقق بعد أو تحتاج إلى استكمال. هذا لا ينفي احتمال انطباق مسار تقاعد آخر.' : 'One or more old-age conditions are not yet met or need completion. This does not rule out another retirement route.'}</p> : null}
+              ) : result.isInputValid && wageIsValid ? <p className="mt-3 text-sm text-[#805B16]">{ar ? 'توجد شروط لم تتحقق بعد أو تحتاج إلى استكمال. هذا لا ينفي احتمال انطباق مسار تقاعد آخر.' : 'One or more old-age conditions are not yet met or need completion. This does not rule out another retirement route.'}</p> : null}
             </section>
 
             {result.preliminaryRouteMatches.length > 0 && <div className="rounded-xl border border-[#DCE4EC] p-4">
@@ -242,7 +249,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
               <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-[#664B19]">{result.specialCalculationNotes.map((item, index) => <li key={index}>{ar ? item.ar : item.en}</li>)}</ul>
             </div>}
 
-            {onUsePlannerInputs && result.isInputValid && Number(monthlyWage) > 0 && (
+            {onUsePlannerInputs && result.isInputValid && wageIsValid && (
               <button type="button" onClick={() => onUsePlannerInputs(input.subscribedMonthsInput, input.membershipType, monthlyWage, input.actualServiceMonthsInput, parsedDob, input.gender)} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#176B87] px-4 py-2 text-sm font-bold text-[#176B87] hover:bg-[#F2FAFD]">
                 {ar ? 'استخدم بياناتي في مقارنة السيناريوهات أدناه' : 'Use my details in the scenario comparison below'}
               </button>

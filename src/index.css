@@ -400,3 +400,12 @@ html[data-theme="dark"] #root main [class*="bg-[#FEF3C7]"] p {
   line-height: 1.8 !important;
   font-weight: 600 !important;
 }
+
+
+/* Small-phone guardrails for the 380px target viewport. */
+@media (max-width: 390px) {
+  html, body, #root { max-width: 100%; overflow-x: clip; }
+  #root { min-width: 0; }
+  button, a, input, select, textarea { max-width: 100%; }
+  table { font-variant-numeric: tabular-nums; }
+}

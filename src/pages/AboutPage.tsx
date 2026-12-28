@@ -41,7 +41,7 @@ export function AboutPage() {
                   aria-hidden="true"
                   className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#20A58A]"
                 />
-                <span className="leading-relaxed">{item}</span>
+                <span className="leading-relaxed dark:text-[#F1F6FA]">{item}</span>
               </li>
             ))}
           </ul>
@@ -67,16 +67,16 @@ export function AboutPage() {
           </ul>
         </section>
 
-        <section className="rounded-lg border border-[#EFE2BE] bg-[#FFFDF7] p-6 space-y-4 lg:col-span-6">
-          <h2 className="text-lg font-bold text-[#9A6700]">
+        <section className="rounded-lg border border-[#EFE2BE] bg-[#FFFDF7] p-6 space-y-4 lg:col-span-6 dark:border-[#7893A8] dark:bg-[#20384C]">
+          <h2 className="text-lg font-bold text-[#9A6700] dark:text-[#F5E6BE]">
             {t.about.pendingVerificationSummaryTitle}
           </h2>
-          <ul className="space-y-2.5 text-sm text-[#4A3610]">
+          <ul className="space-y-2.5 text-sm text-[#4A3610] dark:text-[#F1F6FA]">
             {t.about.pendingVerificationItems.map((item, idx) => (
               <li key={idx} className="flex items-start gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#9A6700]"
+                  className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#9A6700] dark:bg-[#F2D18A]"
                 />
                 <span className="leading-relaxed">{item}</span>
               </li>

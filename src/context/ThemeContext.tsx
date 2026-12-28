@@ -21,9 +21,9 @@ function getInitialTheme(): Theme {
   } catch {
     // Use the default theme when browser storage is unavailable.
   }
-  document.documentElement.dataset.theme = 'light';
-  document.documentElement.style.colorScheme = 'light';
-  return 'light';
+  document.documentElement.dataset.theme = 'dark';
+  document.documentElement.style.colorScheme = 'dark';
+  return 'dark';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

@@ -51,6 +51,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
   const [result, setResult] = useState<ReturnType<typeof assessPreliminaryEligibility> | null>(null);
   const [monthlyWage, setMonthlyWage] = useState('');
   const [dateOfBirthDisplay, setDateOfBirthDisplay] = useState('');
+  const [firstCoverageDateDisplay, setFirstCoverageDateDisplay] = useState('');
   const update = <K extends keyof EligibilityAssessmentInput,>(key: K, value: EligibilityAssessmentInput[K]) => {
     setInput((current) => ({ ...current, [key]: value }));
     setResult(null);
@@ -183,7 +184,7 @@ export function RetirementAdvisor({ onUsePlannerInputs }: RetirementAdvisorProps
           </label>
           <label className={labelClass}>
             {ar ? 'تاريخ أول شمول بالضمان (إن عُرف)' : 'First coverage date (if known)'}
-            <input className={fieldClass} type="date" value={input.firstCoverageDateInput || ''} onChange={(e) => update('firstCoverageDateInput', e.target.value)} />
+            <input className={fieldClass} type="text" inputMode="numeric" placeholder="DD/MM/YYYY" pattern="\\d{1,2}/\\d{1,2}/\\d{4}" value={firstCoverageDateDisplay} onChange={(e) => { const display = e.target.value; setFirstCoverageDateDisplay(display); const parsed = parseJordanianDate(display); update('firstCoverageDateInput', parsed && /^\\d{4}-\\d{2}-\\d{2}$/.test(parsed) ? parsed : ''); }} aria-label={ar ? 'تاريخ أول شمول باليوم ثم الشهر ثم السنة' : 'First coverage date in day, month, year order'} />
           </label>
           <label className={labelClass}>
             {ar ? 'الاشتراكات الفعلية قبل 1/3/2014' : 'Actual contributions before 1 Mar 2014'}

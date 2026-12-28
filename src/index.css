@@ -454,3 +454,27 @@ html[data-theme="dark"] #root main .eligibility-missing-list > li svg {
   color: #F2D18A !important;
   stroke: #F2D18A !important;
 }
+
+/* Eligibility page: make the legal-verification missing-items panel readable in dark mode. */
+html[data-theme="dark"] #root main .eligibility-missing-requirements {
+  background-color: #20384C !important;
+  border-color: #7893A8 !important;
+}
+html[data-theme="dark"] #root main .eligibility-missing-requirements h2 {
+  color: #F1F6FA !important;
+  -webkit-text-fill-color: #F1F6FA !important;
+}
+html[data-theme="dark"] #root main .eligibility-missing-requirements .eligibility-missing-list > li {
+  background-color: #29445A !important;
+  border-color: #7893A8 !important;
+  color: #F1F6FA !important;
+}
+html[data-theme="dark"] #root main .eligibility-missing-requirements .eligibility-missing-list > li span {
+  color: #F1F6FA !important;
+  -webkit-text-fill-color: #F1F6FA !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] #root main .eligibility-missing-requirements .eligibility-missing-list > li svg {
+  color: #F2D18A !important;
+  stroke: #F2D18A !important;
+}

@@ -610,14 +610,14 @@ export const enDictionary: TranslationDictionary = {
     scopeTitle: 'Who It Serves & Service Scope',
     scopeItems: [
       'Built specifically for individual employees (mandatory coverage) and voluntary subscribers in Jordan.',
-      'Contribution calculations cover only the isolated Old-Age, Disability & Death branch (6.5% employee, 11.0% employer, 17.5% voluntary) and exclude Work Injuries, Maternity, and Unemployment branches.',
-      'Published standard old-age baseline conditions are checked transparently; transitional exceptions, early-retirement tracks, category-specific wage applicability and final pension determinations still require official verification.',
+      'The mandatory contribution calculator covers all four insurance branches at a combined rate of 21.75%. Scenario comparisons are limited to the Old-Age, Disability & Death branch, while voluntary contributions are calculated at 17.5% for that branch only.',
+      'The eligibility check provides a preliminary assessment of old-age retirement conditions and an initial match for some early-retirement and hazardous-occupation routes. It is not an official entitlement decision or a substitute for SSC records.',
     ],
     privacyTitle: 'Privacy & Data Boundaries',
     privacyItems: [
       'Never requests National ID numbers, social security numbers, phone numbers, or government login passwords.',
-      'Runs locally in your browser using sample values or test figures you enter yourself.',
-      'When signed in, only results you explicitly choose to save are stored in your account. Older local results remain on this device and are not transferred automatically.',
+      'Calculations run in your browser on your device; inputs are not sent merely to perform a calculation.',
+      'If you sign in and choose to save a result, that result is sent to SOCIVA’s server through Supabase and stored in your account. You can remove the cloud data linked to your account through Privacy Settings by choosing permanent SOCIVA account deletion. The account page currently does not provide a separate delete control for each saved result.',
       'Does not claim or simulate any live integration with Social Security Corporation databases.',
       'Clearly separates illustrative planning figures from official SSC records and decisions.',
     ],
@@ -629,7 +629,7 @@ export const enDictionary: TranslationDictionary = {
     pendingVerificationItems: [
       'Applicability of general minimum-wage and insurable-ceiling figures across coverage categories and legacy exceptions.',
       'Transitional rules, hazardous-occupation routes, and final entitlement matching against official SSC records.',
-      'Official monthly pension payout formulas and rates for other SSC branches.',
+      'Official monthly pension payout formulas.',
     ],
   },
   footer: {
